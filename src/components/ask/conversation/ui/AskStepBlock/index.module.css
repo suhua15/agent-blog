@@ -1,0 +1,229 @@
+/* ============================================================
+   AskStepBlock.module.css
+   Agent 执行轨迹里的一个工具块（内嵌在助手气泡中，与文字段按时序交错）
+   100% 语义 Token，严格遵守 Zero-Hex 规范
+   ============================================================ */
+
+/* 【2026-09-17 改版：把「引用块语法」换成「终端行语法」】
+ *
+ * 旧版是「左竖线 2px + 淡底 + 小一号字」，与 `.assistantBubble blockquote`
+ * （左竖线 3px 鎏金 + 鎏金 6% 底 + 次级字色）**是同一套语法**。用户实际反馈：
+ * 模型一在回答里写 markdown 引用，两者就分不出来 —— 而引用的竖线更粗、颜色是鎏金，
+ * 工具块反而被压过去。
+ *
+ * 新版换掉的是**语法本身**，不是深浅：
+ * - 形状：满宽 1px 描边（读作「一整行」），不再是「只有左边一条线」——
+ *   那是引用块与提示条的语法，与本次要拉开距离的对象正好重合；
+ * - 字体：`--mono`。正文与引用都是 `--sans`，这是单条最强的区分信号；
+ * - 色系：走**代码块专属 Token 家族**（`--code-block-*`，全主题固定为深空终端质感），
+ *   与鎏金的引用/链接彻底分家。
+ *
+ * ⚠️ 为什么不用 `--violet`：`.userBubble` 的底就是紫罗兰 `--color-violet` 的 10% 微透色。
+ * 在这个视图里**紫罗兰 = 用户说的话**，拿它标机器动作会与用户消息撞车。
+ * （配色权威另有一条硬规定：紫罗兰只限关键字 / 提示符第二字符 / 极淡背景光三类用途。）
+ *
+ * ⚠️ 为什么状态色用 `--code-block-success/warning/danger` 而不是语义层那三个：
+ * 终端底**全主题固定为深色**，而语义层会随主题重映射 —— 浅色主题下 `--success` 被换成暗绿，
+ * 压在深终端底上只有 3.53:1（实测），直接读不清。
+ */
+
+/* 整行：满宽描边 + 深终端底 + 等宽字 —— 靠**语法**与正文拉开距离，不只靠颜色 */
+.stepBlock {
+  margin: 0.5rem 0;
+  border: 1px solid var(--code-block-border);
+  border-radius: 6px;
+  background: var(--code-block-bg);
+  font-family: var(--mono);
+  font-size: 0.85em;
+  color: var(--code-block-text-dim);
+}
+
+.summaryRow {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 底已经是深终端色，悬停只能往「更亮」走，不能再用 surface */
+.summaryRow:hover {
+  background: color-mix(in srgb, var(--code-block-text) 8%, transparent);
+}
+
+.chevron {
+  flex: none;
+  color: var(--code-block-text-dim);
+  transition: transform 0.15s ease;
+}
+
+.chevronExpanded {
+  transform: rotate(90deg);
+}
+
+/* 图标装进实底小方块：读作「一个步骤徽标」，而不是正文里的一枚装饰图标 */
+.iconBadge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--code-block-text) 12%, transparent);
+  color: var(--code-block-text);
+}
+
+/* 工具名用最亮的一档：这是整行里最该被看见的字 */
+.label {
+  flex: none;
+  color: var(--code-block-text);
+}
+
+/* 入参摘要：等宽 + 次级亮度。
+   ⚠️ 前面那个分隔点替代了旧版硬编码在 `summarizeToolArguments` 里的 `「」` ——
+   角括号本身就是「这是引用」的直接暗示，与本次要消除的歧义正好同向。 */
+.argument {
+  flex: none;
+  max-width: 16rem;
+  overflow: hidden;
+  color: var(--code-block-text-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.argument::before {
+  content: '· ';
+}
+
+.meta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  font-size: 0.95em;
+  color: var(--code-block-text-dim);
+}
+
+/* 状态点：形状也在传递信息（色觉障碍用户靠明暗与位置仍能分辨这一行有状态） */
+.metaDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* 状态只用颜色做**辅助**：主要信息是文案里的「已完成 / 失败」，颜色丢了也读得懂。
+   ⚠️ 四个状态类都必须存在 —— 组件按 `styles.okStatus` 之类取类名，取不到会拼出字面量
+   `undefined` 混进 class（旧版就少了 ok / aborted 两个）。 */
+.runningStatus .meta {
+  color: var(--code-block-warning);
+}
+
+.okStatus .meta {
+  color: var(--code-block-success);
+}
+
+.errorStatus .meta {
+  color: var(--code-block-danger);
+}
+
+.abortedStatus .meta {
+  color: var(--code-block-text-dim);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0 0.6rem 0.5rem;
+}
+
+.errorLine {
+  margin: 0;
+  color: var(--code-block-danger);
+}
+
+.detailSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+/* 每段的标题行：标签在左、复制按钮贴右 —— 与 `AskCodeBlock` 的头栏同一布局 */
+.detailHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.detailLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  /* 工具名是外部契约里的字符串，可能很长：允许这一行收缩并换行，别把复制按钮挤出容器 */
+  min-width: 0;
+  font-size: 0.9em;
+  color: var(--code-block-text-dim);
+}
+
+/* 工具名的**线上契约原名**：用整行最亮的一档（与收起行里的展示标签同级）。
+   ⚠️ 它必须看着就是「一个标识符」，所以走等宽（继承自 `.stepBlock`）+ 不加任何装饰。
+   与前面的「工具名」二字之间靠 `0.45rem` 拉开 —— 不加 `:`、不加引号，那是散文的标点。 */
+.toolNameValue {
+  font-family: inherit;
+  color: var(--code-block-text);
+  overflow-wrap: anywhere;
+}
+
+.copyButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--code-block-text-dim);
+  font-family: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.copyButton:hover {
+  border-color: var(--code-block-border);
+  color: var(--code-block-text);
+}
+
+/* 复制成功的反馈：`!important` 是必须的 —— 点完按钮指针还在它上面，
+   否则 `:hover` 的规则会盖掉这个颜色，用户看不到「已复制」。
+   ⚠️ 用**终端面固定的**成功色，不用语义层 `--success`（浅色主题下它会变暗，压在深终端底上只有 3.53:1）。 */
+.copied {
+  color: var(--code-block-success) !important;
+}
+
+/* 展开区比行底再深一档，形成「内嵌凹槽」；⚠️ 不能用 `--muted`，
+   它压在深终端底上只有约 3:1，小字读不清 */
+.detailPre {
+  max-height: 14rem;
+  margin: 0;
+  padding: 0.4rem 0.5rem;
+  overflow: auto;
+  border: 1px solid var(--code-block-border);
+  border-radius: 4px;
+  background: var(--code-block-tools-bg);
+  font-size: 0.95em;
+  color: var(--code-block-text-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+}

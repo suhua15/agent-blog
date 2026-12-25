@@ -1,0 +1,432 @@
+// suhua.site 博客数据模型（见 design/02-技术方案.md §4）
+// 数据库：SQLite
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String         @unique // 昵称
+  email         String         @unique
+  password      String // bcrypt 哈希，绝不明文
+  role          String         @default("user") // "admin" | "user"
+  banned        Boolean        @default(false)
+  bannedUntil   DateTime? // 封禁截止时间（null 表示永久封禁）
+  banReason     String? // 封禁原因
+  createdAt     DateTime       @default(now())
+  comments      Comment[]
+  sessions      Session[]
+  askQuota      AskUserQuota[]
+  askSessions   AskSession[]
+  askToolUsages AskToolUsage[]
+  askToolCalls  AskToolCall[]
+  guestVisitor  GuestVisitor?
+
+  @@index([createdAt]) /// P0-25 的两条激活名额闸与后台「今日新账号数」都按它数（User 行只在激活那刻建）
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique // 随机令牌，存 HttpOnly cookie
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Article {
+  id                String         @id @default(cuid())
+  slug              String         @unique // 对外公布的URL，可自定义语义
+  title             String
+  content           String // Markdown 原文
+  draftContent      String? // 未发布的草稿正文（null 表示当前无未发布草稿）
+  draftTitle        String? // 未发布的草稿标题（null 表示当前无草稿标题，线上标题仍是 title）
+  published         Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  comments          Comment[]
+  tags              ArticleTag[]
+  askSessions       AskSession[]
+  /// 该文章当前块检索数据的构建指纹；null = 待重建（见 12 §5.4）
+  ragIndexBuildHash String?
+  chunks            ArticleChunk[]
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  content   String // 纯文本，≤500 字
+  status    String   @default("pending") // "pub" | "pending" | "denied"
+  createdAt DateTime @default(now())
+
+  @@index([articleId, status])
+}
+
+model Tag {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  createdAt DateTime     @default(now())
+  articles  ArticleTag[]
+  projects  ProjectTag[]
+}
+
+model ArticleTag {
+  articleId String
+  tagId     String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+}
+
+model Project {
+  id        String       @id @default(cuid())
+  slug      String       @unique
+  name      String
+  lang      String
+  desc      String
+  url       String       @default("") // 卡片跳转链接：http(s) 绝对地址或站内 / 路径，空串=不跳转
+  createdAt DateTime     @default(now())
+  tags      ProjectTag[]
+}
+
+model ProjectTag {
+  projectId String
+  tagId     String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, tagId])
+}
+
+model Setting {
+  key   String @id
+  value String // JSON 字符串（如 about 终端内容）
+}
+
+model Visit {
+  id        String   @id @default(cuid())
+  path      String // 页面路径，如 /articles/rust-rewrite（2026-09-20 由 /posts/… 改名，历史行已回填）
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model VerificationToken {
+  id         String   @id @default(cuid())
+  token      String   @unique // 加密随机令牌
+  identifier String // 标识符（如注册/找回密码的邮箱）
+  type       String // 令牌类型: "REGISTER" | "RESET_PASSWORD"
+  payload    String? // 暂存信息 JSON 字符串（如 { name, passwordHash }）
+  expiresAt  DateTime // 过期时间
+  createdAt  DateTime @default(now())
+
+  @@unique([identifier, type])
+}
+
+/// 限流窗口计数表（P0-25）：请求级 / 发信级 / 登录失败锁三类闸共用它
+/// 【为什么一张通用表】三类闸的计数语义完全一样：一个桶 + 一个窗口 + 一枪一记。单位都是「次」，
+/// 与 `AskToolUsage`（用户 × 工具 × 日）那种带业务身份的计数不同，故不复用。
+/// 【为什么窗口起点进键】换窗口 = 换行，旧行原封不动 ⇒ **没有清零语句**（与额度周期键同源的惰性口径）。
+/// 【为什么唯一约束下沉到数据库】递增必须原子：业务层一条 `upsert` 直接命中 `@@id`，
+/// 不存在「先读后写」的竞态窗口（见 AGENTS.md「严禁应用层伪幂等」）。实现在 `src/lib/rateWindow.ts`
+model RateWindow {
+  bucket      String /// 桶键：闸名（冒号后是弱身份，**不是**外键），如 `auth-request-all` / `auth-email-day:<邮箱>` / `login-fail:<账号键>`
+  windowStart DateTime /// 窗口起点：整分钟 / 整小时 / 15 分钟格 / 东八区自然日 0 点；同时是**清理判据**
+  count       Int      @default(0) /// 本窗口内累计次数（请求级**含被拒的尝试**；发信级只计真发出的信）
+
+  @@id([bucket, windowStart]) /// 计数器的唯一身份：原子 upsert 的落点
+  @@index([windowStart]) /// 清理（删过期窗口）与后台读「某窗口有哪些桶」
+}
+
+/// 用户问答免费额度记录表：**一个用户 × 一个周期一行**，周期到点不重置、而是换一个键
+/// （惰性：请求进门算一次 `toPeriodKey()`，键变了就 upsert 出新行；旧行原封不动留着）
+/// 口径与周期键的出处见 docs/topics/划词问答agent/免费路径/01-额度与预算模型.md §1.6 / §1.7
+model AskUserQuota {
+  id                  String                    @id @default(cuid()) /// 唯一主键（CUID）
+  userId              String /// 绑定的用户 ID（一个用户每个周期一行，故不再唯一）
+  user                User                      @relation(fields: [userId], references: [id], onDelete: Cascade) /// 关联的用户实体，用户删除时级联删除
+  period              String /// 周期键（东八区）：'2026-10'（自然月）| '2026-W42-1012/1018'（ISO 周，尾部是周一到周日）
+  limitTokens         Int /// 该周期额度**快照**：本行首次落账时按当时的配置写入，此后不随全局配置变化。**故意没有默认值** —— 它只能来自配置快照，别在这里再写一份数字
+  usedFreeTokens      Int                       @default(0) /// 本周期已消耗的免费 Token 数（输入 + 输出）
+  exhaustedAt         DateTime? /// 额度耗尽锁定的时间戳（null 表示尚未耗尽，非 null 则阻断免费通道）；**锁在行上** ⇒ 换周期即自动解锁
+  exhaustedNotifiedAt DateTime? /// 额度耗尽事件上报与提醒通知时间戳（用于避免重复弹窗/重复埋点）
+  createdAt           DateTime                  @default(now()) /// 额度记录创建时间
+  updatedAt           DateTime                  @updatedAt /// 额度最后变动/扣减时间
+  reservations        AskUserQuotaReservation[] /// 本行的逐笔在途持有（P0-20 起取代原先的 `reservedFreeTokens` 聚合列）
+
+  @@unique([userId, period]) /// 计数器的唯一身份：原子 upsert 的落点（防并发各建一行）；也是子表外键的引用目标
+  @@index([period]) /// 后台按周期统计
+}
+
+/// **逐笔**在途持有（P0-20）：一行 = 一轮问答的在途持有；开轮按首步占，之后每步补足到该步最坏情况
+/// 【为什么逐笔】原先挂在 `AskUserQuota` 上的一个聚合数说不清「哪一笔是谁的」⇒ 回收只能整行清零、判据只能用
+/// 「最近一次预扣时间」、释放与补还全是写。逐笔之后：判废是**纯读**（`expiresAt` 过滤），释放是**按 id 条件结清**，
+/// 迟到的那次收尾碰不到别人的持有。
+/// 【可用额度】= `limitTokens − usedFreeTokens − Σ(未结清且未过期的本表行)`，只在 `quota.ts` 收成一个口径。
+/// 【为何随配额行级联】持有脱离不了它所属的那一行额度（复合外键），额度行没了它就没有意义。
+model AskUserQuotaReservation {
+  id        String       @id @default(cuid()) /// 唯一主键（CUID）；释放/结算就是按它结清
+  userId    String /// 持有归属用户
+  period    String /// 持有归属周期键（与额度行同一个键，跨周期边界的那轮按**发起时刻**的键落）
+  quota     AskUserQuota @relation(fields: [userId, period], references: [userId, period], onDelete: Cascade) /// 所属额度行
+  tokens    Int /// 这一笔当前剩余预扣；开轮按首步算，之后每步补足可能抬高（输入上界 + max_tokens）
+  expiresAt DateTime /// **判废线**：过线这一笔当不存在（由「单个上游请求上界 + 收尾余量」推导，见 `src/agent/upstream/requestWallClock.ts`）
+  closedAt  DateTime? /// 结清时刻（结算释放 / 尽力补还）；null = 仍在途
+  createdAt DateTime     @default(now()) /// 预扣时刻
+
+  @@index([userId, period, closedAt]) /// 读可用额度（按用户周期未结清行）与清扫都走它
+}
+
+/// 游客身份：一行 = 一个来源 IP。`userId` 指向同事务建出的 `User` 桩行，五张计费 / 会话表的外键仍指向 User。
+/// 游客不写 `Session`、不发登录 cookie，因此评论 / 后台 / 用户接口对其天然 401。
+model GuestVisitor {
+  id         String   @id @default(cuid())
+  userId     String   @unique /// 外键锚：指向 User 桩行（role='guest'、banned=true、不可登录）
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip         String /// 来源 IP 明文（展示用；IPv6 存规范压缩形式）。⚠️ 不再是身份键
+  ipKey      String?  @unique /// 身份键：IPv4 = 完整地址；IPv6 = /64 前缀（同 /64 共用额度）
+  name       String   @unique /// 展示名：游客 + 6 字符（由 HMAC(ip) 派生）
+  country    String? /// 国内='中国'；国外=国家名；词典缺失或解析失败为 null
+  province   String? /// 仅国内
+  city       String? /// 仅国内
+  createdAt  DateTime @default(now()) /// 首次访问（首次打开划词问答）
+  lastSeenAt DateTime @default(now()) /// 最近一次打开划词问答；写入按 60 秒节流
+
+  @@index([lastSeenAt])
+}
+
+/// 全站游客日用量：一行 = 一个东八区自然日。只服务两件事：开轮前的日预算判定、后台页头部展示。
+/// 不参与计费结算（单游客额度在 AskUserQuota 行上）；结算时原子自增实收 token，并发下最多超发一轮。
+model AskGuestDailyUsage {
+  day        String   @id /// 东八区自然日 'YYYY-MM-DD'
+  usedTokens Int      @default(0) /// 当日所有游客已结算的实收 token 合计
+  updatedAt  DateTime @updatedAt
+}
+
+/// Agent 工具的站点资源计数表：按「用户 × 工具 × 自然日」累计，用于**独立计数与限流**
+/// 【为什么独立成表】`AskUserQuota` 是「终身 token 额度、不随自然日刷新」，计量单位是 token；
+/// 这里要的是「按日 × 按次」的**调用次数** —— 重置语义与计量单位都不同，混进同一列两头都不准。
+/// 【为什么唯一约束下沉到数据库】计数必须原子：业务层一条 `upsert` 直接命中 `@@unique`，
+/// 不存在「先查存在再判断」的竞态窗口（见 AGENTS.md 的「严禁应用层伪幂等」）。
+model AskToolUsage {
+  id        String   @id @default(cuid()) /// 唯一主键（CUID）
+  userId    String /// 消耗站点资源的用户 ID
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade) /// 关联用户实体，用户注销时级联删除其计数
+  toolName  String /// 工具名（线上契约名，如 "search_posts"）
+  day       String /// 自然日（东八区）"YYYY-MM-DD"：额度按此重置
+  count     Int      @default(0) /// 当日累计调用次数
+  createdAt DateTime @default(now()) /// 首次调用时间
+  updatedAt DateTime @updatedAt /// 最近一次调用时间
+
+  @@unique([userId, toolName, day]) /// 计数器的唯一身份：原子 upsert 的落点
+  @@index([day]) /// 后台按日统计
+}
+
+/// Agent 工具的**调用幂等键**表：同一次工具调用（含客户端重投）只计一次数
+/// 【为什么独立成表】`AskToolUsage` 一行代表「某人在某天用了某工具多少次」，是**计数器**；
+/// 幂等键是**每次调用**一行，身份粒度不同。塞进计数器就得给它加一个 list 字段，计数器就不再是计数器。
+/// 【为什么唯一约束下沉到数据库】判重必须原子：`create` 直接命中 `@@unique`，
+/// 撞键即「这一枪已经打过」，不存在「先查再插」的竞态窗口（见 AGENTS.md 的「严禁应用层伪幂等」）。
+/// 【day 为什么也在键里】与计数器同一天界：跨零点的一次重投会各自落在两天，
+/// 那至多多计一次（有界），换来的是这张表可以按日清理而不影响计数的口径。
+model AskToolCall {
+  id             String   @id @default(cuid()) /// 唯一主键（CUID）
+  userId         String /// 发起调用的用户 ID
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade) /// 用户注销时级联删除
+  toolName       String /// 工具名（线上契约名，如 "search_posts"）
+  day            String /// 自然日（东八区）"YYYY-MM-DD"：与计数器同一口径
+  idempotencyKey String /// 调用方生成的幂等键：同一次调用的重投必须复用同一个值
+  createdAt      DateTime @default(now()) /// 首次计数时间
+
+  @@unique([userId, toolName, day, idempotencyKey]) /// 复合唯一约束，用于判断是否为重复的业务事件
+  @@index([day]) /// 后台按日统计与清理
+}
+
+/// 站长后台维护的免费大模型条目池：用于向免费额度用户分发与均衡路由
+model AskFreeModel {
+  id                String   @id @default(cuid()) /// 唯一主键（CUID）
+  displayName       String /// 前端展示名称（如 "qwen-plus · 阿里百炼"）
+  provider          String /// 模型提供商标识（如 "dashscope"、"openrouter"、"siliconflow"）
+  apiModel          String /// 调用的真实模型代号（如 "qwen-plus"、"qwen-turbo"）
+  /// 加密后的模型 Key 本体（AES-256-GCM，形如 "k1:iv:tag:密文"，主密钥在 ASK_MODEL_SECRET）：
+  /// **唯一**允许存 Key 的列，后台接口一律不回传，只回掩码
+  /// ⚠️ 2026-10-11 删掉原「环境变量名」兜底列 `apiKeyEnv`：双通道语义（变量名 vs Key）正是全站 503 老坑的来源
+  apiKeyEnc         String?
+  baseUrl           String? /// 自定义 API 请求基地址（若为 null 则使用 provider 官方默认端点）
+  monthlyCapTokens  Int /// 站长设定的该模型每月最大可分发 Token 上限
+  monthlyUsedTokens Int      @default(0) /// 本月该模型已累计消耗的 Token 数
+  enabled           Boolean  @default(true) /// 是否启用该模型（容量超标熔断或人工下线时设为 false）
+  sort              Int      @default(0) /// 排序权重（数值越大越优先调用，同余量下按此降序）
+  createdAt         DateTime @default(now()) /// 模型配置创建时间
+  updatedAt         DateTime @updatedAt /// 模型配置最后更新时间
+}
+
+/// 划词问答会话表：对应一次完整的对话流，可锚定文章选区或控制台独立对话
+model AskSession {
+  id                 String            @id /// 会话唯一主键：**由客户端铸**（严格 UUID）—— M8 合一后不再有默认值，服务端按形状校验后才可能建行
+  /// 不可信信封的种子：**服务端铸、绝不下发**。system prompt 段与各轮选区段共用同一颗、跨轮稳定
+  /// ⇒ 历史回放的字节才与当初发出的一致（§M8 措施 2；今天信封种子曾借用 `id`，已拆开）
+  envelopeSeed       String
+  userId             String /// 发起问答的用户 ID
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade) /// 关联用户实体，用户注销时级联删除其所有会话
+  articleId          String? /// 关联的文章 ID（如果是纯控制台闲聊则为 null）
+  article            Article?          @relation(fields: [articleId], references: [id], onDelete: SetNull) /// 关联文章实体，文章删除时置为 null 而不删会话
+  articleSlug        String? /// 冗余缓存的文章路径 slug（便于快速展示与一键回跳）
+  articleTitle       String? /// 冗余缓存的文章标题（展示在历史列表和对话顶栏）
+  /// 最近一次选区的引用原文（≤ 500 码点）。**只用于展示与检索**，不进提示词 —— 提示词的选区由每轮
+  /// `user/message` 的 `data.selection` 携带；会话级这一对会被下一次划词**静默替换**，喂给模型等于
+  /// 按错的选区作答（详见 docs/topics/划词问答agent/05-上下文与成本策略.md 的 P0-2 段）。
+  /// 保留这一列的理由：列表/后台载荷与客户端按小节搜索要它，且新建会话那一刻日志为空、标题与顶栏只能靠它。
+  quote              String?
+  /// 最近一次选区所处的小节标题（如 "2.1 架构设计"）。同 `quote`，只用于展示与检索
+  heading            String?
+  /// 会话钉住的通道（`AskFreeModel.id`）：failover 换到哪条就写哪条，整个会话沿用它；null = 正常路由。
+  /// 它是**偏好不是硬绑定** —— 条目下架 / 池子额度用尽 / 连续失败时回正常路由并静默改写本列，
+  /// 否则会话会永久卡在一条已删除的模型上（判据与落点见 `docs-v2/划词问答/模型通道与重试.md`）
+  pinnedModelId      String?
+  mode               String            @default("free") /// 会话模式：存量行可能为 own(自绑Key) / mixed(混合)；自费路径已删除，**新会话一律 free**
+  /// 事件格式版本（07 §3.4）：新增 `type` **不**升版本；改已有类型的 `data` 语义才升版本 + 写迁移。
+  /// 读方据此知道该按哪一版解释 `AskSessionEvent.data`（它不进事件流，见 §3.4 的理由）
+  eventFormatVersion Int               @default(1)
+  /// 会话闸的持有者令牌（同会话并发闸，见 docs-v2/划词问答/并发与闸.md）：
+  /// = 客户端的请求幂等键（没给就没有这一截）+ 服务端**每次抢闸**铸的尾巴（`|` 相接，见 `turns/turnGate.ts`）。
+  /// 尾巴保证令牌**每次抢闸唯一**：放闸按值条件清，只可能清掉自己那一次 —— 否则「同一个键的更晚一次抢闸」
+  /// 会被更早那一轮的收尾误清（同会话又能挤进一轮）。NULL = 没有在飞的轮。
+  activeRequestId    String?
+  /// 上面那笔持有的取得时刻。超时会话自动放行（TTL 由单个上游请求的墙钟上界派生），
+  /// 于是进程崩在轮中不会把会话永久锁死 —— 惰性判废全落在那条条件写上，读侧不参与。
+  activeSince        DateTime?
+  createdAt          DateTime          @default(now()) /// 会话创建时间
+  updatedAt          DateTime          @updatedAt /// 会话最后活跃/提问时间
+  events             AskSessionEvent[] /// 会话下包含的事件日志（唯一真源，只追加；消息历史 / 轨迹 / 气泡 / 用量全部由它投影，见 docs/topics/划词问答agent/07-会话事件日志与dsh对齐.md）
+
+  @@index([userId, updatedAt])
+}
+
+// ── 已删除的三张表（2026-09-21）────────────────────────────────────────────────
+// `AskMessage`（给界面的对话行：气泡 / 引用行 / 用量）、`AskStep`（轨迹）、
+// `AskSurfaceEvent`（发给模型的字节序列）。
+// 现在合并成下面这一张事件日志：同一事实不再有三套真源，历史 / 轨迹 / 气泡 / 用量全部由它投影。
+// 设计与迁移记录见 docs/topics/划词问答agent/07-会话事件日志与dsh对齐.md §7。
+// ⚠️ 迁移是 **DROP TABLE**（不是改名）：老库里的历史行会随迁移消失，本地开发数据可弃。
+
+/// 会话事件日志：一个会话的**唯一真源**，只追加。消息历史 / 轨迹 / 气泡 / 用量全部是它的投影。
+///
+/// 【与已删除的 `AskSurfaceEvent` 的关系】它是后者的替代者（07 §3.1）：后者只存「线上消息字节 + 5 个诊断列」，
+/// 前者存**完整事件**（`type` + `data`），于是同一份日志既能喂装配、也能喂界面。
+/// 迁移期两者并存，**切换完成后 `AskSurfaceEvent` 已随迁移删除（2026-09-21，07 §7）**。
+model AskSessionEvent {
+  id        String     @id /// 写入方生成（UUID）：远程可重投的幂等键 —— 重投撞主键即成功，不覆盖已有行
+  sessionId String /// 所属会话 ID
+  session   AskSession @relation(fields: [sessionId], references: [id], onDelete: Cascade) /// 会话删除时级联清除
+
+  /// 会话内单调递增、**连号**（从 1 开始），装配顺序的唯一依据
+  /// ⚠️ 由**服务端**在写入事务里分配（当时的 `max(seq) + 1`）：客户端既不填也不依赖它。
+  seq Int
+
+  /// 事件真实发生时刻（**写入方给，服务端不覆盖**）
+  /// 与 `createdAt` 并存：远程写入会乱序 / 迟到，排查时要能分清「何时发生」与「何时收到」
+  time DateTime
+
+  /// 事件类型（取值见 docs/topics/划词问答agent/07-会话事件日志与dsh对齐.md §3.2）
+  type String
+
+  /// 事件内容（JSON 字符串，形状见 07 §3.3）。**只装事件本身**，不含 type / seq / time / surfaceOp / turn / step
+  data String
+
+  /// 并入语义（JSON 对象，形状与校验唯一处：`src/agent/events/surfaceOpColumn.ts`）：`{ op: 'append' }` |
+  /// `{ op: 'replace', startSeq, endSeq }`；**仅 4 类 surface 行有值**（`system/message` / `user/message` /
+  /// `assistant/message` / `tool/result`），其余 log-only 行**必须为 null**（07 §3.1 规则 1）
+  surfaceOp Json?
+
+  /// 本行引用 / 遮蔽的 seq 列表（JSON 数组）；同样**仅 surface 行有值**
+  /// 【为什么是列表而不是区间】滚动压缩会遮蔽在 seq 上不连续的节点，区间说不清「到底是哪些节点」
+  sourceEventSeqs String?
+
+  /// 未知类型能否安全跳过（读方遇到不认识的 `type`：没标 `true` 就必须**拒绝重建**，不许静默丢）
+  ignorable Boolean @default(false)
+
+  /// 轮坐标（分组、查询用）；**派生列**：服务端在分配 `seq` 的同一事务里从 `data` 解析写入，
+  /// 写入方不得独立填 —— 两处都能写就会长出互相矛盾的行（`data` 是唯一真源，07 §3.1 规则 3）
+  turn Int?
+  /// 步坐标（一次模型调用的序号；工具执行不占步号）；同上，派生列
+  step Int?
+
+  /// 一次「发送动作」的幂等键（客户端铸，随请求体上来）：服务端在开轮批里认领它，
+  /// 撞 `(sessionId, clientRequestId)` ⇒ 409，不再起第二轮。事件 id 只保单行重投幂等，
+  /// 认不出「同一次提问发两遍」；NULL 不参与唯一约束 ⇒ 老行与不带键的调用行为不变。
+  clientRequestId String?
+
+  createdAt DateTime @default(now()) /// 服务端首次收到该行的时间
+
+  @@unique([sessionId, seq]) /// 存储层兜底：连号由它暴露，重投撞主键即幂等
+  @@unique([sessionId, clientRequestId]) /// 请求幂等键的存储层兜底（P0-5）：同一次发送动作只能着落一次
+  @@index([sessionId, turn, step]) /// 按轮 / 步取行（投影与界面分组要用）
+}
+
+/// 问答全流程埋点事件表：仅追加（append-only），用于商业化漏斗转化与健康度监控
+model AskEvent {
+  id          String   @id @default(cuid()) /// 埋点事件唯一主键（CUID）
+  type        String /// 事件类型标识符（如 "ask.trigger"、"free.quota.exhausted"、"own_key.save"）
+  userId      String? /// 触发事件的用户 ID（游客触发可为 null）
+  sessionId   String? /// 关联的问答会话 ID（若非会话生命周期内则为 null）
+  articleSlug String? /// 触发事件所在的当前文章 slug
+  payload     String /// 结构化事件扩展载荷数据（JSON 字符串）
+  createdAt   DateTime @default(now()) /// 事件触发的准确时间戳
+
+  @@index([type, createdAt])
+  @@index([userId, createdAt])
+}
+
+/// 一篇文章的一个检索块：小节，或超长小节按段落切出的子块
+model ArticleChunk {
+  id            String         @id @default(cuid())
+  articleId     String
+  article       Article        @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  /// 文档顺序：稳定排序、调试与后续邻近扩展都用它
+  ordinal       Int
+  /// 小节在文章中的序号（从 0 开始）：同节上限与「这一节被切成几块」按它判定
+  sectionIndex  Int
+  /// 小节名（文首为 LEAD_SECTION_LABEL）；同一小节被切成多块时重复
+  heading       String
+  /// 标题路径（面包屑，如「二、模型输出 > 2.2 JSON 碎片」）；只进向量与词频，不展示
+  headingPath   String
+  /// 块正文（不含标题行）
+  text          String
+  /// 建库时算好的词频（键 = token，值 = 次数），覆盖「标题 + 标题路径 + 正文」
+  termFrequency Json
+  /// 同一份文本的 token 总数；保留给未来精确重排 / 诊断，FTS5 用自身 docsize
+  tokenCount    Int
+  /// 指向 TextEmbedding；null = 尚未向量化（关键词通道照常可用）
+  embeddingHash String?
+  embedding     TextEmbedding? @relation(fields: [embeddingHash], references: [hash], onDelete: SetNull)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@unique([articleId, ordinal])
+  @@index([articleId])
+  @@index([embeddingHash])
+}
+
+/// 一段唯一文本的向量：内容寻址，多个块可共享同一行；删文章不删这行
+model TextEmbedding {
+  /// sha256("<模型>|<维度>|<text_type>|<文本>") 的十六进制
+  hash       String         @id
+  model      String
+  dimensions Int
+  /// Float32 小端；读取时按 12 §6.1 的注意点转换
+  vector     Bytes
+  createdAt  DateTime       @default(now())
+  chunks     ArticleChunk[]
+}

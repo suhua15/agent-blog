@@ -1,0 +1,748 @@
+/* 后台写文章：沉浸式编辑器 + 顶部轻量操作栏 + 右侧滑出抽屉 + 源码左栏（与渲染视图并排） */
+
+.container {
+  --outline-width: 208px;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+
+/* 打开源码后：编辑区改左右分栏 —— 左侧源码、右侧渲染视图，中间由拖动手柄隔开 */
+.containerSplit {
+  flex-direction: row;
+}
+
+/* 操作条：由 ArticleEditor 用 portal 填进 AdminShell 顶栏的空槽，所以自己不再画卡片边框 */
+.actionBar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden; /* 兜底：任何情况下都不许溢出到右侧「主题 / 预览站点」底下 */
+  container-type: inline-size; /* 让按钮文字按「操作条自身宽度」收放：侧栏 / 面包屑 / 预览站点都会占走中段空间，看视口宽度会误判 */
+}
+
+.statsText {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-family: var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto; /* 让位顺序：字数先缩成省略号，状态与按钮保持原样 */
+  min-width: 0;
+}
+
+/* 保存状态里带时间，永远完整显示：宁可裁字数，也不截断「草稿已暂存 10:44:56」 */
+.topCenter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.statusIndicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.statusSaving {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.statusSaved {
+  background: var(--accent-dim);
+}
+
+.statusError {
+  background: var(--danger);
+  box-shadow: 0 0 8px var(--danger);
+}
+
+/* 顶栏里按钮组靠最右：左边留给「返回列表 / 字数 / 保存状态」 */
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* 窄屏让位顺序：先藏「字数·阅读时长」，再把「预览 / 设置 / 下线」收成图标（title/aria-label 仍在） */
+@media (max-width: 1180px) {
+  .container {
+    --outline-width: 176px;
+  }
+
+  .statsText {
+    display: none;
+  }
+}
+
+/* 狭窄时先收「预览 / 源码 / 设置」的文字（title / aria-label 仍在），宽度让给状态与发布按钮 */
+@container (max-width: 1040px) {
+  .labelTextOptional {
+    display: none;
+  }
+}
+
+/* 更窄：「下线」也收成图标 —— 发布按钮的文字始终保留，它是这一行的主操作 */
+@container (max-width: 760px) {
+  .labelText {
+    display: none;
+  }
+}
+
+/* 极窄（<960）：状态文字收起，只留颜色点；完整文案（含时间）在 title 里 */
+@media (max-width: 960px) {
+  .statusText {
+    display: none;
+  }
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 6px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.iconButton:hover,
+.iconButtonActive {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-07);
+}
+
+/* 下线：平时与「预览 / 设置」同款，hover 才转危险色 —— 不跟金色主按钮抢注意力 */
+.iconButton.offlineButton:hover:not(:disabled) {
+  border-color: var(--danger-40);
+  color: var(--danger);
+  background: var(--danger-08);
+}
+
+.publishButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 18px;
+  cursor: pointer;
+  box-shadow: 0 0 14px var(--accent-25);
+  transition: all 0.18s;
+}
+
+.publishButton:hover {
+  box-shadow: 0 0 22px var(--accent-40);
+  transform: translateY(-1px);
+}
+
+.publishButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+/* 顶部草稿状态提示与恢复按钮（仅在编辑已发布且有未同步草稿时展示） */
+.draftPromptButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-07);
+  border: 1px solid var(--accent-25);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--accent);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.draftPromptButton:hover {
+  background: var(--accent-15);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.draftDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+  display: inline-block;
+  flex-shrink: 0;
+  animation: pulseDot 2s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+/* 主编辑区：左列（工具栏 → 标题 → 正文），右列收放式目录；正文在左列内部滚动 */
+.mainArea {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* 左列：MilkdownWrapper 自己撑满（内部是 工具栏 → headerSlot(标题) → 正文滚动区） */
+.editorWrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.titleWrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.titleInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  font-family: inherit;
+  line-height: 1.4;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.titleInput::placeholder {
+  color: var(--muted);
+}
+
+/* ---- 目录（收放式右栏） ---- */
+
+.outlineRail {
+  flex: 0 0 auto;
+  width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border-left: 1px solid transparent;
+  transition:
+    width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s;
+}
+
+.outlineRailOpen {
+  width: var(--outline-width);
+  border-left-color: var(--line);
+}
+
+.outlineHead {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  /* 高度通常由内联样式按工具栏实测值给；这里的值只是首帧兜底（3px 内边距 + 30px 控件 + 1px 下描边） */
+  padding: 3px 14px;
+  height: calc(30px + 6px + 1px);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--line);
+}
+
+.outlineList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 16px;
+}
+
+/* 条目样式与详情页目录同一套：无级别角标，靠归一后的 depth 缩进 + 左侧竖线表达层级 */
+.outlineItem {
+  display: block;
+  width: 100%;
+  padding: 5px 0 5px 14px;
+  border: none;
+  border-left: 1px solid var(--line);
+  background: none;
+  color: var(--text-dim);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    color 0.15s ease,
+    border-left-color 0.15s ease;
+}
+
+.outlineItem:hover {
+  color: var(--accent);
+  border-left-color: var(--accent-dim);
+}
+
+.outlineItemActive {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+
+.outlineDepth2 {
+  padding-left: 26px;
+  font-size: 12.5px;
+}
+
+.outlineDepth3 {
+  padding-left: 38px;
+  font-size: 12px;
+}
+
+.outlineDepth4 {
+  padding-left: 50px;
+  font-size: 11.5px;
+}
+
+.outlineEmpty {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* 抽屉背景遮罩 */
+.drawerOverlay {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  backdrop-filter: blur(2px);
+  z-index: 90;
+  animation: fadeIn 0.18s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 右侧滑出设置抽屉 */
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  max-width: 90vw;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 28px color-mix(in srgb, var(--bg) 50%, transparent);
+  animation: slideLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideLeft {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+
+.drawerTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s;
+}
+
+.closeButton:hover {
+  color: var(--text);
+  background: var(--line);
+}
+
+.drawerBody {
+  padding: 20px;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+
+/* 抽屉底部发布条：复用顶栏主按钮的配色，只改成通栏居中 */
+.drawerFooter {
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+
+.drawerPublishButton {
+  width: 100%;
+  justify-content: center;
+  padding: 9px 18px;
+}
+
+.field {
+  margin-bottom: 20px;
+}
+
+.label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  letter-spacing: 0.04em;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.input:focus {
+  border-color: var(--accent-dim);
+  box-shadow: 0 0 0 1px var(--accent-15);
+}
+
+/* 字段下方的说明：比 .hint 贴近输入框，只一句 */
+.fieldHint {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.metaSection {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0px 14px;
+  margin-top: 24px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.metaRow:last-child {
+  border-bottom: none;
+}
+
+.metaKey {
+  color: var(--muted);
+}
+
+.metaValue {
+  color: var(--text-dim);
+  font-family: var(--mono);
+}
+
+.metaGold {
+  color: var(--accent);
+}
+
+.hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.tip {
+  margin-top: 10px;
+  font-size: 12px;
+  min-height: 18px;
+  font-family: var(--mono);
+}
+
+.tipOk {
+  color: var(--accent);
+}
+
+.tipErr {
+  color: var(--danger);
+}
+
+/* 源码左栏：与右侧渲染视图并排，用全主题固定的终端面 —— 与代码块同族，一眼区分「原始文本」和「渲染后的文章」 */
+.sourcePanel {
+  flex: 0 0 clamp(280px, 40%, 640px);
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--code-block-bg);
+  border: 1px solid var(--code-block-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.sourceHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: var(--code-block-tools-bg);
+  border-bottom: 1px solid var(--code-block-border);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--code-block-text-dim);
+}
+
+.sourceTitle {
+  color: var(--code-block-text);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.sourceMeta {
+  color: var(--code-block-text-dim);
+}
+
+/* 有未应用的源码改动：跟在字数后面点亮，提示「屏幕上这份还不是正文」 */
+.sourceDirtyHint {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+  font-style: normal;
+}
+
+.sourceActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.sourceCopyButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 8px;
+  color: var(--code-block-text-dim);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+/* 悬停取自终端家族：语义层 --line / --surface 会随主题重映射，压在固定深面上会失真 */
+.sourceCopyButton:hover {
+  color: var(--accent);
+  border-color: var(--code-block-border);
+  background: color-mix(in srgb, var(--code-block-text) 8%, transparent);
+}
+
+/* 应用更改：与复制同族按钮，有改动时才点亮并带描边，无改动置灰不可点 */
+.sourceApplyButton {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 8px;
+  color: var(--code-block-text-dim);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sourceApplyButton:hover {
+  color: var(--accent);
+  border-color: var(--code-block-border);
+  background: color-mix(in srgb, var(--code-block-text) 8%, transparent);
+}
+
+.sourceApplyButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+  color: var(--code-block-text-dim);
+  border-color: transparent;
+  background: transparent;
+}
+
+.sourceApplyDirty {
+  color: var(--accent);
+  border-color: var(--code-block-border);
+}
+
+/* `!important`：点完按钮指针还停在它上面，否则 :hover 会盖掉「已复制」的绿色 */
+.sourceCopied {
+  color: var(--code-block-success) !important;
+}
+
+.sourceClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--code-block-text-dim);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.sourceClose:hover {
+  color: var(--code-block-text);
+  background: color-mix(in srgb, var(--code-block-text) 10%, transparent);
+}
+
+.sourceText {
+  flex: 1 1 auto;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 14px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: var(--code-block-bg);
+  color: var(--code-block-text);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: auto;
+}
+
+/* 分栏拖动手柄：10px 抓握带 + 居中一条竖线，hover / 聚焦 / 拖动时亮鎏金 */
+.splitHandle {
+  flex: 0 0 10px;
+  align-self: stretch;
+  margin: 0 5px;
+  position: relative;
+  cursor: col-resize;
+  touch-action: none; /* 拖动时不要让浏览器把手势当成滚动 */
+  outline: none;
+}
+
+.splitHandle::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 32px;
+  border-radius: 1px;
+  background: var(--line-strong);
+  transform: translate(-50%, -50%);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.splitHandle:hover::before,
+.splitHandle:focus-visible::before {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-40);
+}

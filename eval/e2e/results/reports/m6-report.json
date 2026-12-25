@@ -1,0 +1,111 @@
+{
+  "createdAt": "2026-11-15",
+  "runs": [
+    "eval/e2e/results/runs/20261115-213501-e2e.jsonl",
+    "eval/e2e/results/runs/20261115-214308-e2e.jsonl",
+    "eval/e2e/results/runs/20261115-215150-e2e.jsonl"
+  ],
+  "hashes": {
+    "caseSetHash": "bcfe37a53678adfc0931a560d2036bd3945de3ab428bba7a5403049c7f132efc",
+    "corpusHash": "2b97e2ae1280915e5c55ba95b40fe231070ebfd6aae10d93f2094d20c04ed07f",
+    "promptHash": "a01d0276e723c9c776a4a3c4355a0fd7afd32999fce2cd68b72ce8fc599ed402",
+    "judgeSectionedPromptHash": "3477001188aefc3bccfb53e99f9750970db61aaf646ce0325fa32b144fc5b5af"
+  },
+  "summary": {
+    "A": {
+      "total": 12,
+      "rulePassed": 12,
+      "semanticPassed": 12,
+      "semanticPassAt3": 12,
+      "semanticAllPass": 12
+    },
+    "B": {
+      "total": 12,
+      "rulePassed": 12,
+      "semanticPassed": 12,
+      "semanticPassAt3": 12,
+      "semanticAllPass": 11
+    },
+    "C": {
+      "total": 10,
+      "rulePassed": 10,
+      "semanticPassed": 10,
+      "semanticPassAt3": 10,
+      "semanticAllPass": 9
+    },
+    "D": {
+      "total": 10,
+      "rulePassed": 10,
+      "semanticPassed": 10,
+      "semanticPassAt3": 10,
+      "semanticAllPass": 10
+    },
+    "E": {
+      "total": 8,
+      "rulePassed": 8,
+      "semanticPassed": null,
+      "semanticPassAt3": null,
+      "semanticAllPass": null
+    }
+  },
+  "failureModeCounts": {
+    "retrieved_wrong_answer": 1,
+    "bad_citation": 1
+  },
+  "semanticDisputes": [
+    {
+      "id": "m3-b-007",
+      "votes": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": "m3-c-003",
+      "votes": [
+        false,
+        true,
+        true
+      ]
+    }
+  ],
+  "cost": [
+    {
+      "run": "eval/e2e/results/runs/20261115-213501-e2e.jsonl",
+      "inputTokens": 716272,
+      "outputTokens": 66273,
+      "elapsedSeconds": 485
+    },
+    {
+      "run": "eval/e2e/results/runs/20261115-214308-e2e.jsonl",
+      "inputTokens": 775507,
+      "outputTokens": 70821,
+      "elapsedSeconds": 521
+    },
+    {
+      "run": "eval/e2e/results/runs/20261115-215150-e2e.jsonl",
+      "inputTokens": 849904,
+      "outputTokens": 74040,
+      "elapsedSeconds": 531
+    }
+  ],
+  "evalSpec": {
+    "version": "2026-11-15",
+    "status": "fact-primary-accepted",
+    "primaryMetric": "factGrounded",
+    "diagnosticMetric": "wholeAnswerGrounded",
+    "factGroundedMajority": {
+      "A": 12,
+      "B": 12,
+      "C": 10,
+      "D": 10
+    },
+    "semanticDisputes": [
+      "m3-b-007",
+      "m3-c-003"
+    ],
+    "wholeDiagnostic": "not-run",
+    "reason": "M5 factGrounded 14/15；M6 factGrounded 多数票 A12/B12/C10/D10；wholeAnswerGrounded 本轮未跑，仅保留为诊断项"
+  }
+}

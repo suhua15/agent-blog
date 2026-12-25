@@ -1,0 +1,135 @@
+.container {
+  background: var(--code-block-bg);
+  border: 1px solid var(--code-block-border);
+  border-radius: 8px;
+  margin: 12px 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: var(--code-block-tools-bg);
+  border-bottom: 1px solid var(--code-block-border);
+  font-size: 11.5px;
+  color: var(--code-block-text-dim);
+}
+
+.languageLabel {
+  text-transform: lowercase;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--code-block-text-dim);
+  font-family: var(--mono);
+  user-select: text;
+  transition: color 0.15s ease;
+}
+
+.languageLabel:hover {
+  color: var(--text);
+}
+
+.copyButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--code-block-text-dim);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 4px;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+/* 悬停：底与边框改从**终端家族**里取，字色保留原来的「悬停变鎏金」（与全站导航悬停同一语言）。
+   ⚠️ 改前是 `border-color: var(--line); background: var(--surface)` —— 两个都随主题重映射，
+   而头栏是全主题固定的深色（`--code-block-tools-bg`），于是同一条规则在两个主题里各坏一次：
+   深色下悬停底 1.02:1（几乎无变化，像没反应）、浅色下换成亮米色方片（14.51:1）
+   且鎏金字压上去只剩 2.16:1，反而读不清。
+   ⚠️ `--accent` 留得住，是因为**逐主题核过**它压在深面上仍可读：深色 9.56:1、浅色 5.71:1。
+   「固定的深色面」不等于「什么语义层 token 都不能用」，等于「每一个都要核」。 */
+.copyButton:hover {
+  color: var(--accent);
+  border-color: var(--code-block-border);
+  background: color-mix(in srgb, var(--code-block-text) 8%, transparent);
+}
+
+.copied {
+  /* ⚠️ 用**终端面固定的**成功色，不用语义层 `--success` ——
+     后者在浅色主题下被换成暗绿，压在代码块深底上只有 3.53:1，反馈看不清 */
+  color: var(--code-block-success) !important;
+}
+
+.codeBody {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  line-height: 1.65;
+  color: var(--code-block-text);
+  background: transparent;
+}
+
+.codeBody code {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: pre;
+  color: inherit;
+}
+
+/* 语法高亮 Token 色值映射到全站语义变量，零 Hex 硬编码 */
+.codeBody :global(.token.keyword) {
+  color: var(--violet);
+  font-weight: 500;
+}
+
+.codeBody :global(.token.string),
+.codeBody :global(.token.char),
+.codeBody :global(.token.attr-value) {
+  color: var(--success);
+}
+
+.codeBody :global(.token.comment),
+.codeBody :global(.token.prolog),
+.codeBody :global(.token.doctype),
+.codeBody :global(.token.cdata) {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.codeBody :global(.token.function),
+.codeBody :global(.token.class-name) {
+  color: var(--accent);
+}
+
+.codeBody :global(.token.number),
+.codeBody :global(.token.boolean) {
+  color: var(--amber);
+}
+
+.codeBody :global(.token.operator),
+.codeBody :global(.token.punctuation) {
+  color: var(--code-block-text-dim);
+}
+
+.codeBody :global(.token.property),
+.codeBody :global(.token.constant),
+.codeBody :global(.token.symbol),
+.codeBody :global(.token.tag) {
+  color: var(--accent);
+}
+
+.codeBody :global(.token.builtin),
+.codeBody :global(.token.variable) {
+  color: var(--text);
+}

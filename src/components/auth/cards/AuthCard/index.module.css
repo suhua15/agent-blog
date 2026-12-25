@@ -1,0 +1,142 @@
+/* 认证页共享样式（卡片 / 表单消息 / 提交按钮 / 提示条 / 底部链接）
+   登录与注册两个表单复用本文件的 .error/.success/.submit/.hint */
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.barLabel {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 6px;
+}
+
+.body {
+  padding: 26px 26px 22px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+
+.dot {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.desc {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+.error {
+  background: var(--danger-08);
+  border: 1px solid var(--danger-40);
+  color: var(--danger);
+  font-size: 12.5px;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+}
+
+.success {
+  background: var(--accent-07);
+  border: 1px solid var(--accent-40);
+  color: var(--accent);
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.submit {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 0;
+  cursor: pointer;
+  box-shadow: 0 0 24px var(--accent-25);
+  transition: all 0.18s ease;
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 0 36px var(--accent-45);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.hint {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+
+.hint b {
+  color: var(--accent-dim);
+  font-weight: 400;
+}
+
+.links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+.links a {
+  text-decoration: none;
+  transition: color 0.15s;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.back {
+  color: var(--text-dim);
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.other {
+  color: var(--accent);
+}

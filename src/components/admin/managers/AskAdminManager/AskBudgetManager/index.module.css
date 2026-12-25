@@ -1,0 +1,396 @@
+/* 免费额度配置面板 —— 全量语义 Token，零硬编码色值（CSS Token 门禁会拦） */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ===== 顶栏：恢复缺省 + 保存 ===== */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.metaBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.metaLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.metaValue {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.metaHint {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+  white-space: nowrap;
+}
+
+.primaryButton {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.secondaryButton {
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.primaryButton:hover,
+.secondaryButton:hover {
+  opacity: 0.82;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ===== 提示条 ===== */
+
+.noticeOk,
+.noticeError {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* 成功提示用**文字色 + 绿图标**，不用鎏金当字色 —— 鎏金字压在鎏金选区底上会糊成一片（踩坑记录 06） */
+.noticeOk {
+  color: var(--text);
+  background: var(--bg-soft);
+  border: 1px solid var(--success);
+}
+
+.noticeError {
+  color: var(--danger);
+  background: var(--bg-soft);
+  border: 1px solid var(--danger);
+}
+
+.noticeTitle {
+  font-weight: 600;
+}
+
+.noticeList {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--text-dim);
+  line-height: 1.75;
+}
+
+/* ===== 区块 ===== */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 区块标题：# 前缀写在 ::before（DOM 文本里不带它，复制与读屏都干净） */
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sectionTitle::before {
+  content: '# ';
+  color: var(--accent);
+  font-family: var(--mono);
+}
+
+.sectionTitle::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+
+.sectionHint {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+/* ===== 表单栏位 ===== */
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.fieldHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fieldLabel {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fieldDefault,
+.fieldChanged {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.fieldDefault {
+  color: var(--muted);
+}
+
+.fieldChanged {
+  color: var(--accent);
+}
+
+.fieldInputRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 数字框的外观由 `ui/NumberInput` 自带；这里只留布局 */
+.fieldInput {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 下拉的外观由 `ui/Select` 自带；这里只留布局 */
+.fieldSelect {
+  flex: 1;
+  min-width: 0;
+}
+
+.fieldUnit {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.fieldHint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.fieldError {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ===== 变更影响 ===== */
+
+.impactBox {
+  padding: 10px 12px;
+  border: 1px solid var(--amber-40);
+  border-radius: 8px;
+  background: var(--amber-07);
+}
+
+.impactList {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.impactList strong {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+/* ===== 实时预览 ===== */
+
+.previewBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.previewGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.previewCard {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.previewLabel {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.previewValue {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--mono);
+}
+
+.previewValue strong {
+  color: var(--accent);
+}
+
+.previewUnit {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.previewHint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ===== 预览假设 ===== */
+
+.assumptionBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg-soft);
+}
+
+.assumptionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.assumptionTitle {
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.assumptionNote {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.assumptionRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.assumptionField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.assumptionLabel {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.assumptionInput {
+  width: 118px;
+}
+
+/* ===== 脚注 ===== */
+
+.footnote {
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.8;
+}

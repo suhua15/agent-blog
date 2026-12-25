@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>划词「问一问」Agent · UI 稿 — suhua.site</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg-soft: #0e1116;
+    --surface: #11151c;
+    --line: #1c222c;
+    --line-strong: #2a3240;
+    --text: #cdd6e0;
+    --text-dim: #8b96a5;
+    --muted: #5b6676;
+    --accent: #ffbf00;
+    --accent-dim: #cc9a00;
+    --violet: #8b7cf6;
+    --danger: #ff6b6b;
+    --amber: #f5c542;
+    --mono: "JetBrains Mono", "Fira Code", "SF Mono", ui-monospace, Menlo, "Cascadia Code", Consolas, monospace;
+    --sans: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--mono); font-size: 15px; line-height: 1.75;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    min-height: 100vh; padding-bottom: 84px;
+  }
+  ::selection { background: var(--accent); color: #0a0c10; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select { font-family: inherit; }
+  .bgfx {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% -10%, rgba(255,191,0,0.07), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(139,124,246,.06), transparent 40%);
+  }
+  ::-webkit-scrollbar { width: 10px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 5px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+  /* ============ 顶栏 ============ */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(10,12,16,.84); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .topbar-inner { display: flex; align-items: center; gap: 16px; height: 52px; }
+  .tlights { display: flex; gap: 7px; }
+  .tlights i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .tlights i:nth-child(1) { background: var(--danger); }
+  .tlights i:nth-child(2) { background: var(--amber); }
+  .tlights i:nth-child(3) { background: var(--accent); }
+  .path { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .path b { color: var(--accent); font-weight: 400; }
+  nav { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px;
+    padding: 4px 10px; border-radius: 6px; transition: all .18s ease;
+  }
+  nav a:hover { color: var(--accent); background: rgba(255,191,0,.08); }
+  .who { font-size: 12px; color: var(--muted); border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; }
+  .who b { color: var(--accent); font-weight: 400; }
+
+  /* ============ 场景容器 ============ */
+  .scene { display: none; }
+  .scene.on { display: block; }
+
+  /* ============ 文章页 ============ */
+  .post-head { padding: 46px 0 26px; }
+  .crumb { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .crumb a { color: var(--text-dim); text-decoration: none; }
+  .crumb a:hover { color: var(--accent); }
+  .crumb .sep { color: var(--muted); margin: 0 8px; }
+  .crumb .cur { color: var(--accent); }
+  .post-head h1 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -1px; line-height: 1.25; margin-bottom: 18px; font-weight: 700; }
+  .meta { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 13px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .meta b { color: var(--text-dim); font-weight: 400; }
+  .tag { font-size: 11px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text-dim); }
+  .post-body { display: flex; gap: 44px; padding: 34px 0 10px; }
+  .article { flex: 1; min-width: 0; max-width: 700px; font-family: var(--sans); font-size: 16px; color: var(--text); }
+  .right-rail { width: 200px; flex-shrink: 0; }
+
+  .article h2 { font-family: var(--mono); font-size: 20px; font-weight: 600; margin: 38px 0 15px; }
+  .article h2::before { content: "# "; color: var(--accent); }
+  .article h2 .en { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .article p { margin-bottom: 17px; color: var(--text); }
+  .article .lead { font-size: 17px; color: var(--text-dim); margin-bottom: 26px; }
+  .article strong { color: var(--text); font-weight: 600; }
+  .article code { font-family: var(--mono); font-size: 13.5px; background: var(--surface); border: 1px solid var(--line); color: var(--accent); padding: 1.5px 7px; border-radius: 5px; }
+
+  /* 代码块（排除区示意：顶栏 copy 按钮不可触发划词） */
+  .codeblock { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 24px 0; }
+  .codeblock .cbar { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .codeblock .cbar .ttl { color: var(--muted); font-size: 12px; }
+  .codeblock .cbar .cp { margin-left: auto; background: none; border: 1px solid var(--line-strong); color: var(--text-dim); font-size: 11.5px; padding: 3px 10px; border-radius: 5px; }
+  .codeblock pre { padding: 16px 20px; overflow-x: auto; font-size: 13.5px; font-family: var(--mono); color: var(--text-dim); }
+  .syn-k { color: var(--violet); } .syn-s { color: var(--accent); } .syn-c { color: var(--muted); }
+
+  .toc { position: sticky; top: 76px; }
+  .toc-ttl { font-size: 12px; color: var(--muted); letter-spacing: .1em; margin-bottom: 12px; }
+  .toc a { display: block; font-size: 13px; color: var(--text-dim); text-decoration: none; padding: 4px 0 4px 13px; border-left: 1px solid var(--line); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); }
+  .toc .sub2 { padding-left: 26px; font-size: 12.5px; }
+
+  /* ===== 选区高亮 + 划词浮钮 ===== */
+  .sel-mark { background: var(--accent-20, rgba(255,191,0,.2)); outline: 1px solid rgba(255,191,0,.55); outline-offset: 2px; border-radius: 3px; }
+  .ask-pop {
+    position: absolute; left: 180px; top: 322px; z-index: 60;
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px 6px 12px;
+    font-size: 13px; color: var(--accent);
+    background: var(--surface); border: 1px solid var(--accent-dim); border-radius: 8px;
+    box-shadow: 0 0 24px rgba(255,191,0,.22), 0 8px 24px rgba(0,0,0,.45);
+    font-family: var(--mono); animation: popIn .18s ease;
+  }
+  @keyframes popIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .ask-pop:hover { background: rgba(255,191,0,.08); box-shadow: 0 0 36px rgba(255,191,0,.4); }
+  .ask-pop .ic { width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center; }
+
+  /* ===== 全文问答入口 ===== */
+  .foot-ask {
+    margin: 30px 0 8px; padding: 16px 18px;
+    border: 1px dashed var(--line-strong); border-radius: 10px;
+    display: flex; align-items: center; gap: 12px; color: var(--text-dim); font-size: 13.5px;
+  }
+  .foot-ask b { color: var(--accent); font-weight: 400; }
+  .foot-ask .go { margin-left: auto; }
+
+  /* ===== 通用按钮 ===== */
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--line-strong); color: var(--text-dim);
+    font-size: 13px; padding: 6px 14px; border-radius: 8px; transition: all .15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-ghost:hover { color: var(--accent); border-color: var(--accent-dim); }
+  .btn-gold {
+    background: var(--accent); border: none; color: #0a0c10; font-weight: 600;
+    font-size: 13px; padding: 7px 16px; border-radius: 8px; transition: all .15s; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn-gold:hover { box-shadow: 0 0 36px rgba(255,191,0,.45); }
+  .btn-gold:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  .link-accent { color: var(--accent); text-decoration: none; font-size: 12.5px; }
+  .link-accent:hover { text-shadow: 0 0 10px rgba(255,191,0,.5); }
+
+  /* ============ AskDialog 浮窗 ============ */
+  .mask { position: fixed; inset: 0; z-index: 100; background: rgba(10,12,16,.62); backdrop-filter: blur(3px); display: none; align-items: flex-start; justify-content: center; padding: 7vh 20px 20px; }
+  .mask.on { display: flex; }
+  .ask-dialog {
+    width: 760px; max-width: 100%; max-height: 86vh;
+    display: flex; flex-direction: column;
+    background: var(--bg-soft); border: 1px solid var(--line-strong); border-radius: 14px;
+    box-shadow: 0 0 0 1px rgba(255,191,0,.06), 0 30px 80px rgba(0,0,0,.6);
+    overflow: hidden; animation: popIn .2s ease;
+  }
+  .ask-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 18px; background: var(--surface); border-bottom: 1px solid var(--line);
+  }
+  .ask-head .ttl { font-size: 14px; color: var(--text); }
+  .ask-head .ttl b { color: var(--accent); font-weight: 400; }
+  .ask-head .tag-model { font-size: 11.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; }
+  .ask-head .x { margin-left: auto; background: none; border: none; color: var(--text-dim); font-size: 17px; line-height: 1; padding: 4px 6px; border-radius: 6px; }
+  .ask-head .x:hover { color: var(--danger); background: rgba(255,107,107,.08); }
+
+  .quote {
+    margin: 0; padding: 12px 18px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(255,191,0,.05), transparent 60%);
+  }
+  .quote .qbar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .quote .qbar .dot { color: var(--accent); }
+  .quote .qtext { font-family: var(--sans); font-size: 13.5px; color: var(--text-dim); line-height: 1.7; position: relative; }
+  .quote .qtext .fold { cursor: pointer; color: var(--accent-dim); margin-left: 6px; font-size: 12px; }
+  .quote .qtext .more { display: none; }
+  .quote.open .qtext .more { display: inline; }
+  .quote .qsrc { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .quote .qsrc a { color: var(--accent-dim); text-decoration: none; }
+
+  .conv { flex: 1; overflow-y: auto; padding: 16px 18px 4px; display: flex; flex-direction: column; gap: 14px; min-height: 180px; }
+  .msg { display: flex; gap: 10px; }
+  .msg .ava {
+    width: 26px; height: 26px; flex-shrink: 0; border-radius: 7px; margin-top: 2px;
+    display: flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  .msg.user .ava { background: rgba(139,124,246,.16); color: var(--violet); border: 1px solid rgba(139,124,246,.35); }
+  .msg.ai .ava { background: rgba(255,191,0,.12); color: var(--accent); border: 1px solid var(--accent-dim); }
+  .msg .body { flex: 1; min-width: 0; }
+  .msg .meta-line { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .msg.user .meta-line { color: var(--muted); }
+  .msg.ai .bubble, .msg.user .bubble {
+    font-family: var(--sans); font-size: 14px; line-height: 1.8; color: var(--text);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px;
+  }
+  .msg.user .bubble { background: rgba(139,124,246,.06); }
+  .msg.ai .bubble { background: var(--bg-soft); }
+  .msg.ai .bubble code { font-family: var(--mono); font-size: 12.5px; background: var(--surface); border: 1px solid var(--line); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+  .msg.ai .bubble strong { color: var(--accent); font-weight: 600; }
+
+  /* 引用 chips */
+  .cites { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .cite {
+    font-size: 11.5px; color: var(--accent-dim); text-decoration: none;
+    border: 1px solid rgba(204,154,0,.4); background: rgba(255,191,0,.05);
+    padding: 2px 10px; border-radius: 999px; transition: all .15s;
+  }
+  .cite:hover { color: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px rgba(255,191,0,.2); }
+
+  /* 流式光标 */
+  .caret {
+    display: inline-block; width: 8px; height: 15px; vertical-align: -2px; margin-left: 2px;
+    background: var(--accent); box-shadow: 0 0 8px rgba(255,191,0,.7); animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* 消息页脚 + 原子明细 */
+  .footline {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line);
+    font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .footline .nu { color: var(--text-dim); }
+  .footline b { color: var(--text-dim); font-weight: 400; }
+  .footline .tgl { cursor: pointer; color: var(--accent-dim); background: none; border: none; font-size: 11px; }
+  .footline .tgl:hover { color: var(--accent); }
+  .costbox { display: none; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .costbox.on { display: block; }
+  .costbox table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .costbox th { text-align: left; color: var(--muted); font-weight: 400; padding: 7px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .costbox td { padding: 6px 10px; color: var(--text-dim); border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .costbox tr:last-child td { border-bottom: none; }
+  .costbox td.c { color: var(--text); }
+  .costbox td.p { color: var(--accent); }
+
+  /* 建议 chips + 输入区 */
+  .sugg { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 18px 0; }
+  .sugg button {
+    font-size: 11.5px; color: var(--text-dim); background: transparent;
+    border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 11px; transition: all .15s;
+  }
+  .sugg button:hover { color: var(--accent); border-color: var(--accent-dim); background: rgba(255,191,0,.06); }
+  .ask-input { display: flex; gap: 8px; align-items: flex-end; padding: 10px 18px 16px; }
+  .ask-input textarea {
+    flex: 1; resize: none; background: var(--surface); border: 1px solid var(--line-strong); color: var(--text);
+    border-radius: 9px; padding: 9px 13px; font-family: var(--sans); font-size: 13.5px; line-height: 1.6; min-height: 42px;
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .ask-input textarea:focus { border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(255,191,0,.12); }
+  .quota-bar { display: flex; align-items: center; gap: 12px; padding: 8px 18px 12px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); }
+  .qbar-track { flex: 0 0 130px; height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .qbar-fill { height: 100%; width: 13%; background: var(--accent); border-radius: 3px; }
+  .quota-bar b { color: var(--text-dim); font-weight: 400; }
+  .quota-bar .to-console { margin-left: auto; }
+
+  /* 绑定 key 面板 */
+  .bind-box { flex: 1; overflow-y: auto; padding: 16px 18px; }
+  .bind-tip {
+    font-size: 13px; font-family: var(--sans); color: var(--text-dim);
+    border: 1px solid rgba(255,191,0,.3); background: rgba(255,191,0,.05);
+    border-radius: 9px; padding: 10px 14px; margin-bottom: 14px;
+  }
+  .bind-tip b { color: var(--accent); }
+  .bind-field { margin-bottom: 12px; }
+  .bind-field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+  .bind-field .row { display: flex; gap: 8px; }
+  .bind-field input, .bind-field select {
+    flex: 1; background: var(--surface); border: 1px solid var(--line-strong); color: var(--text);
+    border-radius: 8px; padding: 8px 12px; font-size: 13px; outline: none;
+  }
+  .bind-field input:focus { border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(255,191,0,.12); }
+  .eye { background: none; border: 1px solid var(--line-strong); color: var(--text-dim); border-radius: 8px; padding: 0 12px; font-size: 12px; }
+  .bind-opt { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); margin: 4px 0 12px; }
+  .bind-opt input { accent-color: var(--accent); }
+  .bind-opt .warn { color: var(--muted); font-size: 11px; margin-left: auto; }
+  .bind-actions { display: flex; gap: 8px; align-items: center; }
+  .test-ok { font-size: 12px; color: var(--accent); }
+  .hist-note { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted); }
+  .hist-note a { color: var(--accent-dim); }
+
+  /* ============ /ask 记录控制台 ============ */
+  .console { display: flex; height: calc(100vh - 52px - 0px); overflow: hidden; }
+  .c-side {
+    width: 272px; flex-shrink: 0; border-right: 1px solid var(--line);
+    background: var(--bg-soft); display: flex; flex-direction: column;
+  }
+  .c-side-head { padding: 16px 16px 10px; }
+  .c-new { width: 100%; justify-content: center; }
+  .c-list { flex: 1; overflow-y: auto; padding: 4px 10px 16px; }
+  .c-item {
+    padding: 11px 12px; border-radius: 9px; cursor: pointer; margin-bottom: 4px;
+    border: 1px solid transparent; transition: all .15s; position: relative;
+  }
+  .c-item:hover { background: var(--surface); }
+  .c-item.on { background: var(--surface); border-color: rgba(204,154,0,.45); }
+  .c-item .t1 { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-item.on .t1 { color: var(--accent); }
+  .c-item .t2 { display: flex; gap: 8px; font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .c-item .del { position: absolute; right: 10px; top: 9px; display: none; background: none; border: none; color: var(--muted); font-size: 12px; padding: 2px 5px; border-radius: 5px; }
+  .c-item:hover .del { display: block; }
+  .c-item .del:hover { color: var(--danger); background: rgba(255,107,107,.1); }
+  .c-side-foot { border-top: 1px solid var(--line); padding: 10px 14px; font-size: 11px; color: var(--muted); }
+  .c-side-foot b { color: var(--accent); font-weight: 400; }
+
+  .c-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .c-ctx { display: flex; gap: 10px; padding: 10px 24px; border-bottom: 1px solid var(--line); align-items: center; }
+  .c-ctx .chip-ctx { font-size: 12px; color: var(--text-dim); border: 1px solid var(--line); background: var(--bg-soft); padding: 3px 11px; border-radius: 999px; }
+  .c-ctx .chip-ctx b { color: var(--accent-dim); font-weight: 400; }
+  .c-ctx .back { font-size: 12.5px; color: var(--muted); text-decoration: none; margin-right: auto; }
+  .c-ctx .back:hover { color: var(--accent); }
+  .c-conv { flex: 1; overflow-y: auto; padding: 22px 24px; max-width: 900px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .c-input { border-top: 1px solid var(--line); background: var(--bg-soft); padding: 12px 24px 16px; }
+  .c-input .in { display: flex; gap: 10px; max-width: 900px; margin: 0 auto; }
+  .c-input textarea { flex: 1; min-height: 46px; }
+
+  /* ============ admin 看板 ============ */
+  .admin { display: flex; height: calc(100vh - 52px); overflow: hidden; }
+  .a-side {
+    width: 190px; flex-shrink: 0; border-right: 1px solid var(--line);
+    background: var(--bg-soft); padding: 16px 10px; overflow-y: auto;
+  }
+  .a-side .grp { font-size: 10.5px; color: var(--muted); letter-spacing: .12em; margin: 14px 10px 6px; }
+  .a-side a {
+    display: flex; gap: 9px; align-items: center; font-size: 13px; color: var(--text-dim);
+    text-decoration: none; padding: 7px 10px; border-radius: 7px; margin-bottom: 2px;
+  }
+  .a-side a:hover { background: var(--surface); color: var(--text); }
+  .a-side a.on { background: rgba(255,191,0,.08); color: var(--accent); }
+  .a-side a .ic { width: 15px; text-align: center; color: var(--muted); }
+  .a-side a.on .ic { color: var(--accent); }
+
+  .a-main { flex: 1; overflow-y: auto; padding: 26px 30px; }
+  .a-main h1 { font-size: 21px; font-weight: 600; margin-bottom: 4px; }
+  .a-main .sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  .a-main .sub b { color: var(--accent-dim); font-weight: 400; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .card { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card .k { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .card .v { font-size: 24px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .card .v b { color: var(--accent); font-weight: 400; }
+  .card .d { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  .panel { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .panel h2 { font-size: 13px; color: var(--text); margin-bottom: 14px; font-weight: 600; }
+  .panel h2 .en { color: var(--muted); font-size: 10.5px; margin-left: 6px; }
+  .model-row { margin-bottom: 12px; }
+  .model-row .mr-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+  .model-row .mr-top .nm { color: var(--text); }
+  .model-row .mr-top .nm b { color: var(--accent); font-weight: 400; }
+  .model-row .mr-top .pc { color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .bar.warn i { background: var(--amber); }
+  .bar.over { border: 1px solid var(--danger); }
+  .bar.over i { background: var(--danger); opacity: .75; }
+  .model-row .mstate { font-size: 10.5px; margin-top: 3px; color: var(--muted); }
+  .mstate .s-on { color: var(--accent); }
+  .funnel-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12px; }
+  .funnel-row .fk { width: 190px; color: var(--text-dim); }
+  .funnel-row .fb { flex: 1; height: 14px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .funnel-row .fb i { display: block; height: 100%; background: var(--accent); }
+  .funnel-row .fv { width: 120px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  .funnel-row .fv .r { color: var(--muted); font-size: 11px; }
+  table.rows { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.rows th { text-align: left; color: var(--muted); font-weight: 400; padding: 9px 10px; border-bottom: 1px solid var(--line-strong); font-size: 11px; }
+  table.rows td { padding: 9px 10px; border-bottom: 1px solid var(--line); color: var(--text-dim); }
+  table.rows tr:hover td { background: var(--surface); color: var(--text); }
+  table.rows .mo-free { color: var(--accent-dim); }
+  table.rows .mo-own { color: var(--violet); }
+  table.rows td.mo-mixed { color: var(--text-dim); }
+  .pill-mini { font-size: 10.5px; border: 1px solid var(--line-strong); padding: 1px 7px; border-radius: 999px; color: var(--text-dim); }
+
+  /* ============ 演示导航 ============ */
+  .demo-nav {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 300;
+    display: flex; gap: 6px; align-items: center;
+    background: rgba(17,21,28,.94); border: 1px solid var(--line-strong); border-radius: 999px;
+    padding: 6px 10px; box-shadow: 0 10px 34px rgba(0,0,0,.5);
+  }
+  .demo-nav button {
+    background: none; border: 1px solid transparent; color: var(--text-dim);
+    font-size: 12px; padding: 4px 12px; border-radius: 999px; transition: all .15s;
+  }
+  .demo-nav button:hover { color: var(--accent); }
+  .demo-nav button.on { background: rgba(255,191,0,.1); color: var(--accent); border-color: rgba(204,154,0,.5); }
+  .demo-nav .sep { width: 1px; height: 16px; background: var(--line-strong); }
+  .demo-tag { position: fixed; right: 18px; bottom: 18px; z-index: 290; font-size: 10.5px; color: var(--muted); letter-spacing: .06em; }
+</style>
+</head>
+<body>
+<div class="bgfx"></div>
+
+<!-- ===================== 顶栏 ===================== -->
+<div class="topbar"><div class="wrap topbar-inner">
+  <div class="tlights"><i></i><i></i><i></i></div>
+  <div class="path" id="path">~/blog/<b id="pathCur">post</b></div>
+  <nav>
+    <a href="#">首页</a><a href="#">文章</a><a href="#">项目</a><a href="#">关于</a>
+    <span class="who"><b>@suhua</b></span>
+  </nav>
+</div></div>
+
+<!-- ===================== 场景 ① 文章页 ===================== -->
+<section class="scene on" id="sceneArticle">
+  <div class="wrap">
+    <header class="post-head">
+      <div class="crumb"><a href="#">~/blog</a><span class="sep">/</span><a href="#">posts</a><span class="sep">/</span><span class="cur">sqlite-prisma</span></div>
+      <h1>用 SQLite 跑一个个人博客，够吗？</h1>
+      <div class="meta">
+        <span>日期 <b>2026-09-03</b></span><span>阅读 <b>6 min</b></span><span>字数 <b>≈ 2410</b></span>
+        <span style="display:flex;gap:6px"><span class="tag">技术选型</span><span class="tag">Prisma</span></span>
+      </div>
+    </header>
+
+    <div class="post-body">
+      <article class="article">
+        <p class="lead">单作者低并发、零运维、一年一次备份——这是我最终选择 SQLite 的全部理由。下面展开聊聊取舍。</p>
+
+        <h2>技术选型 <span class="en">STACK</span></h2>
+        <p>作为个人博客，真实流量远低于任何数据库的吞吐上限。与其为"万一以后要扩展"提前引入一台需要维护的数据库服务，不如把复杂度留在别处。<strong>把「以后可能不够用」当作今天的技术债，是个人项目最常见的超配来源。</strong></p>
+
+        <h2>为什么不用 Postgres / MySQL <span class="en">TRADE-OFF</span></h2>
+        <p id="selTarget">两台 2G 小机、没有专职运维、部署只靠 PM2 + 宝塔——引入独立数据库意味着多一个需要监控、备份、防泄漏的攻击面。而 Prisma 的抽象层让 SQLite 到 MySQL 的切换被推迟到了"真发生那一天"，而不是今天。<span class="sel-mark">先让代码能跑起来、能被读到，再谈规模。</span></p>
+
+        <h2>一个具体的例子 <span class="en">DEMO</span></h2>
+        <p>以下是建表时用到的连接配置——注意 SQLite 必须使用绝对路径：</p>
+        <div class="codeblock">
+          <div class="cbar"><div class="tlights" style="gap:5px"><i></i><i></i><i></i></div><span class="ttl">prisma/schema.prisma</span><button class="cp">copy</button></div>
+          <pre><span class="syn-k">datasource</span> db {<br/>  provider = <span class="syn-s">"sqlite"</span><br/>  url      = env(<span class="syn-s">"DATABASE_URL"</span>)  <span class="syn-c">// 必须绝对路径</span><br/>}</pre>
+        </div>
+
+        <div class="foot-ask">
+          <span>没选中文字？也可以 <b>❯ 和这篇文章聊聊</b> —— 基于全文的智能问答（限免中）</span>
+          <a class="btn-ghost go" href="#" onclick="openAsk('whole');return false;">全文问答 <span style="color:var(--accent)">→</span></a>
+        </div>
+      </article>
+
+      <aside class="right-rail">
+        <nav class="toc">
+          <div class="toc-ttl">// 目录 CONTENTS</div>
+          <a class="on" href="#">技术选型</a>
+          <a href="#">为什么不用 Postgres</a>
+          <a class="sub2" href="#">权衡细节</a>
+          <a href="#">一个具体的例子</a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 划词浮钮（选区上方，示意） -->
+  <button class="ask-pop" id="askPop" onclick="openAsk('quote')">
+    <span class="ic">❯</span> 问一问
+  </button>
+</section>
+
+<!-- ===================== AskDialog（场景 ② ③ 共用浮层） ===================== -->
+<div class="mask" id="askMask">
+  <div class="ask-dialog">
+    <div class="ask-head">
+      <span class="ttl"><b>$</b> ask · 本文问答</span>
+      <span class="tag-model" id="dlgModelTag">qwen-plus · 免费额度</span>
+      <button class="x" onclick="closeAsk()" title="关闭">✕</button>
+    </div>
+
+    <!-- 引用区（划线问答才有） -->
+    <div class="quote" id="quoteBox">
+      <div class="qbar"><span class="dot">❯</span><span>引用原文</span><span class="fold" onclick="toggleQuote()" id="quoteFold">展开 ▾</span></div>
+      <div class="qtext">
+        两台 2G 小机、没有专职运维、部署只靠 PM2 + 宝塔——引入独立数据库意味着多一个需要监控、备份、防泄漏的攻击面。<span class="more">而 Prisma 的抽象层让 SQLite 到 MySQL 的切换被推迟到了"真发生那一天"。先让代码能跑起来、能被读到，再谈规模。</span>
+      </div>
+      <div class="qsrc">出处 · §2.2 <a href="#" onclick="closeAsk();return false;">为什么不用 Postgres / MySQL</a> · 用 SQLite 跑一个个人博客，够吗？</div>
+    </div>
+
+    <!-- 对话体（免费模式） -->
+    <div class="conv" id="convFree">
+      <div class="msg user">
+        <div class="ava">U</div>
+        <div class="body">
+          <div class="meta-line">suhua · 14:31:02</div>
+          <div class="bubble">那要是我以后文章量上来了，SQLite 真的撑得住吗？比如几万篇 + 全文检索？</div>
+        </div>
+      </div>
+      <div class="msg ai">
+        <div class="ava">A</div>
+        <div class="body">
+          <div class="meta-line">❯ 正在思考 · 引用依据见下</div>
+          <div class="bubble" id="aiBubble"></div>
+          <div class="cites" id="aiCites"></div>
+          <div class="footline" id="aiFoot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 建议 chips + 输入 -->
+    <div class="sugg" id="suggRow">
+      <button onclick="fillAsk('帮我解释这一段在说什么')">帮我解释这一段</button>
+      <button onclick="fillAsk('这个说法有依据吗？真实流量真的够吗')">这个说法有依据吗</button>
+      <button onclick="fillAsk('举一个博客量级达到多少就该换库的例子')">举个实际例子</button>
+    </div>
+    <div class="ask-input">
+      <textarea id="askTa" rows="1" placeholder="就上面的引用内容继续提问…（≤200 字）"></textarea>
+      <button class="btn-gold" id="sendBtn" onclick="sendAsk()">发送 ❯</button>
+    </div>
+    <div class="quota-bar">
+      <span>限免额度</span>
+      <div class="qbar-track"><div class="qbar-fill"></div></div>
+      <span><b>1,280</b> / 10,000 tokens · 用完不重置</span>
+      <a class="link-accent to-console" href="#" onclick="goScene('console');return false;">打开我的问答 →</a>
+    </div>
+
+    <!-- 绑定 key 面板（额度耗尽时替换对话体） -->
+    <div class="bind-box" id="bindBox" style="display:none">
+      <div class="bind-tip">免费额度已用完（<b>10,000 / 10,000 tokens</b>）。绑定你自己的 OpenAI 兼容 Key 继续提问 —— <b>Key 只保存在本浏览器</b>，不会上传到本站服务器。</div>
+      <div class="bind-field">
+        <label>API BASE URL</label>
+        <input value="https://api.openai.com/v1" spellcheck="false" />
+      </div>
+      <div class="bind-field">
+        <label>MODEL</label>
+        <input value="gpt-4o-mini" spellcheck="false" />
+      </div>
+      <div class="bind-field">
+        <label>API KEY</label>
+        <div class="row">
+          <input type="password" value="sk-••••••••••••4f2a" spellcheck="false" />
+          <button class="eye" onclick="this.previousElementSibling.type = this.previousElementSibling.type==='password'?'text':'password'">显示</button>
+        </div>
+      </div>
+      <div class="bind-opt">
+        <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" /> 在本浏览器记住 Key</label>
+        <span class="warn">⚠ 仅存于 localStorage；请使用可随时吊销 / 设限额的 Key，勿在公用电脑勾选</span>
+      </div>
+      <div class="bind-actions">
+        <button class="btn-ghost" onclick="testConn(this)">测试连接</button>
+        <span class="test-ok" id="testOk" style="display:none">✓ 连接成功 · gpt-4o-mini · 0.21s</span>
+        <span style="flex:1"></span>
+        <button class="btn-gold" onclick="bindDone(this)">保存并开始提问 ❯</button>
+      </div>
+      <div class="hist-note">绑定后记录仍会存入你的「<a href="#" onclick="goScene('console');return false;">我的问答</a>」，仅对话内容，Key 永不上传。历史对话不受影响。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 场景 ④ /ask 记录控制台 ===================== -->
+<section class="scene" id="sceneConsole">
+  <div class="console">
+    <aside class="c-side">
+      <div class="c-side-head"><button class="btn-gold c-new">＋ 新对话</button></div>
+      <div class="c-list">
+        <div class="c-item on">
+          <div class="t1">SQLite 真的撑得住吗？</div>
+          <div class="t2"><span>用 SQLite 跑一个个人博客，够吗？</span><span>· 2,104 tok</span></div>
+          <button class="del" title="删除">✕</button>
+        </div>
+        <div class="c-item">
+          <div class="t1">Prisma 的 connection pool 怎么配？</div>
+          <div class="t2"><span>用 Rust 重写我的博客引擎之后</span><span>· 3,856 tok</span></div>
+          <button class="del" title="删除">✕</button>
+        </div>
+        <div class="c-item">
+          <div class="t1">全文检索应该用什么方案？</div>
+          <div class="t2"><span>用 SQLite 跑一个个人博客，够吗？</span><span>· 4,102 tok</span></div>
+          <button class="del" title="删除">✕</button>
+        </div>
+        <div class="c-item">
+          <div class="t1">这篇文章的结论可信吗？</div>
+          <div class="t2"><span>用 SQLite 跑一个个人博客，够吗？</span><span>· 990 tok</span></div>
+          <button class="del" title="删除">✕</button>
+        </div>
+      </div>
+      <div class="c-side-foot">本机限免余量 <b>8,720</b> / 10,000 tokens · 自绑模式进行中</div>
+    </aside>
+
+    <main class="c-main">
+      <div class="c-ctx">
+        <a class="back" href="#" onclick="goScene('article');return false;">← 返回文章</a>
+        <span class="chip-ctx">引用 · <b>§2.2 为什么不用 Postgres / MySQL</b></span>
+        <span class="chip-ctx">文章 · 用 SQLite 跑一个个人博客，够吗？</span>
+        <span class="chip-ctx" style="color:var(--violet);border-color:rgba(139,124,246,.4)">自绑 · gpt-4o-mini</span>
+      </div>
+      <div class="c-conv">
+        <div class="msg user">
+          <div class="ava">U</div>
+          <div class="body"><div class="meta-line">suhua · 09-06 14:31</div>
+            <div class="bubble">那要是我以后文章量上来了，SQLite 真的撑得住吗？比如几万篇 + 全文检索？</div>
+          </div>
+        </div>
+        <div class="msg ai">
+          <div class="ava">A</div>
+          <div class="body">
+            <div class="meta-line">❯ qwen-plus · 09-06 14:31</div>
+            <div class="bubble"><strong>结论：几万篇纯元数据完全撑得住，瓶颈会先出现在"全文检索"而不是行数。</strong><br/><br/>SQLite 单文件对 <strong>几万行</strong> 的读写毫无压力（个人博客 QPS 极低），真正要注意的是两类场景：<br/><br/>① <strong>全文检索</strong>：SQLite 自带 FTS5 扩展，几万篇文章的 FTS 索引依然轻量，但中文需要先做分词（jieba 类），否则只能按字符 LIKE，性能与相关性都不理想——这正是「<a href="#">全文检索应该用什么方案</a>」那个问题想展开的。<br/>② <strong>并发写</strong>：SQLite 单写者模型，多实例同时写会锁库。单实例部署 + WAL 模式即可规避，你的部署形态（PM2 单实例）正好满足。</div>
+            <div class="cites"><a class="cite" href="#">§2.2 为什么不用 Postgres / MySQL</a><a class="cite" href="#">§1 技术选型</a></div>
+            <div class="footline">
+              <span class="nu">gpt-4o-mini</span><span>入 1,842</span><span>出 312</span><span>缓存 1,520</span><span>≈ ¥0.0009</span>
+              <span style="flex:1"></span>
+              <button class="tgl" onclick="document.querySelector('#costC1').classList.toggle('on');this.textContent=this.textContent==='明细 ▾'?'明细 ▴':'明细 ▾'">明细 ▾</button>
+            </div>
+            <div class="costbox" id="costC1">
+              <table>
+                <tr><th>时间 · 耗时</th><th>协议</th><th>model</th><th>入 tok</th><th>出 tok</th><th>缓存 tok</th><th>费用(¥)</th></tr>
+                <tr><td class="c">09-06 14:31:11 · 1.8s</td><td>openai/v1/chat.completions · stream</td><td>gpt-4o-mini</td><td class="c">1,842</td><td class="c">312</td><td class="c">1,520</td><td class="p">≈0.0009</td></tr>
+                <tr><td class="c">09-06 14:30:49 · 2.1s</td><td>openai/v1/chat.completions · stream</td><td>gpt-4o-mini</td><td class="c">1,560</td><td class="c">288</td><td class="c">1,240</td><td class="p">≈0.0008</td></tr>
+                <tr><td class="c">09-06 14:30:21 · 0.9s</td><td>openai/v1/chat.completions · stream</td><td>gpt-4o-mini</td><td class="c">1,142</td><td class="c">96</td><td class="c">—</td><td class="p">≈0.0005</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="c-input"><div class="in">
+        <textarea rows="1" placeholder="继续追问这个引用上下文…"></textarea>
+        <button class="btn-gold">发送 ❯</button>
+      </div></div>
+    </main>
+  </div>
+</section>
+
+<!-- ===================== 场景 ⑤ admin 问答看板 ===================== -->
+<section class="scene" id="sceneAdmin">
+  <div class="admin">
+    <aside class="a-side">
+      <div class="grp">CONTENT</div>
+      <a href="#"><span class="ic">◧</span>仪表盘</a>
+      <a href="#"><span class="ic">▤</span>文章管理</a>
+      <a href="#"><span class="ic">✎</span>写文章</a>
+      <a class="on" href="#"><span class="ic">❯</span>问答看板</a>
+      <a href="#"><span class="ic">§</span>评论管理</a>
+      <div class="grp">SYSTEM</div>
+      <a href="#"><span class="ic">⚙</span>标签 / 用户 / 设置</a>
+    </aside>
+    <main class="a-main">
+      <h1>问答看板 <span class="pill-mini" style="vertical-align:4px">menu=ask</span></h1>
+      <div class="sub">文章「问一问」Agent · 免费通道成本监控 / 会话只读 / 绑定转化 · 数据为演示 mock</div>
+
+      <div class="cards">
+        <div class="card"><div class="k">今日免费 token 发放</div><div class="v"><b>128</b>,400</div><div class="d">较昨日 +12%</div></div>
+        <div class="card"><div class="k">累计免费 token</div><div class="v"><b>2.4</b> M</div><div class="d">≈ ¥0.00（免费模型）</div></div>
+        <div class="card"><div class="k">额度耗尽用户</div><div class="v">6</div><div class="d">触发埋点 6 次 · 无重复</div></div>
+        <div class="card"><div class="k">耗尽后绑定转化</div><div class="v"><b>3</b> / 6</div><div class="d">50% 继续使用</div></div>
+      </div>
+
+      <div class="panels">
+        <div class="panel">
+          <h2>免费模型容量 <span class="en">FREE MODELS · 基于配置估算</span></h2>
+          <div class="model-row">
+            <div class="mr-top"><span class="nm"><b>qwen-plus</b> · 阿里百炼</span><span class="pc">62% · 620k / 1,000k</span></div>
+            <div class="bar"><i style="width:62%"></i></div>
+            <div class="mstate"><span class="s-on">● 启用</span> · 上次响应 12s 前 · 容量条按我方累计用量/配置上限估算</div>
+          </div>
+          <div class="model-row">
+            <div class="mr-top"><span class="nm"><b>qwen-turbo</b> · 阿里百炼</span><span class="pc">45% · 450k / 1,000k</span></div>
+            <div class="bar"><i style="width:45%"></i></div>
+            <div class="mstate"><span class="s-on">● 启用</span> · 路由权重 0.4（容量余量高者优先）</div>
+          </div>
+          <div class="model-row">
+            <div class="mr-top"><span class="nm"><b>deepseek-chat</b> · DeepSeek</span><span class="pc">91% · 910k / 1,000k</span></div>
+            <div class="bar warn"><i style="width:91%"></i></div>
+            <div class="mstate">⚠ ≥90% 预警已触发 · 埋点 free.model_cap_warning</div>
+          </div>
+          <div class="model-row">
+            <div class="mr-top"><span class="nm"><b>qwen-long</b> · 阿里百炼</span><span class="pc">100% · 已达上限</span></div>
+            <div class="bar over"><i style="width:100%"></i></div>
+            <div class="mstate">● 已自动禁用 · 埋点 free.model_cap_reached · <a class="link-accent" href="#">重置计数</a></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>绑定转化漏斗 <span class="en">FREE → OWN</span></h2>
+          <div class="funnel-row"><span class="fk">触发免费提问</span><div class="fb"><i style="width:100%"></i></div><span class="fv">38</span></div>
+          <div class="funnel-row"><span class="fk">额度耗尽（埋点触发）</span><div class="fb"><i style="width:37%"></i></div><span class="fv">14 <span class="r">/ 36.8%</span></span></div>
+          <div class="funnel-row"><span class="fk">打开绑定面板</span><div class="fb"><i style="width:24%"></i></div><span class="fv">9 <span class="r">/ 64.3%</span></span></div>
+          <div class="funnel-row"><span class="fk">测试连接成功</span><div class="fb"><i style="width:19%"></i></div><span class="fv">7</span></div>
+          <div class="funnel-row"><span class="fk">绑定并完成首问</span><div class="fb"><i style="width:16%"></i></div><span class="fv">6 <span class="r">/ ¥ 成本转移</span></span></div>
+          <div style="margin-top:14px;font-size:11.5px;color:var(--muted)">事件源：AskEvent 表（append-only）· 详情见设计稿 §9</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>会话记录（只读） <span class="en">ALL SESSIONS</span></h2>
+        <table class="rows">
+          <tr><th>用户</th><th>文章</th><th>引用摘要</th><th>模式</th><th>消息</th><th>tokens</th><th>时间</th><th></th></tr>
+          <tr><td>visitor_7f2a</td><td>用 SQLite 跑一个个人博客，够吗？</td><td>先让代码能跑起来…</td><td class="mo-free">free</td><td class="c">5</td><td class="c">2,104</td><td>09-06 14:31</td><td><span class="pill-mini" style="color:var(--accent)">已耗尽</span></td></tr>
+          <tr><td>visitor_7f2a</td><td>用 SQLite 跑一个个人博客，够吗？</td><td>SQLite 单写者模型…</td><td class="mo-own">own</td><td class="c">4</td><td class="c">3,856</td><td>09-06 15:02</td><td><a class="link-accent" href="#">查看全文</a></td></tr>
+          <tr><td>mike_dev</td><td>用 Rust 重写我的博客引擎之后</td><td>—（全文问答）</td><td class="mo-free">free</td><td class="c">9</td><td class="c">6,102</td><td>09-05 22:18</td><td><a class="link-accent" href="#">查看全文</a></td></tr>
+          <tr><td>lin_b</td><td>用 SQLite 跑一个个人博客，够吗？</td><td>Prisma 抽象层让切换…</td><td class="mo-mixed">mixed</td><td class="c">7</td><td class="c">5,340</td><td>09-04 09:12</td><td><a class="link-accent" href="#">查看全文</a></td></tr>
+        </table>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- 演示导航 -->
+<div class="demo-nav">
+  <span style="font-size:10.5px;color:var(--muted);letter-spacing:.06em;padding-left:6px">UI稿 · 划词问一问 Agent · 2026-09-06</span>
+  <span class="sep"></span>
+  <button class="on" onclick="goScene('article')">① 文章页·划词</button>
+  <button onclick="openAsk('quote')">② 问答浮窗</button>
+  <button onclick="openAsk('bind')">③ 耗尽·绑Key</button>
+  <button onclick="goScene('console')">④ /ask 控制台</button>
+  <button onclick="goScene('admin')">⑤ admin 看板</button>
+</div>
+<div class="demo-tag">DEMO · 静态原型 · mock 数据</div>
+
+<script>
+function goScene(name) {
+  var map = { article:'sceneArticle', console:'sceneConsole', admin:'sceneAdmin' };
+  ['sceneArticle','sceneConsole','sceneAdmin'].forEach(function(id){
+    document.getElementById(id).classList.toggle('on', id === map[name]);
+  });
+  document.getElementById('askMask').classList.remove('on');
+  document.getElementById('pathCur').textContent = name === 'article' ? 'post' : (name === 'console' ? 'ask' : 'admin');
+  document.querySelectorAll('.demo-nav button').forEach(function(b){
+    b.classList.remove('on');
+    var t = b.textContent.trim().charAt(0);
+    var n = { '①':'article', '②':null, '③':null, '④':'console', '⑤':'admin' }[t];
+    if (n === name) b.classList.add('on');
+  });
+}
+
+function openAsk(mode) {
+  document.getElementById('askMask').classList.add('on');
+  if (mode === 'bind') { showBind(); }
+  else { showFree(); }
+}
+function closeAsk() {
+  document.getElementById('askMask').classList.remove('on');
+  stopStream();
+}
+function showFree() {
+  document.getElementById('convFree').style.display = '';
+  document.getElementById('bindBox').style.display = 'none';
+  document.getElementById('suggRow').style.display = '';
+  document.querySelector('.ask-input').style.display = '';
+  document.querySelector('.quota-bar').style.display = '';
+  document.getElementById('dlgModelTag').textContent = 'qwen-plus · 免费额度';
+  document.getElementById('quoteBox').style.display = '';
+}
+function showBind() {
+  stopStream();
+  document.getElementById('convFree').style.display = 'none';
+  document.getElementById('suggRow').style.display = 'none';
+  document.querySelector('.ask-input').style.display = 'none';
+  document.querySelector('.quota-bar').style.display = 'none';
+  document.getElementById('quoteBox').style.display = '';
+  document.getElementById('dlgModelTag').textContent = '自绑模式 · Key 仅存本浏览器';
+  document.getElementById('bindBox').style.display = '';
+  document.getElementById('quoteBox').classList.add('open');
+}
+function toggleQuote() {
+  var q = document.getElementById('quoteBox');
+  q.classList.toggle('open');
+  document.getElementById('quoteFold').textContent = q.classList.contains('open') ? '收起 ▴' : '展开 ▾';
+}
+function fillAsk(t) { document.getElementById('askTa').value = t; }
+
+var streamTimer = null, idx = 0;
+var STREAM_TEXT = '要看量级。**几万篇文章的元数据**对 SQLite 毫无压力（你这 QPS 远低于上限）；真正的分水岭是「全文检索」——中文检索依赖分词与 FTS5 索引，FTS 仍然轻量，可接受。若哪天要扛「高并发写入 + 全文检索 + 多实例」，再切 MySQL 也不迟，Prisma 抽象层正是为此留的后路——正如文中「先让代码能跑起来，再谈规模」的结论。';
+var STREAM_HTML = '<strong>要看量级。</strong>几万篇文章的元数据对 SQLite 毫无压力（QPS 远低于上限）；真正的分水岭是「<strong>全文检索</strong>」——中文检索依赖分词与 FTS5 索引，FTS 仍然轻量，可接受。<br/><br/>若哪天要扛「高并发写入 + 全文检索 + 多实例」，再切 MySQL 也不迟，<strong>Prisma 抽象层</strong>正是为此留的后路——正如文中「先让代码能跑起来、能被读到，再谈规模」的结论。';
+function sendAsk() {
+  var ta = document.getElementById('askTa');
+  if (streamTimer) return;
+  var bubble = document.getElementById('aiBubble');
+  var cites = document.getElementById('aiCites');
+  var foot = document.getElementById('aiFoot');
+  bubble.innerHTML = ''; cites.innerHTML = ''; foot.innerHTML = '';
+  idx = 0;
+  var caret = '<span class="caret"></span>';
+  streamTimer = setInterval(function () {
+    idx += 14;
+    bubble.innerHTML = STREAM_HTML.slice(0, idx) + caret;
+    if (idx >= STREAM_HTML.length) {
+      stopStream();
+      bubble.innerHTML = STREAM_HTML;
+      cites.innerHTML = '<a class="cite" href="#" onclick="closeAsk();return false;">§2.2 为什么不用 Postgres / MySQL</a><a class="cite" href="#" onclick="closeAsk();return false;">§1 技术选型</a>';
+      foot.innerHTML =
+        '<span class="nu">qwen-plus · 免费通道</span><span>本会话 1,280 / 10,000 tokens</span><span style="flex:1"></span>' +
+        '<button class="tgl" onclick="document.getElementById(\'costFree\').classList.toggle(\'on\');this.textContent=this.textContent===\'明细 ▾\'?\'明细 ▴\':\'明细 ▾\'">明细 ▾</button>';
+      foot.insertAdjacentHTML('afterend',
+        '<div class="costbox" id="costFree"><table>' +
+        '<tr><th>时间 · 耗时</th><th>协议</th><th>model</th><th>入 tok</th><th>出 tok</th><th>缓存 tok</th><th>费用(¥)</th></tr>' +
+        '<tr><td class="c">09-06 14:32:11 · 1.8s</td><td>openai/v1/chat.completions · stream</td><td class="c">qwen-plus</td><td class="c">1,842</td><td class="c">312</td><td class="c">1,520</td><td class="p">¥0.0000 · 限免</td></tr>' +
+        '<tr><td class="c">09-06 14:31:44 · 2.1s</td><td>openai/v1/chat.completions · stream</td><td class="c">qwen-plus</td><td class="c">1,560</td><td class="c">288</td><td class="c">1,240</td><td class="p">¥0.0000 · 限免</td></tr>' +
+        '</table></div>');
+    }
+  }, 60);
+}
+function stopStream() { if (streamTimer) { clearInterval(streamTimer); streamTimer = null; } }
+function testConn(btn) {
+  btn.textContent = '测试中…'; btn.disabled = true;
+  setTimeout(function () {
+    btn.textContent = '测试连接'; btn.disabled = false;
+    var ok = document.getElementById('testOk');
+    ok.style.display = ''; ok.textContent = '✓ 连接成功 · gpt-4o-mini · 0.21s';
+  }, 700);
+}
+function bindDone(btn) {
+  btn.textContent = '已保存，开始提问…';
+  setTimeout(function () {
+    alert('演示：绑定成功。Key 仅存于本浏览器 localStorage，对话内容将写入你的「我的问答」。');
+    showFree();
+    document.getElementById('dlgModelTag').textContent = 'gpt-4o-mini · 自绑';
+    btn.textContent = '保存并开始提问 ❯';
+  }, 600);
+}
+goScene('article');
+</script>
+</body>
+</html>

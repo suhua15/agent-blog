@@ -1,0 +1,19 @@
+/* 忘记密码样式 */
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.loginBackLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.loginBackLink:hover {
+  color: var(--text);
+}

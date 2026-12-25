@@ -1,0 +1,158 @@
+/* ============================================================
+   AskThinkingBlock.module.css
+   模型步的「思考过程」块（内嵌在助手气泡中，与文字段、工具块按时序交错）
+   100% 语义 Token，严格遵守 Zero-Hex 规范
+   ============================================================ */
+
+/* 与 `AskStepBlock` 同族：满宽 1px 描边 + 深终端底 + 等宽字。
+ *
+ * 【为什么复用同一套语法，而不是另起一种】
+ * 两者在气泡里的角色相同 —— 都是「回答之外的另一层声音」，用户需要一眼把它们
+ * 与正文（sans 字体 + 无描边）分开。工具块那条注释里已经论证过：这里必须避开
+ * 「左竖线 + 淡底」那套引用块语法，否则模型一写 markdown 引用就分不出来。
+ *
+ * 【靠什么区分「思考」与「工具」】
+ * 不靠配色（同一族 Token 才不会互相打架），靠三处语义信号：
+ *   ① 图标（大脑 vs 扳手）；② 文案（「思考过程 / 正在思考」vs 工具名）；
+ *   ③ 右侧元信息（本步思考 token + 本块耗时 vs 状态 + 耗时）。
+ * 这也符合本项目的一贯取向：**主要信息由文案承载，颜色只做辅助**。
+ *
+ * ⚠️ 底是**全主题固定**的深终端色，所以状态色一律取 `--code-block-*` 家族，
+ * 不能取会随主题重映射的 `--success` / `--warning`（浅色主题下压在深底上对比度不够）。
+ */
+.thinkingBlock {
+  margin: 0.5rem 0;
+  border: 1px solid var(--code-block-border);
+  border-radius: 6px;
+  background: var(--code-block-bg);
+  font-family: var(--mono);
+  font-size: 0.85em;
+  color: var(--code-block-text-dim);
+}
+
+.summaryRow {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 底已经是深终端色，悬停只能往「更亮」走，不能再用 surface */
+.summaryRow:hover {
+  background: color-mix(in srgb, var(--code-block-text) 8%, transparent);
+}
+
+.chevron {
+  flex: none;
+  color: var(--code-block-text-dim);
+  transition: transform 0.15s ease;
+}
+
+.chevronExpanded {
+  transform: rotate(90deg);
+}
+
+/* 图标装进实底小方块：读作「一个步骤徽标」，而不是正文里的一枚装饰图标 */
+.iconBadge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--code-block-text) 12%, transparent);
+  color: var(--code-block-text);
+}
+
+.label {
+  flex: none;
+  color: var(--code-block-text);
+}
+
+/* 收起时露出的思考开头：让人不用展开就知道它在想什么方向 */
+.preview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--code-block-text-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  font-size: 0.95em;
+  color: var(--code-block-text-dim);
+}
+
+/* 正在思考时用终端面的警示色（与工具步「执行中」同一档信号），
+   停下之后回到次级亮度 —— 状态主要靠文案「正在思考 / 思考过程」承载 */
+.runningStatus .meta {
+  color: var(--code-block-warning);
+}
+
+/* 展开区比行底再深一档，形成「内嵌凹槽」；⚠️ 不能用 `--muted`，
+   它压在深终端底上只有约 3:1，小字读不清 */
+.thinkingText {
+  margin: 0;
+  padding: 0 0.6rem 0.5rem;
+  max-height: 22rem;
+  overflow: auto;
+  color: var(--code-block-text-dim);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.footerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.6rem 0.5rem;
+}
+
+.footerLabel {
+  font-size: 0.9em;
+  color: var(--code-block-text-dim);
+}
+
+.copyButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--code-block-text-dim);
+  font-family: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.copyButton:hover {
+  border-color: var(--code-block-border);
+  color: var(--code-block-text);
+}
+
+/* 复制成功的反馈：`!important` 是必须的 —— 点完按钮指针还在它上面，
+   否则 `:hover` 的规则会盖掉这个颜色，用户看不到「已复制」。 */
+.copied {
+  color: var(--code-block-success) !important;
+}

@@ -1,0 +1,268 @@
+/* Milkdown V7 编辑器工具栏与容器布局样式
+   正文排版、列表、代码块已统一抽取至 MilkdownContent.module.css */
+
+.wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* 语雀风格单行图标工具条：方形图标按钮 + 竖线分组，宽度不够时横向滚动；sticky 吸顶 */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  scrollbar-width: none;
+}
+.toolbar::-webkit-scrollbar {
+  display: none;
+}
+.toolbar::after {
+  content: '';
+  flex: none;
+  width: 24px;
+  height: 100%;
+  margin-left: -24px;
+  background: linear-gradient(to right, transparent, var(--surface));
+  pointer-events: none;
+}
+.toolButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 6px;
+  border: none;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition:
+    color 0.12s,
+    background-color 0.12s;
+}
+.toolButton:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--accent-07);
+}
+.toolButtonActive {
+  color: var(--accent);
+  background: var(--accent-15);
+  box-shadow: inset 0 0 0 1px var(--accent-25);
+}
+.toolButton:disabled,
+.toolButtonDisabled {
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.toolButton:hover:disabled {
+  background: none;
+}
+.toolIcon {
+  display: block;
+}
+
+/* 目录开关：靠右顶住工具栏末端 */
+.toolButtonTrailing {
+  margin-left: auto;
+}
+.divider {
+  flex: none;
+  width: 1px;
+  align-self: stretch;
+  margin: 3px 7px;
+  background: var(--line);
+}
+
+/* 撑满编辑面板、自己当滚动容器：面板高度由外层 flex 决定，正文多长都在这块里滚 */
+.editor {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+}
+
+.editor :global(.ProseMirror.is-editor-empty:first-child::before) {
+  content: '用 Markdown 写作…';
+  color: var(--muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.headingDropdown {
+  position: absolute;
+  /* top/left 由组件按 H 按钮矩形算好写进 inline style，这里不再写死坐标 */
+  z-index: 20;
+  min-width: 180px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--bg) 50%, transparent);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.headingItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+.headingItem:hover {
+  background: var(--accent-07);
+  color: var(--accent);
+}
+.headingItemActive {
+  color: var(--accent);
+  background: var(--accent-15);
+  box-shadow: inset 0 0 0 1px var(--accent-25);
+}
+.headingItemText {
+  font-family: var(--sans);
+}
+.headingItemDesc {
+  font-size: 11px;
+  color: var(--muted);
+}
+.headingL1 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.headingL2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.headingL3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.headingL4 {
+  font-size: 13px;
+  font-weight: 600;
+}
+.headingL5 {
+  font-size: 12px;
+  font-weight: 600;
+}
+.headingL6 {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.popover {
+  position: absolute;
+  /* top/left 由组件按触发按钮矩形算好写进 inline style */
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--bg) 50%, transparent);
+  min-width: 280px;
+}
+.popoverInput {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-family: var(--sans);
+  outline: none;
+  transition: border-color 0.12s;
+}
+.popoverInput:focus {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-25);
+}
+.popoverSubmit {
+  flex: none;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: opacity 0.12s;
+}
+.popoverSubmit:hover {
+  opacity: 0.9;
+}
+
+.toolbarTooltip {
+  position: fixed;
+  z-index: 100;
+  padding: 4px 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--sans);
+  line-height: 1.4;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--bg) 50%, transparent);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: tooltipFade 0.12s ease-out;
+}
+.toolbarTooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 4px 4px 0 4px;
+  border-style: solid;
+  border-color: var(--bg) transparent transparent transparent;
+}
+@keyframes tooltipFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

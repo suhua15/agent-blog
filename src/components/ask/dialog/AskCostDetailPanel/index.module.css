@@ -1,0 +1,107 @@
+/* ============================================================
+   AskCostDetailPanel.module.css
+   费用明细列表通用组件样式（以【问一问】弹窗为准）
+   100% 语义 Token，严格遵守 Zero-Hex 规范
+   ============================================================ */
+
+.costDetailPanel {
+  margin: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line-strong);
+  overflow: hidden;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--bg) 40%, transparent);
+  animation: panelSlideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+@keyframes panelSlideDown {
+  from {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    max-height: 280px;
+    transform: translateY(0);
+  }
+}
+
+.costDetailHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--accent-07);
+  border-bottom: 1px solid var(--line);
+  font-size: 11.5px;
+}
+
+.costDetailTitle {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.costDetailCount {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.costDetailEmpty {
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.costTableWrapper {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.costTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  text-align: left;
+}
+
+.costTable th {
+  color: var(--muted);
+  font-weight: 400;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.costTable td {
+  padding: 6px 10px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.costTable tr:last-child td {
+  border-bottom: none;
+}
+
+.costHighlight {
+  color: var(--accent);
+}
+
+.inputTokensVal {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.cachedTokensDivider {
+  color: var(--muted);
+  margin: 0 3px;
+}
+
+.cachedTokensVal {
+  color: var(--success);
+  font-weight: 500;
+}

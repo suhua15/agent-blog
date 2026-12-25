@@ -1,0 +1,309 @@
+/* 历史问答列表容器 */
+.historyContainer {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--bg-soft);
+  min-height: 380px;
+}
+
+.historyHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.historyTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.historyTitleText {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.historyAllLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.historyAllLink:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+/* 搜索栏样式（对齐 SessionSidebar 终端设计风格） */
+.searchWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  height: 32px;
+  padding: 0 12px 0 30px;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  font-family: inherit;
+}
+
+.searchInput::placeholder {
+  color: var(--muted);
+}
+
+.searchInput:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-15);
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.historyCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.historyCard:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+/* 展开态会话卡片专属高亮：金边强调 + 发光投影，避免与其它折叠卡片混淆 */
+.historyCardExpanded {
+  border-color: var(--accent-dim);
+  border-left: 3px solid var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-15), 0 4px 18px rgba(0, 0, 0, 0.25);
+}
+
+.historyCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.historyQuestion {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  word-break: break-word;
+}
+
+.historyPromptSymbol {
+  color: var(--accent);
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.historyTime {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono, monospace);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/**
+ * 内容区折叠容器（默认预览状态）：
+ * - 用 max-height + overflow: hidden 实现约 3 行可靠截断
+ */
+.historyContent {
+  max-height: 80px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+/** 折叠态底部加一层渐变遮罩，暗示"下面还有内容" */
+.historyContent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24px;
+  background: linear-gradient(to bottom, transparent, var(--surface));
+  pointer-events: none;
+}
+
+.historyQuote {
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--bg);
+  border-left: 2px solid var(--accent);
+  padding: 5px 8px;
+  border-radius: 0 4px 4px 0;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+.historyAnswer {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/**
+ * 完整多轮问答流容器（展开状态）：
+ * 对齐【当前提问】(AskMessageList) 的消息流与气泡视觉规范
+ */
+.historyFullConversation {
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  margin-top: 8px;
+}
+
+.historyDetailLoading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 18px 0;
+}
+
+.historyFooter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.historyMetaGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.historyTag {
+  color: var(--accent);
+  background: var(--accent-07);
+  border: 1px solid var(--accent-25);
+  border-radius: 4px;
+  padding: 2px 6px;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historyArticleTag {
+  color: var(--text-dim);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historyTokenTag {
+  color: var(--muted);
+  font-family: var(--font-mono, monospace);
+}
+
+/** 展开/收起切换按钮 */
+.historyExpandButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-dim);
+  background: none;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.historyExpandButton:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+
+.historySwitchButton {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--accent-07);
+  border: 1px solid var(--accent-25);
+  border-radius: 4px;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.historySwitchButton:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-15);
+}
+
+.emptyTip {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}

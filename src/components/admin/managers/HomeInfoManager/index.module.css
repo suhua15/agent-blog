@@ -1,0 +1,15 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel {
+  display: block;
+  min-width: 0;
+}
+
+/* `display: block` 会盖掉 hidden 属性的 UA 规则，所以用类名显式收起 */
+.panelHidden {
+  display: none;
+}

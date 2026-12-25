@@ -1,0 +1,738 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex-grow: 1;
+  font-family: var(--sans);
+  color: var(--text);
+  position: relative;
+}
+
+.loading {
+  padding: 60px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ================= KPI 统计卡 ================= */
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.statCard {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+  transition: all 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.statCard:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.statCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.statIcon {
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+.statNum {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+.statDelta {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* ================= 双栏大盘区块 ================= */
+.dashRow {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .dashRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.panelTitle {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panelAction {
+  font-size: 12px;
+  color: var(--accent);
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.panelAction:hover {
+  text-decoration: underline;
+}
+
+/* 模型池容量条 */
+.modelCapList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modelCapItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modelCapHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.modelCapName {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.modelCapStatus {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.modelCapTrack {
+  width: 100%;
+  height: 6px;
+  background: var(--bg);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.modelCapFill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.modelCapFillWarning {
+  background: var(--danger);
+}
+
+/* 7日趋势柱状图 */
+.trendChart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 140px;
+  padding-top: 10px;
+  gap: 8px;
+}
+
+.trendCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.trendBar {
+  width: 100%;
+  max-width: 24px;
+  background: var(--accent-15);
+  border: 1px solid var(--accent-40);
+  border-radius: 4px 4px 0 0;
+  transition: all 0.2s ease;
+  min-height: 4px;
+}
+
+.trendBar:hover {
+  background: var(--accent);
+}
+
+.trendDate {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.trendVal {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+}
+
+/* ================= 模型管理表格 ================= */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.primaryButton {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.primaryButton:hover {
+  box-shadow: 0 0 20px var(--accent-45);
+}
+
+.tableWrapper {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.dataTable th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 500;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.dataTable td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.dataTable tr:last-child td {
+  border-bottom: none;
+}
+
+.rowClickable {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.rowClickable:hover td {
+  background: var(--accent-07);
+}
+
+.rowActive td {
+  background: var(--accent-15) !important;
+}
+
+/* 操作按钮 */
+.actionGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.iconActionBtn {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconActionBtn:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: var(--bg);
+}
+
+.iconActionBtnDanger:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-08);
+}
+
+/* 状态徽标 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: var(--mono);
+}
+
+.badgeSuccess {
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
+}
+
+.badgeMuted {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.badgeDanger {
+  background: var(--danger-08);
+  color: var(--danger);
+  border: 1px solid var(--danger-40);
+}
+
+.badgeAccent {
+  background: var(--accent-07);
+  color: var(--accent);
+  border: 1px solid var(--accent-25);
+}
+
+/* 启用开关：表格内直接切换模型是否参与路由 */
+.enableSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.enableSwitch:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.enableSwitchTrack {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 1px solid var(--line-strong);
+  background: var(--line);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.enableSwitchTrack::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text);
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+
+.enableSwitch[aria-checked='true'] .enableSwitchTrack {
+  background: var(--accent-15);
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-25);
+}
+
+.enableSwitch[aria-checked='true'] .enableSwitchTrack::before {
+  transform: translateX(16px);
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent-60);
+}
+
+.enableSwitch:not(:disabled):hover .enableSwitchTrack {
+  border-color: var(--accent-dim);
+}
+
+.enableSwitchLabel {
+  flex: none;
+  /* 固定文字列宽：切换中… / 启用中 / 已停用 宽度不同，不固定会让整列跟着抖动 */
+  min-width: 52px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.enableSwitch[aria-checked='true'] .enableSwitchLabel {
+  color: var(--success);
+}
+
+/* ================= 右侧滑出式审计抽屉 (Slide-over Drawer) ================= */
+.drawerOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 100;
+  display: flex;
+  justify-content: flex-end;
+  animation: fadeIn 0.2s ease;
+}
+
+.drawer {
+  height: 100%;
+  background: var(--bg);
+  border-left: 1px solid var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -6px 0 30px rgba(0, 0, 0, 0.35);
+  animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  position: relative;
+  min-width: 480px;
+  max-width: 95vw;
+}
+
+/* 拖拽把手区 */
+.dragHandle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  cursor: ew-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.dragHandle:hover,
+.dragHandleActive {
+  background: var(--accent-15);
+}
+
+.dragHandleGrip {
+  color: var(--muted);
+  transition: color 0.15s ease;
+  pointer-events: none;
+}
+
+.dragHandle:hover .dragHandleGrip,
+.dragHandleActive .dragHandleGrip {
+  color: var(--accent);
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.drawerHeader {
+  padding: 16px 20px 16px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.drawerHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.drawerResizeHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--mono);
+}
+
+.drawerTitle {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.drawerCloseBtn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.drawerCloseBtn:hover {
+  color: var(--text);
+  background: var(--bg-soft);
+}
+
+.drawerBody {
+  flex: 1;
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auditMetaBox {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auditMetaRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.auditMetaRow span b {
+  color: var(--text);
+}
+
+.auditMessages {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* 一条审计流水 = 抬头（第几轮 + 时刻）+ 消息气泡 + 该轮开销原子行。
+   气泡自己的框体（用户紫底 / 助手无框 / 系统虚线）由共享组件 `AskMessageItemView` 负责，
+   这里不再套第二层卡片边框 —— 否则抽屉里就是「框套框」，且与【问一问】长得不一样。 */
+.auditMsgRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.auditMsgRow:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.auditMsgTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.auditMsgAtom {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 11.5px;
+  color: var(--muted);
+  font-family: var(--mono);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.auditMsgAtom span b {
+  color: var(--text-dim);
+}
+
+/* 表单项 */
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.formLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.formInput {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.formInput:focus {
+  border-color: var(--accent);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* 连通性测试：幽灵按钮 + 行内结果 */
+.connectivityRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.connectivityButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 7px 12px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.connectivityButton:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  transform: translateY(-2px);
+}
+
+.connectivityButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.connectivityResult {
+  flex: 1 1 220px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+.connectivityResultOk {
+  color: var(--success);
+}
+
+.connectivityResultError {
+  color: var(--danger);
+}

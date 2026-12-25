@@ -1,0 +1,128 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+# 项目内误建的 pnpm store（应使用全局 store）
+/.pnpm-store
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# IDE
+.idea/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+/src/generated/prisma
+
+# 本地开发数据库:不跟踪(每台机器自己 migrate + seed)
+# WAL 生效后多出 -wal / -shm 两个临时文件,同样不跟踪(可随会话重建,且直接拷会丢最近写入,见 部署与运维 §3.4)
+/prisma/dev.db
+/prisma/dev.db-wal
+/prisma/dev.db-shm
+
+# 线上生产库:只在服务器本地,严禁入库(含 WAL 的临时文件)
+/prisma/prod.db
+/prisma/prod.db-wal
+/prisma/prod.db-shm
+
+# 检索评测集:语料为第三方课程转存(非授权分发),绝不进 git
+/eval/rag/corpus/
+
+# 评测库与运行产物:可随时重建,不跟踪
+/eval/rag/eval.db
+/eval/rag/eval.db-wal
+/eval/rag/eval.db-shm
+/eval/rag/runs/
+/eval/rag/sections.json
+
+# 端到端评测:库、运行产物与判分产物都可重建,不跟踪;用例/标签/基线/报告随仓库跟踪
+/eval/e2e/db/
+/eval/e2e/results/runs/
+/eval/e2e/results/judged/
+/eval/e2e/export/
+
+# 方案文档、评测脚本、用例文件随仓库跟踪(用例只存 articleSlug + heading,与数据库解耦)
+
+# e2e UI 回归:测试库副本与运行产物不跟踪
+# 例外是 e2e/.run/cache/ —— 缓存把「AI 规划」钉成可 diff 的文本,是唯一值得长期持有的资产
+/prisma/e2e.db
+/prisma/e2e.db-wal
+/prisma/e2e.db-shm
+/e2e/.run/report/
+/e2e/.run/log/
+/test-results/
+/playwright-report/
+
+# impeccable-live-ignore-start
+.impeccable/
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/config.local.json
+.impeccable/live/server.json
+.impeccable/live/roots.json
+.impeccable/live/app-root.json
+.impeccable/live/inject-journal.json
+.impeccable/live/sessions/
+.impeccable/live/previews/
+.impeccable/live/annotations/
+.impeccable/live/artifacts/
+.impeccable/live/accept-receipts/
+.impeccable/live/locks/
+.impeccable/live/cache/
+.impeccable/live/manual-edit-apply-transaction.json
+.impeccable/live/manual-edit-events.jsonl
+.impeccable/live/manual-edit-evidence/
+.impeccable/live/pending-manual-edits.json
+.impeccable/live/deferred-svelte-component-accepts.json
+.impeccable-live.json
+.impeccable-live/
+app/.impeccable-live/
+src/.impeccable-live/
+node_modules/.impeccable-live/
+src/lib/impeccable/ImpeccableLiveRoot.svelte
+src/lib/impeccable/__runtime.js
+src/lib/impeccable/[0-9a-f]*/
+plugins/impeccable-live.client.ts
+app/plugins/impeccable-live.client.ts
+src/plugins/impeccable-live.client.ts
+# impeccable-live-ignore-end
+
+# AI 工具链运行期产物：macOS IPC 原生库软链，指向 /var/folders 临时目录，不可提交
+*.dylib
+
+# 游客归属地词典：部署时由 scripts/build-geo-regions.ts 生成，不入库
+data/geoip-regions.json

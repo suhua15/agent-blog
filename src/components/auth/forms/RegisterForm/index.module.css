@@ -1,0 +1,5 @@
+/* 注册表单布局 */
+.form {
+  display: flex;
+  flex-direction: column;
+}

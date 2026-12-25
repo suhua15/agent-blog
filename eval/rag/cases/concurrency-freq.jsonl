@@ -1,0 +1,17 @@
+// 高频词混合：2个关键词 + 2个噪音高频词
+{"course":"concurrency","query":"elasticsearch 倒排 通过 使用","articleSlug":"eval-concurrency-12","heading":"Elasticsearch的倒排索引"}
+{"course":"concurrency","query":"jwt 登陆 如果 使用","articleSlug":"eval-concurrency-03","heading":"JWT登陆和token校验"}
+{"course":"concurrency","query":"dns 域名 如果 通过","articleSlug":"eval-concurrency-19","heading":"DNS域名解析及缓存"}
+{"course":"concurrency","query":"思考 考题 通过 实现","articleSlug":"eval-concurrency-11","heading":"思考题"}
+{"course":"concurrency","query":"根据 服务 需要 实现","articleSlug":"eval-concurrency-22","heading":"根据服务器托管推算维护费用"}
+{"course":"concurrency","query":"tcc 协议 如果 使用","articleSlug":"eval-concurrency-09","heading":"TCC协议"}
+{"course":"concurrency","query":"bitmap 实现 如果 使用","articleSlug":"eval-concurrency-13","heading":"bitmap 实现频率统计"}
+{"course":"concurrency","query":"稀疏 索引 通过 如果","articleSlug":"eval-concurrency-10","heading":"稀疏索引LSM Tree与存储"}
+{"course":"concurrency","query":"聊天 信息 通过 如果","articleSlug":"eval-concurrency-18","heading":"聊天：信息合并"}
+{"course":"concurrency","query":"思考 考题 如果 使用","articleSlug":"eval-concurrency-25","heading":"思考题"}
+{"course":"concurrency","query":"点赞 客户 通过 那么","articleSlug":"eval-concurrency-18","heading":"点赞：客户端互动合并"}
+{"course":"concurrency","query":"clickhouse 提高 如果 使用","articleSlug":"eval-concurrency-14","heading":"ClickHouse如何提高查询效率"}
+{"course":"concurrency","query":"思考 考题 数据 服务","articleSlug":"eval-concurrency-26","heading":"思考题"}
+{"course":"concurrency","query":"越是 底层 如果 使用","articleSlug":"eval-concurrency-06","heading":"越是底层服务越要抽象"}
+{"course":"concurrency","query":"长期 期热 如果 使用","articleSlug":"eval-concurrency-02","heading":"长期热数据缓存"}
+{"course":"concurrency","query":"全链 链路 如果 通过","articleSlug":"eval-concurrency-24","heading":"全链路压测以及流量回放测试"}

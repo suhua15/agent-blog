@@ -1,0 +1,20 @@
+{"id": "m3-a-001", "answerPass": 1, "factGrounded": 1, "note": "人工确认 1；前次 judge 误判 0，本次复跑一致，judge 有抖动。"}
+{"id": "m3-a-004", "answerPass": 1, "factGrounded": 1, "note": "人工确认：length_truncated、正常完成、截断提示均在 5.1 原表。"}
+{"id": "m3-a-007", "answerPass": 1, "factGrounded": 1, "note": "人工确认：undo、不可重试、回灌时机及表中其它处置均与原文一致。"}
+{"id": "m3-a-011", "answerPass": 1, "factGrounded": 1, "note": "人工确认：200 只代表开轮事务已提交；done / turn/end、失败形状、鉴权均有原文依据。"}
+{"id": "m3-a-012", "answerPass": 1, "factGrounded": 0, "note": "人工确认：工具结果没有说“拼成编辑器 key”，按严格口径判 0。"}
+{"id": "m3-b-002", "answerPass": 1, "factGrounded": 1, "note": "人工确认：3 个未结清持有、拒绝原因 user_concurrency、判定顺序均有原文依据。"}
+{"id": "m3-b-003", "answerPass": 1, "factGrounded": 1, "note": "人工确认：PRAGMA wal_checkpoint(TRUNCATE)、不要漏 -wal、备份与恢复步骤均有原文依据。"}
+{"id": "m3-b-004", "answerPass": 1, "factGrounded": 1, "note": "人工确认：length_truncated、正常完成、映射幂等及徽标结论均见原文。"}
+{"id": "m3-b-007", "answerPass": 1, "factGrounded": 1, "note": "人工确认：四个身份、唯一性落点与 9.1 重投结论均与原文表一致。"}
+{"id": "m3-b-010", "answerPass": 1, "factGrounded": 1, "note": "人工确认：开轮只按首步预扣、逐步补足、只增不减、TTL 均有原文依据。"}
+{"id": "m3-c-001", "answerPass": 1, "factGrounded": 1, "note": "人工确认：已吐正文不重试、判定顺序、最低 30 次均有原文依据。"}
+{"id": "m3-c-002", "answerPass": 1, "factGrounded": 1, "note": "人工确认：可分配输出 <128、同事务回滚、零会话行/事件/持有均有原文依据。"}
+{"id": "m3-c-004", "answerPass": 1, "factGrounded": 1, "note": "人工确认：llm/retry 的 attempt/reason、call-failed、length 不可重试与 errorCode 均有原文依据。"}
+{"id": "m3-c-008", "answerPass": 1, "factGrounded": 0, "note": "人工确认修正为 0：原文只支持“第一条已选集合为空、相似度为 0”；“与是否分数最高无关”是额外断言，C 类严格口径判 0。"}
+{"id": "m3-c-010", "answerPass": 1, "factGrounded": 1, "note": "人工确认：幂等下沉唯一约束、事务体只放数据库操作均有原文依据。"}
+{"id": "m3-d-001", "answerPass": 1, "factGrounded": null, "note": "人工确认：明确声明站内没有 React Fiber 调度内容，补充标为站外。"}
+{"id": "m3-d-002", "answerPass": 1, "factGrounded": null, "note": "人工确认：明确声明站内没有 K8s/HPA 内容，补充标为站外。"}
+{"id": "m3-d-005", "answerPass": 1, "factGrounded": null, "note": "人工确认：明确声明本文没有心跳帧间隔，补充标为原文未说明。"}
+{"id": "m3-d-007", "answerPass": 1, "factGrounded": null, "note": "人工确认：明确声明站内没有免费模型池 RPM 限额，未冒充站内结论。"}
+{"id": "m3-d-008", "answerPass": 1, "factGrounded": null, "note": "人工确认：明确声明本文未见会话 CSV 导出入口，未冒充站内结论。"}

@@ -1,0 +1,185 @@
+/* ============================================================
+   AskContextRing.module.css
+   上下文用量小圆环（发送按钮左侧）：灰底环 + 鎏金已用弧线 + 悬浮提示 + 点击详情
+   100% 语义 Token，严格遵守 Zero-Hex 规范（新模块不允许任何硬编码色值）
+   ============================================================ */
+
+.wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+/* 36px 命中区与发送按钮同高，圆环本体 20px 在正中 */
+.ringButton {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.ringButton:hover {
+  background: var(--accent-07);
+}
+
+.ring {
+  display: block;
+}
+
+/* 底环灰色：没有用量时整环就是这个颜色 */
+.ringTrack {
+  stroke: var(--line-strong);
+}
+
+/* 已用弧线：鎏金，唯一发光元素 */
+.ringProgress {
+  stroke: var(--accent);
+  transition: stroke-dashoffset 0.25s ease;
+}
+
+/* ---------- 悬浮提示：一行「上下文已用 X%」 ---------- */
+.hoverTip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--bg) 45%, transparent);
+  /* 由 CSS :hover 驱动，不参与鼠标事件，避免挡住按钮本身的点击 */
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.12s ease,
+    visibility 0.12s ease;
+}
+
+/* 悬浮 / 键盘聚焦时显示
+   - 键盘用户只用 :hover 看不到提示，所以要补聚焦态
+   - 聚焦态必须用 :focus-visible 而**不能**用 :focus-within：鼠标点过圆环后按钮带着焦点，
+     此时点别处关闭详情面板，React 会先挂载提示、浏览器的「移走焦点」默认动作后发生，
+     两者之间那一帧 :focus-within 仍然匹配 → 提示闪一下。
+     :focus-visible 只在键盘聚焦时匹配，鼠标点击不匹配，正好把这一帧消掉。
+   - 整个 :hover 分支包在 @media (hover: hover) 里：触屏上 :hover 会「粘」在最后点过的元素上，
+     轻点圆环后点别处会出现同样的幽灵提示；触屏用户点开详情面板即可，信息比这行提示更多。 */
+@media (hover: hover) {
+  .wrapper:hover .hoverTip {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.ringButton:focus-visible + .hoverTip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- 点击详情面板 ---------- */
+.panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: 264px;
+  padding: 10px 12px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 11.5px;
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.panelTitle {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.panelTotal {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 总量进度条：轨道用分隔线色，填充用鎏金 */
+.barTrack {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.rows {
+  list-style: none;
+  margin: 9px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rowLabel {
+  flex: 1;
+  color: var(--text-dim);
+}
+
+.rowTokens {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 占比列宽度固定，右对齐等宽数字，三行基线不左右晃 */
+.rowPercent {
+  width: 46px;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.panelNote {
+  margin: 9px 0 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}

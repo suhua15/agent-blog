@@ -1,0 +1,253 @@
+/* 后台项目管理（沿用文章/标签管理视图的表格与弹窗语言） */
+
+.container {
+  flex-grow: 1;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.filterOn {
+  border-color: var(--accent-dim);
+  color: var(--accent);
+  background: var(--accent-07);
+}
+.primaryButton {
+  margin-left: auto;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  border-color: var(--accent);
+}
+.primaryButton:hover {
+  box-shadow: 0 0 18px var(--accent-25);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.panel {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table thead th {
+  text-align: left;
+  padding: 11px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.table tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-dim);
+}
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+.table tbody tr:hover {
+  background: var(--surface);
+}
+.table tbody tr:hover td {
+  color: var(--text);
+}
+
+.index {
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.projectCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.name {
+  color: var(--text);
+  font-weight: 500;
+}
+.slug {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.lang {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.descCell {
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linkCell {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.linkCell:hover {
+  color: var(--accent);
+}
+
+.tagList {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tagPill {
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.date {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.actions {
+  white-space: nowrap;
+}
+.actionLink {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-right: 14px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.actionLink:hover {
+  color: var(--accent);
+}
+.actionDanger:hover {
+  color: var(--danger);
+}
+
+/* 新建 / 编辑项目弹窗字段（弹窗外壳见 ui/Modal） */
+.field {
+  margin-bottom: 18px;
+}
+.label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  letter-spacing: 0.04em;
+}
+.input,
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.input:focus,
+.textarea:focus {
+  border-color: var(--accent-dim);
+  box-shadow: 0 0 0 1px var(--accent-15);
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--muted);
+}
+.fieldHint {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.error {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--accent-dim);
+  border-radius: 8px;
+  padding: 11px 22px;
+  font-size: 13px;
+  color: var(--text);
+  box-shadow:
+    0 0 24px var(--accent-25),
+    0 18px 44px rgba(0, 0, 0, 0.55);
+  z-index: 99;
+}

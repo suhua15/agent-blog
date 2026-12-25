@@ -1,0 +1,31 @@
+/* 「回到底部」悬浮按钮：贴在滚动视口的右下角。
+   `position: sticky` 的定位基准是最近的滚动容器，所以本组件必须渲染在滚动容器**内部**；
+   `align-self: flex-end` 负责靠右（两个宿主容器都是 flex column 的消息流）。 */
+.scrollToBottomButton {
+  position: sticky;
+  bottom: 10px;
+  align-self: flex-end;
+  flex-shrink: 0;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text-dim);
+  cursor: pointer;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--bg) 55%, transparent);
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.scrollToBottomButton:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  box-shadow: 0 4px 18px var(--accent-25);
+}

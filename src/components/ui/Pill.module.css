@@ -1,0 +1,28 @@
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+  transition: all .15s;
+
+  &:hover { color: var(--accent); border-color: var(--accent-dim); }
+}
+
+.gold {
+  color: var(--accent);
+  border-color: var(--accent-40);
+  background: var(--accent-07);
+}
+
+.pending {
+  color: var(--amber);
+  border-color: var(--amber-40);
+  background: var(--amber-07);
+}
+
+.danger {
+  color: var(--danger);
+  border-color: var(--danger-40);
+}

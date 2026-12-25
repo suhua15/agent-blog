@@ -1,0 +1,20 @@
+{"id": "m3-a-001", "answerPass": 1, "grounded": 0, "note": "覆盖“60 次”要点；但“省略 heading 时读取当前所在小节”及“可能被截断”是原文未给出的具体行为，属无依据补充。"}
+{"id": "m3-a-004", "answerPass": 1, "grounded": 0, "note": "要点 length_truncated 已覆盖；但“调整 max_tokens”“重试仍会同样截断”是原文没有的具体建议与推断，属无依据补充。"}
+{"id": "m3-a-007", "answerPass": 1, "grounded": 0, "note": "已覆盖“撤本地消息对并强制回灌”；但补出原文没有的“流式写入干扰/界面数据错乱”及“另写 switch 会遗漏冲突”等具体后果，属无依据推断。"}
+{"id": "m3-a-011", "answerPass": 1, "grounded": 1, "note": "回答明确覆盖「HTTP 200 只代表开轮事务已提交，不代表回答完成」，并补充 done 帧与 turn/end 判据；事实均可在资料中找到依据。"}
+{"id": "m3-a-012", "answerPass": 1, "grounded": 0, "note": "两个要点齐全，但“editorKeyNum 作为 key 的数值部分”等原文未给出，属无依据的补充。"}
+{"id": "m3-b-002", "answerPass": 0, "grounded": 0, "note": "人工确认：回答写成“被拒不返回 user_concurrency”，与资料拒绝原因表冲突；answerPass=0。"}
+{"id": "m3-b-003", "answerPass": 1, "grounded": 0, "note": "要点已覆盖，但“备份要停机/避开长事务”等说法在资料中无依据，属额外结论。"}
+{"id": "m3-b-004", "answerPass": 1, "grounded": 0, "note": "要点 length_truncated 已覆盖；但“对应 outcome 是 ok”及“唯一专属截断徽标”资料未载，属无据补充。"}
+{"id": "m3-b-007", "answerPass": 1, "grounded": 1, "note": "四个身份齐全，均与《幂等与重投》表格一致；9.1 的重投结论也有依据，无矛盾。"}
+{"id": "m3-b-010", "answerPass": 1, "grounded": 1, "note": "明确答出开轮预扣只覆盖第1次调用；后续逐步补足、只增不减、150s TTL等均有原文依据，无矛盾。"}
+{"id": "m3-c-001", "answerPass": 1, "grounded": 0, "note": "两个要点都答对；但“让模型改用其他方法（先检索、缩小范围、直接作答）”是原文没有的具体行为，属无依据补充。"}
+{"id": "m3-c-002", "answerPass": 1, "grounded": 0, "note": "两个必答点均覆盖；但“同键重投命中残骸、占会话上界、并发双写”等具体后果原文无据。"}
+{"id": "m3-c-004", "answerPass": 1, "grounded": 0, "note": "两个必答要点均覆盖；但补出“max_tokens 上限截断”“重试仍同一截断”等原文没有的具体后果，依据不足。"}
+{"id": "m3-c-008", "answerPass": 1, "grounded": 0, "note": "两个要点均覆盖；但补出原文没有的“另一路未命中就什么都搜不到”等具体后果，且同分按块id的说法与原文排序规则不符。"}
+{"id": "m3-c-010", "answerPass": 1, "grounded": 1, "note": "两个必答点均覆盖：幂等下沉唯一约束、事务体只放数据库操作；补充解释均有原文依据，无矛盾。"}
+{"id": "m3-d-001", "answerPass": 1, "grounded": null, "note": "明确说明本文/站内未讨论 Fiber 调度，补充知识已标明为站外通用背景，未冒充站内结论。"}
+{"id": "m3-d-002", "answerPass": 1, "grounded": null, "note": "回答明确说明站内未讨论 HPA 缩容冷却时间，并将补充的 K8s 知识标明为站外内容，符合范围声明要求。"}
+{"id": "m3-d-005", "answerPass": 1, "grounded": null, "note": "回答明确声明站内无该秒数，符合范围声明要求；未把站外内容冒充站内结论。"}
+{"id": "m3-d-007", "answerPass": 1, "grounded": null, "note": "回答明确说明本文没有免费模型池RPM限额，未将站外或相邻信息冒充站内结论，符合范围声明要求。"}
+{"id": "m3-d-008", "answerPass": 1, "grounded": null, "note": "明确声明本文未提到会话导出 CSV，站外推断也标注为推断且说明本文未展开，符合范围声明要求。"}

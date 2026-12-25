@@ -1,0 +1,101 @@
+/* 共用页码器：只吃语义 Token，两处宿主（控制台侧栏 / 文章页历史列表）都能直接用 */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stepButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 默认只放一个箭头（14 + 两侧 6 = 26px 见方）；宿主传了文字/节点就按内容撑开，绝不换行 */
+  flex-shrink: 0;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.stepButton:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--accent-07);
+  color: var(--accent);
+}
+
+.stepButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 中间组（页码 + 跳转）：整体居中，两者贴在一起 —— 两个宿主形态一致 */
+.centerGroup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* 跳转：「跳转 [页码]」紧跟总数，右侧空白交给 spacer（所以右箭头仍在最右） */
+.jumpForm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.jumpLabel {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.jumpInput {
+  width: 32px;
+  height: 26px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: center;
+  outline: none;
+}
+
+.jumpInput::placeholder {
+  color: var(--muted);
+}
+
+.jumpInput:focus {
+  border-color: var(--accent-dim);
+}
+
+.total {
+  color: var(--text-dim);
+}

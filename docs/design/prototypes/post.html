@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>用 Rust 重写我的博客引擎之后 — suhua.site</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg-soft: #0e1116;
+    --surface: #11151c;
+    --line: #1c222c;
+    --line-strong: #2a3240;
+    --text: #cdd6e0;
+    --text-dim: #8b96a5;
+    --muted: #5b6676;
+    --accent: #ffbf00;   /* 鎏金(醇金) · 唯一发光色 */
+    --accent-dim: #cc9a00;
+    --violet: #8b7cf6;
+    --danger: #ff6b6b;
+    --mono: "JetBrains Mono", "Fira Code", "SF Mono", ui-monospace, "Menlo", "Cascadia Code", Consolas, monospace;
+    --sans: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--mono); font-size: 15px; line-height: 1.75;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+
+  ::selection { background: var(--accent); color: #0a0c10; }
+
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -2;
+    background-image:
+      radial-gradient(circle at 50% -10%, rgba(255,191,0,0.07), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(139,124,246,.06), transparent 40%);
+  }
+  .bg-grid::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(205,214,224,0.055) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 5px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+  /* ============ 顶栏 ============ */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(10,12,16,.82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { display: flex; align-items: center; gap: 16px; height: 52px; }
+  .tlights { display: flex; gap: 7px; }
+  .tlights i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .tlights i:nth-child(1) { background: var(--danger); }
+  .tlights i:nth-child(2) { background: #f5c542; }
+  .tlights i:nth-child(3) { background: var(--accent); }
+  .path { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .path b { color: var(--accent); font-weight: 400; }
+  nav { margin-left: auto; display: flex; gap: 4px; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px;
+    padding: 4px 10px; border-radius: 6px; transition: all .18s ease;
+  }
+  nav a:hover { color: var(--accent); background: rgba(255,191,0,.08); }
+  .clock { color: var(--muted); font-size: 12px; }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  main.wrap { flex: 1 0 auto; width: 100%; }
+
+  /* ============ 文章头部 ============ */
+  .post-head { padding: 64px 0 36px; }
+  .crumb { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+  .crumb a { color: var(--text-dim); text-decoration: none; transition: color .15s; }
+  .crumb a:hover { color: var(--accent); }
+  .crumb .sep { color: var(--muted); margin: 0 8px; }
+  .crumb .cur { color: var(--accent); }
+
+  .post-head h1 {
+    font-size: clamp(28px, 4.6vw, 44px); font-weight: 700;
+    letter-spacing: -1px; line-height: 1.25; margin-bottom: 20px;
+  }
+
+  .meta { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meta .m { font-size: 13px; color: var(--muted); }
+  .meta .m b { color: var(--text-dim); font-weight: 400; }
+  .tags { display: flex; gap: 6px; }
+  .tag {
+    font-size: 11px; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--text-dim);
+    transition: all .15s;
+  }
+  .tag:hover { color: var(--accent); border-color: var(--accent-dim); }
+
+  /* ============ 正文布局 ============ */
+  .post-body { display: flex; gap: 48px; align-items: stretch; padding: 40px 0 60px; }
+
+  .article { flex: 1; min-width: 0; max-width: 680px; font-family: var(--sans); font-size: 16px; color: var(--text); }
+
+  .right-rail { width: 220px; flex-shrink: 0; margin-left: auto; display: flex; flex-direction: column; transition: width .3s cubic-bezier(.4,0,.2,1); }
+  .right-rail.collapsed { width: 56px; }
+  .article .lead { font-size: 17.5px; color: var(--text-dim); margin-bottom: 30px; }
+
+  .article h2 {
+    font-family: var(--mono); font-size: 21px; font-weight: 600; color: var(--text);
+    margin: 44px 0 16px; letter-spacing: -0.3px;
+  }
+  .article h2::before { content: "# "; color: var(--accent); }
+  .article h2 .en { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .article h3 {
+    font-family: var(--mono); font-size: 16.5px; font-weight: 600;
+    margin: 30px 0 12px; color: var(--text);
+  }
+  .article h3::before { content: "## "; color: var(--accent-dim); }
+  .article p { margin-bottom: 18px; color: var(--text); }
+  .article strong { color: var(--text); font-weight: 600; }
+  .article em { color: var(--text-dim); }
+
+  .article ul, .article ol { margin: 0 0 20px 4px; padding-left: 22px; }
+  .article li { margin-bottom: 8px; }
+  .article li::marker { color: var(--accent); }
+
+  .article blockquote {
+    border-left: 3px solid var(--accent-dim);
+    background: var(--bg-soft);
+    padding: 14px 20px; margin: 24px 0; color: var(--text-dim);
+    font-size: 15.5px; border-radius: 0 8px 8px 0;
+  }
+  .article blockquote p { margin: 0; }
+
+  .article code {
+    font-family: var(--mono); font-size: 13.5px;
+    background: var(--surface); border: 1px solid var(--line);
+    color: var(--accent); padding: 1.5px 7px; border-radius: 5px;
+  }
+
+  /* 代码块：终端窗口 */
+  .codeblock {
+    background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden; margin: 26px 0;
+  }
+  .codeblock .cbar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 14px; background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .codeblock .cbar .ttl { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .codeblock .cbar .cp { margin-left: auto; background: none; border: 1px solid var(--line-strong); color: var(--text-dim); font-family: var(--mono); font-size: 11.5px; padding: 3px 10px; border-radius: 5px; cursor: pointer; transition: all .15s; }
+  .codeblock .cbar .cp:hover { color: var(--accent); border-color: var(--accent-dim); }
+  .codeblock pre { padding: 18px 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.8; }
+  .codeblock code { background: none; border: none; color: var(--text-dim); padding: 0; font-size: 13.5px; }
+  .syn-k { color: var(--violet); }
+  .syn-s { color: var(--accent); }
+  .syn-c { color: var(--muted); }
+  .syn-f { color: var(--text); }
+  .syn-n { color: #64d2ff; }
+
+  .article table {
+    width: 100%; border-collapse: collapse; margin: 26px 0;
+    font-family: var(--mono); font-size: 13.5px;
+  }
+  .article th {
+    text-align: left; padding: 10px 14px; color: var(--accent);
+    border-bottom: 2px solid var(--line-strong); font-weight: 600;
+  }
+  .article td { padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--text-dim); }
+  .article tr:hover td { background: var(--bg-soft); color: var(--text); }
+  .article .num { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
+
+  /* 文章尾 */
+  .post-foot { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .post-foot .fb { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+  .back-home {
+    display: inline-block; color: var(--accent); text-decoration: none; font-size: 14px;
+    transition: text-shadow .15s;
+  }
+  .back-home:hover { text-shadow: 0 0 10px rgba(255,191,0,.5); }
+  .post-foot .share { color: var(--muted); font-size: 12.5px; }
+  .post-foot .share a { color: var(--text-dim); text-decoration: none; margin-left: 14px; transition: color .15s; }
+  .post-foot .share a:hover { color: var(--accent); }
+
+  /* 上一篇 / 下一篇 */
+  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 30px; }
+  .pn-card {
+    display: block; text-decoration: none; color: inherit;
+    border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+    background: var(--bg-soft); transition: all .18s ease;
+  }
+  .pn-card:hover { border-color: var(--accent-dim); background: var(--surface); transform: translateY(-2px); }
+  .pn-card .dir { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .pn-card .dir span { color: var(--accent); }
+  .pn-card .tt { font-size: 14px; color: var(--text); }
+  .pn-card:hover .tt { color: var(--accent); }
+  .pn-card .dt { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .pn-card.next { text-align: right; }
+
+  /* ============ 目录 ============ */
+  .toc { position: sticky; top: 76px; width: 220px; flex-shrink: 0; margin-left: auto; transition: width .3s cubic-bezier(.4,0,.2,1); }
+  .toc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .toc .toc-ttl {
+    font-size: 12px; color: var(--muted); letter-spacing: .12em; margin-bottom: 0;
+    white-space: nowrap; overflow: hidden;
+    max-width: 170px; opacity: 1;
+    transition: max-width .3s cubic-bezier(.4,0,.2,1), opacity .2s ease .12s;
+  }
+  .toc-toggle {
+    width: 22px; height: 22px; flex-shrink: 0; margin-left: auto;
+    background: none; border: 1px solid var(--line-strong); border-radius: 6px;
+    color: var(--text-dim); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .18s ease, color .18s ease, background .18s ease;
+  }
+  .toc-toggle:hover { color: var(--accent); border-color: var(--accent-dim); background: rgba(255,191,0,.06); }
+  .toc-toggle .chev {
+    width: 7px; height: 7px;
+    border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .25s ease;
+    margin-right: 2px;
+  }
+  .toc-links {
+    overflow: hidden; max-height: 230px; opacity: 1; transform: translateY(0);
+    transition: max-height .28s ease, opacity .2s ease, transform .28s ease;
+  }
+  .toc.collapsed { width: 56px; }
+  .toc.collapsed .toc-links { max-height: 0; opacity: 0; transform: translateY(-8px); }
+  .toc.collapsed .toc-ttl { max-width: 0; opacity: 0; }
+  .toc.collapsed .toc-toggle .chev { transform: rotate(-135deg); }
+  .post-body.has-collapsed-toc .article { max-width: none !important; }
+  .toc a {
+    display: block; font-size: 13px; color: var(--text-dim); text-decoration: none;
+    padding: 5px 0 5px 14px; border-left: 1px solid var(--line);
+    transition: all .15s ease;
+  }
+  .toc a:hover { color: var(--accent); border-left-color: var(--accent-dim); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); }
+  .toc .sub2 { padding-left: 28px; font-size: 12.5px; }
+
+  /* ============ Footer ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 0 44px; flex-shrink: 0; }
+  .foot-inner { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+  .foot-inner .fl { color: var(--muted); font-size: 12.5px; }
+  .foot-inner .fl b { color: var(--text-dim); font-weight: 400; }
+  .foot-inner .fr { color: var(--muted); font-size: 12.5px; }
+  .foot-inner .fr a { color: var(--text-dim); text-decoration: none; margin-left: 12px; transition: color .18s; }
+  .foot-inner .fr a:hover { color: var(--accent); }
+
+  /* ============ 阅读设置悬浮按钮 ============ */
+  .settings-fab { position: sticky; bottom: 24px; margin-top: auto; align-self: flex-end; z-index: 90; transition: opacity .5s ease; }
+  .settings-fab.idle { opacity: .35; }
+  .sf-toggle {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--line-strong);
+    color: var(--accent); font-size: 18px; cursor: pointer;
+    box-shadow: 0 0 18px rgba(255,191,0,.12), 0 12px 30px rgba(0,0,0,.45);
+    transition: all .2s ease;
+  }
+  .sf-toggle:hover { box-shadow: 0 0 28px rgba(255,191,0,.3); transform: translateY(-1px); }
+  .sf-panel {
+    position: absolute; right: 0; bottom: 56px; width: 236px;
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px;
+    padding: 14px 14px 12px;
+    box-shadow: 0 0 26px rgba(255,191,0,.1), 0 18px 44px rgba(0,0,0,.55);
+    display: none;
+  }
+  .settings-fab.open .sf-panel { display: block; }
+  .sf-ttl { font-size: 11px; color: var(--muted); letter-spacing: .14em; margin-bottom: 12px; }
+  .sf-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+  .sf-lb { font-size: 12px; color: var(--text-dim); flex-shrink: 0; }
+  .seg { display: flex; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 7px; padding: 2px; gap: 2px; }
+  .seg button {
+    background: none; border: none; color: var(--text-dim);
+    font-family: var(--mono); font-size: 11.5px; padding: 4px 9px; border-radius: 5px;
+    cursor: pointer; transition: all .12s ease;
+  }
+  .seg button:hover { color: var(--text); }
+  .seg button.on { background: var(--accent); color: #0a0c10; font-weight: 600; }
+  .sf-reset {
+    width: 100%; margin-top: 4px; background: none;
+    border: 1px solid var(--line); color: var(--muted);
+    font-family: var(--mono); font-size: 12px; padding: 6px 0; border-radius: 7px; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .sf-reset:hover { color: var(--accent); border-color: var(--accent-dim); }
+
+  /* ============ 讨论区 ============ */
+  .discuss { max-width: 680px; padding: 20px 0 10px; }
+  .discuss-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .discuss-head .hash { font-size: 22px; color: var(--accent); font-weight: 700; text-shadow: 0 0 16px rgba(255,191,0,.4); }
+  .discuss-head h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+  .discuss-head .cnt { font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  .discuss-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line-strong), transparent); }
+
+  .dc-auth { margin: 14px 0 24px; }
+  .dc-login-cta {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    background: var(--bg-soft); border: 1px dashed var(--line-strong); border-radius: 10px;
+    padding: 14px 18px; font-size: 14px; color: var(--text-dim);
+  }
+  .dc-login-cta .btn-sm {
+    background: var(--accent); color: #0a0c10; font-family: var(--mono); font-size: 13px; font-weight: 600;
+    border: none; border-radius: 8px; padding: 8px 18px; text-decoration: none; cursor: pointer;
+    box-shadow: 0 0 16px rgba(255,191,0,.25); transition: all .18s;
+  }
+  .dc-login-cta .btn-sm:hover { box-shadow: 0 0 26px rgba(255,191,0,.4); transform: translateY(-1px); }
+
+  .dc-form { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .dc-form .who { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .dc-form .who b { color: var(--accent); font-weight: 400; }
+  .dc-form textarea {
+    width: 100%; background: none; border: none; outline: none; resize: vertical;
+    color: var(--text); font-family: var(--sans); font-size: 14.5px; line-height: 1.7;
+    padding: 14px; min-height: 90px;
+  }
+  .dc-form textarea::placeholder { color: var(--muted); }
+  .dc-form .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px 12px; flex-wrap: wrap; }
+  .dc-form .bar .tip { font-size: 12px; color: var(--muted); }
+  .dc-form .bar .tip.ok { color: var(--accent); }
+  .dc-form .bar .tip.err { color: var(--danger); }
+  .dc-form .bar .btn-send {
+    background: var(--accent); color: #0a0c10; font-family: var(--mono); font-size: 13px; font-weight: 600;
+    border: none; border-radius: 8px; padding: 8px 20px; cursor: pointer;
+    box-shadow: 0 0 16px rgba(255,191,0,.2); transition: all .18s;
+  }
+  .dc-form .bar .btn-send:hover { box-shadow: 0 0 26px rgba(255,191,0,.35); transform: translateY(-1px); }
+
+  .dc-item { display: flex; gap: 12px; padding: 16px 2px; border-bottom: 1px solid var(--line); }
+  .dc-item .av {
+    width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+    background: var(--line-strong); color: var(--text);
+    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;
+  }
+  .dc-item .mid { flex: 1; min-width: 0; }
+  .dc-item .who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .dc-item .who b { color: var(--text); font-weight: 600; }
+  .dc-item .who .pill {
+    font-size: 11px; padding: 1px 9px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--text-dim);
+  }
+  .dc-item .who .pill.pending { color: #f5c542; border-color: rgba(245,197,66,.4); }
+  .dc-item .txt { margin-top: 7px; font-size: 14.5px; line-height: 1.8; color: var(--text); word-break: break-word; }
+  .dc-empty { padding: 34px 0; text-align: center; color: var(--muted); font-size: 13.5px; }
+
+  @media (max-width: 860px) {
+    .post-body { flex-direction: column; gap: 0; }
+    .right-rail { width: auto; flex-direction: row; justify-content: flex-end; padding-top: 10px; }
+    .toc { display: none; }
+    .settings-fab { position: static; margin-top: 0; }
+    .pn { grid-template-columns: 1fr; }
+    .clock { display: none; }
+    .path { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="tlights"><i></i><i></i><i></i></div>
+    <div class="path"><b>~/</b>suhua/blog/posts/rust-rewrite</div>
+    <nav>
+      <a href="./index.html">首页</a>
+      <a href="./archive.html">文章</a>
+      <a href="./index.html#projects">项目</a>
+      <a href="./index.html#about">关于</a>
+      <a href="./admin.html" class="js-ws" style="display:none" title="进入后台工作台"><span class="n">⚙</span> 工作台</a>
+      <a href="./login.html" class="js-lg"><span class="n">➜</span> 登录</a>
+      <a href="#" class="js-uo" style="display:none" title="退出登录"><span class="n">✕</span> 退出</a>
+    </nav>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 文章头部（横占整版） ============ -->
+  <header class="post-head">
+    <div class="crumb">
+      <a href="./index.html">~/blog</a><span class="sep">/</span>
+      <a href="./archive.html">posts</a><span class="sep">/</span>
+      <span class="cur">rust-rewrite</span>
+    </div>
+    <h1>用 Rust 重写我的博客引擎之后，我学到了这些</h1>
+    <div class="meta">
+      <span class="m">日期 <b>2026-08-21</b></span>
+      <span class="m">阅读 <b>12 min</b></span>
+      <span class="m">字数 <b>≈ 3,400</b></span>
+      <span class="tags"><span class="tag">rust</span><span class="tag">wasm</span><span class="tag">性能</span></span>
+    </div>
+  </header>
+
+  <!-- ============ 正文 + 右侧悬浮栏 ============ -->
+  <div class="post-body">
+
+    <article class="article">
+      <p class="lead">去年冬天，我把跑了三年的 Node.js 博客引擎删了，用 Rust 从零重写了一遍。这不是一篇"Rust 比 Node 快"的爽文，而是关于取舍、心智模型和一句很重要的话：<strong>快，只是顺带的结果。</strong></p>
+
+      <h2 id="why">为什么重写 <span class="en">// the why</span></h2>
+      <p>旧引擎是四年前随手搭的，经历过三次大改，职责开始模糊：既能渲染页面，又兼职做图片压缩、RSS 生成、定时任务。每次想加点功能，都要先读半小时代码确认"动了这里会不会炸"。</p>
+      <p>我需要的不是更强的框架，而是<strong>一个边界清晰、可预测的小工具</strong>。Rust 的编译器恰好帮我盯着边界——它用类型把"渲染"和"副作用"拆开了。</p>
+
+      <h2 id="wins">关键收益 <span class="en">// the wins</span></h2>
+      <ul>
+        <li><strong>单二进制部署</strong>：没有 node_modules，没有运行时依赖，scp 一个文件上去就能跑。</li>
+        <li><strong>构建更快</strong>：全站 42 篇文章，重建从 2.4s 降到 0.8s。</li>
+        <li><strong>内存可控</strong>：常驻内存 84MB → 31MB，服务器账单直接小了一半。</li>
+        <li><strong>改起来敢动手</strong>：编译器在，改坏的成本变得可以接受。</li>
+      </ul>
+
+      <h2 id="code">核心代码 <span class="en">// the code</span></h2>
+      <p>渲染管线被收敛成一条纯函数链：读 Markdown → 解析 → 转 HTML → 套模板。副作用全部推到最外层。</p>
+
+      <div class="codeblock">
+        <div class="cbar">
+          <div class="tlights"><i></i><i></i><i></i></div>
+          <span class="ttl">src/render.rs — render 管线</span>
+          <button class="cp">copy</button>
+        </div>
+        <pre><code><span class="syn-c">// 渲染管线：纯函数，无副作用</span>
+<span class="syn-k">use</span> <span class="syn-n">std</span>::<span class="syn-n">time</span>::<span class="syn-f">Instant</span>;
+
+<span class="syn-k">pub fn</span> <span class="syn-f">render</span>(post: &amp;<span class="syn-n">Post</span>) -&gt; <span class="syn-n">String</span> {
+    <span class="syn-k">let</span> t0 = <span class="syn-n">Instant</span>::<span class="syn-f">now</span>();
+    <span class="syn-k">let</span> html = markdown::<span class="syn-f">render</span>(&amp;post.body);
+    <span class="syn-k">let</span> elapsed = t0.<span class="syn-f">elapsed</span>();
+
+    tracing::<span class="syn-f">info!</span>(<span class="syn-s">"rendered {} in {:?}"</span>, post.slug, elapsed);
+    html
+}</code></pre>
+      </div>
+
+      <p>全站唯一的动态部分只剩文章列表的排序，连缓存都是构建期预生成的。<code>watchers</code> 监听目录变化触发重建，改文章就像改 Markdown 一样无感。</p>
+
+      <h2 id="traps">踩过的坑 <span class="en">// the traps</span></h2>
+      <blockquote>
+        <p>第一个坑：过度设计。我花了两个晚上写了一个通用的"插件系统"，后来发现 42 篇文章根本不需要插件，直接删掉重写，只留了一个 trait。</p>
+      </blockquote>
+      <blockquote>
+        <p>第二个坑：过早优化。先写了缓存层再测性能，结果瓶颈根本不在渲染，而在磁盘读取。删掉缓存，代码反而更简单更快。</p>
+      </blockquote>
+      <p>这两次返工教会我一件事：<strong>重写的目的不是"换技术"，而是借换技术的机会，重新审视哪些代码其实根本不需要存在。</strong></p>
+
+      <h2 id="numbers">性能对比 <span class="en">// the numbers</span></h2>
+      <table>
+        <thead><tr><th>指标</th><th>旧引擎 (Node)</th><th>新引擎 (Rust)</th><th>提升</th></tr></thead>
+        <tbody>
+          <tr><td>全站重建</td><td class="num">2.4s</td><td class="num">0.8s</td><td class="num">3.0×</td></tr>
+          <tr><td>首屏渲染</td><td class="num">180ms</td><td class="num">62ms</td><td class="num">2.9×</td></tr>
+          <tr><td>常驻内存</td><td class="num">84MB</td><td class="num">31MB</td><td class="num">2.7×</td></tr>
+          <tr><td>构建产物</td><td class="num">1.1MB</td><td class="num">412KB</td><td class="num">2.7×</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="takeaway">结语 <span class="en">// the takeaway</span></h2>
+      <p>有人问我："所以 Rust 就是比 Node 快对吧？" 我会说：<strong>快是结果，不是目的。</strong>真正的收获是——我重新掌握了这个系统，每一个字节的去向都清楚。</p>
+      <p>如果哪天你也想重写点什么，我的建议只有一条：先想清楚要<strong>丢</strong>掉哪些功能，再谈技术选型。</p>
+
+      <hr />
+
+      <footer class="post-foot">
+        <div class="fb">
+          <a class="back-home" href="./archive.html">← 返回文章目录</a>
+          <span class="share">分享 <a href="#">复制链接</a><a href="#">X</a><a href="#">GitHub</a></span>
+        </div>
+      </footer>
+
+      <nav class="pn">
+        <a class="pn-card" href="#">
+          <div class="dir">← 上一篇</div>
+          <div class="tt">从零实现一个 KV 存储：LSM-Tree 入门指南</div>
+          <div class="dt">2026.08.02</div>
+        </a>
+        <a class="pn-card next" href="#">
+          <div class="dir">下一篇 →</div>
+          <div class="tt">终端美学：为什么我依然痴迷 ASCII 与命令行界面</div>
+          <div class="dt">2026.07.14</div>
+        </a>
+      </nav>
+    </article>
+
+    <!-- ============ 右侧悬浮栏：目录 + 设置按钮 ============ -->
+    <div class="right-rail" id="right-rail">
+      <aside class="toc" id="toc">
+        <div class="toc-head">
+          <span class="toc-ttl">// 目录 CONTENTS</span>
+          <button class="toc-toggle" id="toc-toggle" title="收起目录"><span class="chev"></span></button>
+        </div>
+        <div class="toc-links">
+          <a href="#why" data-i="0">为什么重写</a>
+          <a href="#wins" data-i="1">关键收益</a>
+          <a href="#code" data-i="2">核心代码</a>
+          <a href="#traps" data-i="3">踩过的坑</a>
+          <a href="#numbers" data-i="4">性能对比</a>
+          <a href="#takeaway" data-i="5">结语</a>
+        </div>
+      </aside>
+      <div class="settings-fab" id="settings-fab">
+        <button class="sf-toggle" id="sf-toggle" title="阅读设置">⚙</button>
+        <div class="sf-panel">
+          <div class="sf-ttl">// 阅读设置 READER</div>
+          <div class="sf-row" data-key="w">
+            <span class="sf-lb">文章宽度</span>
+            <div class="seg">
+              <button data-val="560">窄</button>
+              <button data-val="680">标准</button>
+              <button data-val="820">宽</button>
+            </div>
+          </div>
+          <div class="sf-row" data-key="f">
+            <span class="sf-lb">字体大小</span>
+            <div class="seg">
+              <button data-val="15">小</button>
+              <button data-val="16">标准</button>
+              <button data-val="18">大</button>
+            </div>
+          </div>
+          <div class="sf-row" data-key="lh">
+            <span class="sf-lb">行距</span>
+            <div class="seg">
+              <button data-val="1.6">紧凑</button>
+              <button data-val="1.8">标准</button>
+              <button data-val="2.0">宽松</button>
+            </div>
+          </div>
+          <button class="sf-reset" id="sf-reset">恢复默认</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 讨论区 ============ -->
+  <section class="discuss" id="discuss">
+    <div class="discuss-head">
+      <span class="hash">#</span><h2>讨论</h2>
+      <span class="cnt" id="dcnt">0 条</span>
+    </div>
+    <div class="dc-auth" id="dc-auth"></div>
+    <div id="dc-list"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div class="fl">© 2026 <b>suhua.site</b> — 由终端、咖啡与深夜的 ⌘+S 驱动</div>
+    <div class="fr"><a href="#">GitHub</a><a href="#">RSS</a><a href="#">Atom</a></div>
+  </div>
+</footer>
+
+<script src="./auth.js"></script>
+<script src="./comments.js"></script>
+<script>
+  // 时钟
+  const clockEl = document.getElementById('clock');
+  setInterval(() => {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    clockEl.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }, 1000);
+
+  // 目录滚动高亮
+  const tocLinks = document.querySelectorAll('#toc a');
+  const heads = ['why','wins','code','traps','numbers','takeaway'].map(id => document.getElementById(id));
+  heads.forEach(h => { if (!h) return; h.id = h.id; });
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        tocLinks.forEach(l => l.classList.remove('on'));
+        const link = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('on');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  heads.forEach(h => { if (h) spy.observe(h); });
+
+  // ============ 阅读设置悬浮按钮 ============
+  const fab = document.getElementById('settings-fab');
+  const article = document.querySelector('.article');
+  const DEFAULTS = { w: 680, f: 16, lh: 1.8 };
+  const READER_KEY = 'suhua.reader';
+
+  function loadReader() {
+    try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(READER_KEY) || '{}')); }
+    catch (e) { return { ...DEFAULTS }; }
+  }
+  function applyReader(cfg) {
+    article.style.maxWidth = cfg.w + 'px';
+    article.style.fontSize = cfg.f + 'px';
+    article.style.lineHeight = String(cfg.lh);
+    document.querySelectorAll('.sf-row').forEach(row => {
+      const key = row.dataset.key;
+      const cmp = key === 'lh' ? parseFloat : Number;
+      row.querySelectorAll('button').forEach(b => b.classList.toggle('on', cmp(b.dataset.val) === cfg[key]));
+    });
+  }
+
+  let reader = loadReader();
+  applyReader(reader);
+
+  document.querySelectorAll('.sf-row').forEach(row => {
+    const key = row.dataset.key;
+    row.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        const val = key === 'lh' ? parseFloat(b.dataset.val) : Number(b.dataset.val);
+        reader[key] = val;
+        localStorage.setItem(READER_KEY, JSON.stringify(reader));
+        applyReader(reader);
+        armIdle();
+      });
+    });
+  });
+
+  // 3 秒无操作自动变淡
+  let idleTimer;
+  function armIdle() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => fab.classList.add('idle'), 3000);
+  }
+  function wake() { fab.classList.remove('idle'); armIdle(); }
+  fab.addEventListener('mouseenter', wake);
+  fab.addEventListener('mousemove', wake);
+  fab.addEventListener('click', wake);
+
+  // 开关面板
+  document.getElementById('sf-toggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    fab.classList.toggle('open');
+  });
+
+  // 恢复默认
+  document.getElementById('sf-reset').addEventListener('click', () => {
+    reader = { ...DEFAULTS };
+    localStorage.removeItem(READER_KEY);
+    applyReader(reader);
+    armIdle();
+  });
+
+  armIdle();
+
+  // ============ 目录收起 ============
+  const tocEl = document.getElementById('toc');
+  const tocBtn = document.getElementById('toc-toggle');
+  function setToc(collapsed) {
+    tocEl.classList.toggle('collapsed', collapsed);
+    document.getElementById('right-rail').classList.toggle('collapsed', collapsed);
+    document.querySelector('.post-body').classList.toggle('has-collapsed-toc', collapsed);
+    tocBtn.title = collapsed ? '展开目录' : '收起目录';
+    localStorage.setItem('suhua.toc', collapsed ? '1' : '0');
+  }
+  tocBtn.addEventListener('click', () => setToc(!tocEl.classList.contains('collapsed')));
+  setToc(localStorage.getItem('suhua.toc') === '1');
+
+  // ============ 讨论区 ============
+  const DISCUSS_POST = 'rust-rewrite';
+  const dcList = document.getElementById('dc-list');
+  const dcAuth = document.getElementById('dc-auth');
+  const dcCnt = document.getElementById('dcnt');
+
+  function escapeHtml(t) {
+    return String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+  function avatar(name) { return (name || '?').trim().charAt(0).toUpperCase(); }
+
+  function renderComments() {
+    const s = auth.getSession();
+    const list = comments.list(DISCUSS_POST).filter(c => c.status !== 'denied');
+    dcCnt.textContent = list.filter(c => c.status === 'pub').length + ' 条';
+
+    if (s) {
+      dcAuth.innerHTML = `
+        <div class="dc-form">
+          <div class="who">以 <b>${escapeHtml(s.name)}</b> 的身份评论 · 新评论需审核后展示</div>
+          <textarea id="dc-text" placeholder="写下你的想法…"></textarea>
+          <div class="bar"><span class="tip" id="dc-tip"></span><button class="btn-send" id="dc-send">发表评论</button></div>
+        </div>`;
+      document.getElementById('dc-send').addEventListener('click', submitComment);
+    } else {
+      dcAuth.innerHTML = `
+        <div class="dc-login-cta">
+          <span>登录后即可参与讨论</span>
+          <a class="btn-sm" href="./login.html?next=${encodeURIComponent(location.pathname)}">登录 →</a>
+        </div>`;
+    }
+
+    if (!list.length) { dcList.innerHTML = '<div class="dc-empty">还没有评论，来抢沙发。</div>'; return; }
+    dcList.innerHTML = list.map(c => `
+      <div class="dc-item">
+        <div class="av">${avatar(c.name)}</div>
+        <div class="mid">
+          <div class="who"><b>${escapeHtml(c.name)}</b><span>${c.date}</span>${c.status === 'pending' ? '<span class="pill pending">待审核</span>' : ''}</div>
+          <div class="txt">${escapeHtml(c.text)}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  function submitComment() {
+    const ta = document.getElementById('dc-text');
+    const tip = document.getElementById('dc-tip');
+    const r = comments.add(DISCUSS_POST, ta.value);
+    tip.classList.remove('ok', 'err');
+    if (!r.ok) { tip.textContent = r.msg; tip.classList.add('err'); return; }
+    tip.textContent = '✔ 已提交，待审核通过后展示';
+    tip.classList.add('ok');
+    ta.value = '';
+    renderComments();
+  }
+
+  renderComments();
+</script>
+
+
+
+
+</body>
+</html>

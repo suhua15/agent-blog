@@ -1,0 +1,9 @@
+/* Milkdown 前台只读渲染容器专用样式
+   基础排版、列表、代码块已统一抽取至 MilkdownContent.module.css */
+
+.viewerContainer {
+  width: 100%;
+  color: var(--text);
+  font-family: inherit;
+  position: relative;
+}

@@ -1,0 +1,160 @@
+/* 通用弹窗样式：遮罩 + 终端风对话框（标题栏 / 正文 / 底栏按钮），供后台各管理模块复用 */
+
+.modalMask {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(5, 6, 10, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 0 40px rgba(255, 191, 0, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: modalIn 0.2s ease;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.modalTitle {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--mono);
+}
+
+.modalTitle::before {
+  content: '$ ';
+  color: var(--accent);
+}
+
+.modalClose {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.modalClose:hover {
+  color: var(--danger);
+}
+
+.modalBody {
+  padding: 20px;
+}
+
+.modalDescription {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.targetHighlight {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.modalHint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--accent-dim);
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 18px 16px;
+}
+
+.modalButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modalButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modalGhost {
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.modalGhost:hover {
+  border-color: var(--accent-dim);
+  color: var(--accent);
+}
+
+.modalPrimary {
+  background: var(--accent);
+  color: #0a0c10;
+  font-weight: 600;
+  border-color: var(--accent);
+}
+
+.modalPrimary:hover {
+  box-shadow: 0 0 16px rgba(255, 191, 0, 0.35);
+}
+
+.modalDanger {
+  background: var(--danger);
+  color: #ffffff;
+  font-weight: 600;
+  border-color: var(--danger);
+}
+
+.modalDanger:hover {
+  box-shadow: 0 0 16px rgba(255, 107, 107, 0.35);
+}

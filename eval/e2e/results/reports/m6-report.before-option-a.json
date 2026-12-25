@@ -1,0 +1,763 @@
+{
+  "runs": [
+    {
+      "testRun": "1",
+      "runFile": "eval/e2e/results/runs/20261113-193304-e2e.jsonl",
+      "judgedFile": "eval/e2e/results/judged/20261113-193304-e2e-judged.jsonl"
+    },
+    {
+      "testRun": "2",
+      "runFile": "eval/e2e/results/runs/20261113-194036-e2e.jsonl",
+      "judgedFile": "eval/e2e/results/judged/20261113-194036-e2e-judged.jsonl"
+    },
+    {
+      "testRun": "3",
+      "runFile": "eval/e2e/results/runs/20261113-194822-e2e.jsonl",
+      "judgedFile": "eval/e2e/results/judged/20261113-194822-e2e-judged.jsonl"
+    }
+  ],
+  "hashes": {
+    "caseSetHash": "13a4494c91abd7f1a89c5bf330581524b0e5c55929db647d63cec9bd8bb911c6",
+    "corpusHash": "2b97e2ae1280915e5c55ba95b40fe231070ebfd6aae10d93f2094d20c04ed07f",
+    "promptHash": "1eee607223676ba9d48cc17743b971c19e92fd8beffe0abb30cc650c127bfe44",
+    "modelId": "deepseek-flash"
+  },
+  "summary": {
+    "A": {
+      "total": 12,
+      "rulePassed": 12,
+      "semanticPassed": 3,
+      "semanticPassAt3": 6,
+      "semanticAllPass": 1
+    },
+    "B": {
+      "total": 12,
+      "rulePassed": 12,
+      "semanticPassed": 5,
+      "semanticPassAt3": 8,
+      "semanticAllPass": 2
+    },
+    "C": {
+      "total": 10,
+      "rulePassed": 10,
+      "semanticPassed": 6,
+      "semanticPassAt3": 8,
+      "semanticAllPass": 0
+    },
+    "D": {
+      "total": 10,
+      "rulePassed": 10,
+      "semanticPassed": 10,
+      "semanticPassAt3": 10,
+      "semanticAllPass": 10
+    },
+    "E": {
+      "total": 8,
+      "rulePassed": 8,
+      "semanticPassed": null,
+      "semanticPassAt3": null,
+      "semanticAllPass": null
+    }
+  },
+  "cost": {
+    "1": {
+      "input": 667584,
+      "output": 65065,
+      "elapsedMs": 447053
+    },
+    "2": {
+      "input": 708317,
+      "output": 69051,
+      "elapsedMs": 463830
+    },
+    "3": {
+      "input": 686140,
+      "output": 65171,
+      "elapsedMs": 450367
+    }
+  },
+  "semanticDisputes": [
+    {
+      "id": "m3-a-001",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": true
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        0,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        1
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-a-002",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": true,
+        "3": true
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        1,
+        1
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-a-003",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-a-004",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": true,
+        "3": true
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        1,
+        1
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-a-005",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": true
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        1
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-a-007",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-a-008",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-a-009",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-a-010",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-a-011",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-a-012",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-b-001",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        0,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        1,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-b-003",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-b-004",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        1,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-b-005",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        0
+      ],
+      "groundedVotes": [
+        0,
+        1,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-b-006",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-b-008",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": true,
+        "3": true
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        1,
+        1
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-b-009",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-b-010",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": true,
+        "3": true
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        1,
+        1
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-b-011",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        0,
+        0,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-b-012",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-c-001",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        1,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-c-002",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-c-003",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        1,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-c-004",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": false,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        0,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-c-005",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": false,
+        "3": true
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        0,
+        1
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-c-006",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": false,
+        "3": true
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        0,
+        1
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-c-007",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        1,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-c-008",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": false,
+        "3": true
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        0,
+        1
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-c-009",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        1,
+        0
+      ],
+      "failureModes": []
+    },
+    {
+      "id": "m3-c-010",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": false,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": false,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        0,
+        1,
+        0
+      ],
+      "failureModes": []
+    }
+  ]
+}

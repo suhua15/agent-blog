@@ -1,0 +1,33 @@
+/* Logo 颜色全部走主题 token → data-theme 切换时自动换色 */
+
+.tile {
+  fill: var(--surface);
+}
+
+.tileStroke {
+  stroke: var(--line-strong);
+}
+
+.innerStroke {
+  stroke: var(--line);
+}
+
+.dotDanger {
+  fill: var(--danger);
+}
+
+.dotWarn {
+  fill: var(--amber);
+}
+
+.dotAccent {
+  fill: var(--accent);
+}
+
+.chevron {
+  stroke: var(--accent);
+}
+
+.cursor {
+  fill: var(--accent);
+}

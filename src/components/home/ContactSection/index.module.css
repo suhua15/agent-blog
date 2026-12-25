@@ -1,0 +1,39 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 200px);
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  text-decoration: none;
+  color: inherit;
+  transition: all .18s ease;
+  display: block;
+
+  &:hover {
+    border-color: var(--accent-dim);
+    background: var(--surface);
+    transform: translateY(-3px);
+  }
+}
+
+/* 没配链接的卡片只展示：悬停不抬升，避免「看起来能点」 */
+.staticCard:hover {
+  border-color: var(--line);
+  background: transparent;
+  transform: none;
+}
+
+.icon {
+  font-size: 18px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.name { font-size: 13px; color: var(--text-dim); }
+
+.value { font-size: 14.5px; margin-top: 2px; overflow-wrap: anywhere; }

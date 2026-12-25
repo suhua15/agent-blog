@@ -1,0 +1,768 @@
+/* ============================================================
+   MilkdownContent.module.css
+   前台阅读器（MilkdownViewer）与后台编辑器（MilkdownWrapper）
+   统一共享的 Markdown 正文排版与渲染样式。
+   符合 Token 规范（Zero-Hex Policy），完全使用全站语义变量。
+   ============================================================ */
+
+.content {
+  width: 100%;
+  color: var(--text);
+  font-family: inherit;
+  position: relative;
+}
+
+/* 消除编辑状态 ProseMirror 选中框外边框，保持统一沉浸排版体验 */
+.content :global(.milkdown),
+.content :global(.ProseMirror) {
+  outline: none !important;
+  font-family: var(--sans);
+  font-size: inherit;
+  line-height: 1.75;
+  color: var(--text);
+  background: transparent;
+}
+
+.content :global(.milkdown) {
+  padding: 0;
+}
+
+.content :global(.milkdown .editor) {
+  padding: 0;
+  outline: none !important;
+}
+
+.content :global(.milkdown .editor:focus) {
+  outline: none !important;
+}
+
+/* ── 段落 ──
+   段落间距只在这里定义：nord 的 preflight 把 p 的 margin 清零，编辑器此前因此与详情页不一致。
+   表格单元格内的 p 另有更高权重的复位（见文件后部），引用块内的 p 也已单独归零。 */
+.content :global(p) {
+  margin: 0 0 18px;
+  color: var(--text);
+}
+
+/* ── 标题样式 ── */
+.content :global(h1) {
+  font-size: 1.8em;
+  margin: 1.2em 0 0.6em;
+  color: var(--text);
+}
+
+.content :global(h2) {
+  font-size: 1.45em;
+  margin: 1.1em 0 0.5em;
+  color: var(--text);
+}
+
+.content :global(h3) {
+  font-size: 1.2em;
+  margin: 1em 0 0.4em;
+  color: var(--text);
+}
+
+/* ── 列表样式（有序列表 ol、无序列表 ul、列表项 li） ── */
+.content :global(ul) {
+  list-style-type: disc !important;
+  margin: 1em 0;
+  padding-left: 28px !important;
+}
+
+.content :global(ol) {
+  list-style-type: decimal !important;
+  margin: 1em 0;
+  padding-left: 28px !important;
+}
+
+.content :global(li) {
+  margin: 0.35em 0;
+  line-height: 1.75;
+}
+
+.content :global(li > ul),
+.content :global(li > ol) {
+  margin: 0.2em 0 0.2em;
+}
+
+/* 列表项标号统一采用鎏金高亮 */
+.content :global(ol > li)::marker,
+.content :global(ul > li)::marker,
+.content :global(li)::marker {
+  color: var(--accent) !important;
+}
+
+/* ── 行内代码与预格式化块 ── */
+.content :global(pre) {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+}
+
+.content :global(code) {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+/* 行内代码：深色模式保持鎏金微透质感，浅色模式增强对比度 */
+.content :global(:not(pre) > code) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border: 1px solid var(--accent-25);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.88em;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+:global([data-theme='light']) .content :global(:not(pre) > code) {
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+  color: var(--accent-dim);
+  font-weight: 600;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+/* ── 引用块：高明度衬底 + 鎏金边条 ── */
+.content :global(blockquote) {
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  padding: 8px 20px;
+  color: var(--text);
+  margin: 1.2em 0;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--bg) 20%, transparent);
+}
+
+.content :global(blockquote p) {
+  margin: 0;
+  color: var(--text-dim);
+}
+
+/* ── 链接 ──
+   nord 的 `.milkdown-theme-nord a` 只给下划线、字色继承正文，正文里几乎认不出来；
+   这里同时给「颜色 + 下划线」两个信号，两种主题分别取金与金暗部（与行内代码同一套映射）。 */
+.content :global(.milkdown) :global(a) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-40);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+.content :global(.milkdown) :global(a:hover) {
+  color: var(--accent);
+  background: var(--accent-08);
+  text-decoration-color: var(--accent);
+}
+
+:global([data-theme='light']) .content :global(.milkdown) :global(a) {
+  color: var(--accent-dim);
+  text-decoration-color: color-mix(in srgb, var(--accent-dim) 45%, transparent);
+}
+
+:global([data-theme='light']) .content :global(.milkdown) :global(a:hover) {
+  color: var(--accent-dim);
+  text-decoration-color: var(--accent-dim);
+}
+
+/* ── 表格 ── */
+/* 前台阅读器与后台编辑器**共用这一套**（别再在别处补第二份）。
+   作用域写成 `.content .milkdown .editor`：`.milkdown` / `.editor` 是 @milkdown/core 给两边加的容器类，
+   而编辑器额外带的 `.milkdown-theme-nord.prose` 阅读器没有 —— 用它当作用域正是前台表格样式丢失过的原因。
+   三层类的权重 (0,3,1) 也刚好压过 nord 的 `:where(td, th):nth-child(odd)` 斑马底与单元格内边距。
+   外框与圆角直接画在 table 上（没有 columnResizing 的 .tableWrapper 包裹层），
+   border-collapse: separate + border-spacing: 0 才能让四角单元格的内圆角与表格外框贴合。 */
+.content :global(.milkdown) :global(.editor) :global(table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 26px 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: none;
+  background: var(--bg-soft);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.75; /* 显式钉住：编辑器里 nord 会给表格塞 1.4286 的行高比例，阅读器继承正文的 1.75 */
+}
+
+/* 只画内部格栅（右 + 下），外框由 table 自己的描边提供，边缘不会出现 2px 双线 */
+.content :global(.milkdown) :global(.editor) :global(th),
+.content :global(.milkdown) :global(.editor) :global(td) {
+  padding: 10px 14px !important; /* nord 对单元格内边距写了 !important（12px 24px），这里必须同等压制 */
+  text-align: left;
+  border: none;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background-color: transparent;
+  color: var(--text-dim);
+}
+
+/* 单元格里的段落要回到表格自己的排版：阅读器那边 `.article p` 给 18px 下边距 + 亮色字，
+   编辑器那边 nord 把段落顶成 16px —— 不一起压回去，两边行高与字色就对不上 */
+.content :global(.milkdown) :global(.editor) :global(th) :global(p),
+.content :global(.milkdown) :global(.editor) :global(td) :global(p) {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.content :global(.milkdown) :global(.editor) :global(tr) > :global(*:last-child) {
+  border-right: none;
+}
+
+.content :global(.milkdown) :global(.editor) :global(tr:last-child) > :global(*) {
+  border-bottom: none;
+}
+
+/* 四角单元格内圆角 = 外框圆角 8px − 描边 1px，让表头底色跟着外框弧线收边 */
+.content :global(.milkdown) :global(.editor) :global(tr:first-child) > :global(*:first-child) {
+  border-top-left-radius: 7px;
+}
+
+.content :global(.milkdown) :global(.editor) :global(tr:first-child) > :global(*:last-child) {
+  border-top-right-radius: 7px;
+}
+
+.content :global(.milkdown) :global(.editor) :global(tr:last-child) > :global(*:first-child) {
+  border-bottom-left-radius: 7px;
+}
+
+.content :global(.milkdown) :global(.editor) :global(tr:last-child) > :global(*:last-child) {
+  border-bottom-right-radius: 7px;
+}
+
+.content :global(.milkdown) :global(.editor) :global(th) {
+  background-color: var(--surface);
+  border-bottom-color: var(--line-strong);
+  color: var(--accent-dim);
+  font-weight: 600;
+}
+
+.content :global(.milkdown) :global(.editor) :global(tr:hover) > :global(td) {
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+/* 整行 / 整列选中态（prosemirror-tables 的 CellSelection 装饰加 .selectedCell）
+   底色必须 !important：上面 tr:hover 的权重比它高，不压会看不到选中 */
+.content :global(.milkdown) :global(.editor) :global(td.selectedCell),
+.content :global(.milkdown) :global(.editor) :global(th.selectedCell) {
+  background-color: color-mix(in srgb, var(--accent) 16%, transparent) !important;
+  color: var(--text) !important;
+}
+
+/* ============================================================
+   Milkdown 官方 CodeMirror code_block 组件适配
+   保持深空黑终端风格，全主题统一语法高亮
+   ============================================================ */
+
+.content :global(.milkdown-code-block) {
+  background: var(--code-block-bg);
+  border: 1px solid var(--code-block-border);
+  border-radius: 10px;
+  overflow: visible;
+  margin: 1em 0;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+/* 顶栏工具条：左侧标题与右侧语言标识、复制按钮 */
+.content :global(.milkdown-code-block .tools) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--code-block-border);
+  background: var(--code-block-tools-bg);
+  border-radius: 10px 10px 0 0;
+}
+
+/* ── 左上角代码块标题容器 ── */
+.content :global(.code-block-title-container) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  max-width: 60%;
+  min-width: 0;
+  margin-right: auto;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+.content :global(.code-block-title-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+  opacity: 0.85;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 编辑态：左上角输入框 */
+.content :global(.code-block-title-input) {
+  background: transparent;
+  color: var(--code-block-text);
+  font-family: var(--mono);
+  font-size: 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 6px;
+  width: 100%;
+  max-width: 220px;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.content :global(.code-block-title-input::placeholder) {
+  color: var(--code-block-text-dim);
+  opacity: 0.6;
+}
+
+.content :global(.code-block-title-input:hover) {
+  border-color: color-mix(in srgb, var(--code-block-text) 15%, transparent);
+  background: color-mix(in srgb, var(--code-block-text) 5%, transparent);
+}
+
+.content :global(.code-block-title-input:focus) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--code-block-text) 8%, transparent);
+  box-shadow: 0 0 0 1px var(--accent-15);
+}
+
+/* 预览态：左上角只读文本标签（采用无边框透明 readonly input，纯文本呈现 + 原生选区通道） */
+.content :global(.code-block-title-label) {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: var(--code-block-text-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 0;
+  cursor: text;
+  width: auto;
+  max-width: 240px;
+}
+
+.content :global(.milkdown-code-block .tools button) {
+  background: transparent;
+  border: none;
+  color: var(--code-block-text-dim);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+
+.content :global(.milkdown-code-block .tools button:hover) {
+  color: var(--code-block-text);
+  background: color-mix(in srgb, var(--code-block-text) 8%, transparent);
+}
+
+/* 语言按钮 */
+.content :global(.milkdown-code-block .language-button) {
+  font-size: 12px;
+  padding: 4px 8px;
+  min-height: 28px;
+}
+
+/* 展开下拉图标 */
+.content :global(.milkdown-code-block .language-button .expand-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+}
+
+.content :global(.milkdown-code-block .language-button .expand-icon .milkdown-icon) {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background-color: var(--code-block-text-dim);
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  transition: background-color 0.15s;
+}
+
+.content :global(.milkdown-code-block .language-button:hover .expand-icon .milkdown-icon) {
+  background-color: var(--accent);
+}
+
+/* 隐藏搜索放大镜图标 */
+.content :global(.milkdown-code-block .language-picker .search-box .search-icon) {
+  display: none;
+}
+
+/* 清空按钮：组件只在空搜索词时加 .hidden，但样式表没给任何规则 → 自己叠到输入框内右侧 */
+.content :global(.milkdown-code-block .language-picker .search-box .clear-icon) {
+  display: none;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.content :global(.milkdown-code-block .language-picker .search-box .clear-icon:not(.hidden)) {
+  display: inline-flex;
+}
+
+/* 清空图标用的是 lucide `x` 的路径（与相邻 chevron / copy 同一手法）：这三个图标位由 Vue 以 innerHTML 渲染，塞不进 React 组件 */
+.content :global(.milkdown-code-block .language-picker .search-box .clear-icon .milkdown-icon) {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background-color: var(--text-dim);
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18 6 6 18'/><path d='m6 6 12 12'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18 6 6 18'/><path d='m6 6 12 12'/></svg>");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  transition: background-color 0.15s;
+}
+
+.content :global(.milkdown-code-block .language-picker .search-box .clear-icon:hover .milkdown-icon) {
+  background-color: var(--text);
+}
+
+/* 复制按钮 */
+.content :global(.milkdown-code-block .tools .copy-button) {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 4px;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+}
+
+.content :global(.milkdown-code-block .tools .copy-button .milkdown-icon) {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background-color: var(--code-block-text-dim);
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='14' height='14' x='8' y='8' rx='2' ry='2'/><path d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='14' height='14' x='8' y='8' rx='2' ry='2'/><path d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/></svg>");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  transition: background-color 0.15s;
+}
+
+.content :global(.milkdown-code-block .tools .copy-button:hover .milkdown-icon) {
+  background-color: var(--accent);
+}
+
+/* CodeMirror 编辑器外壳 */
+.content :global(.milkdown-code-block .codemirror-host) {
+  padding: 4px 0;
+  border-radius: 0 0 10px 10px;
+  overflow: hidden;
+}
+
+.content :global(.milkdown-code-block .cm-editor) {
+  background: transparent !important;
+  color: var(--code-block-text) !important;
+}
+
+.content :global(.milkdown-code-block .cm-editor .cm-scroller) {
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  padding-right: 5px;
+}
+
+.content :global(.milkdown-code-block .cm-editor .cm-content) {
+  padding: 5px 2px;
+  min-height: 1.5em;
+}
+
+/* 浅色模式下语法高亮增强 */
+:global([data-theme='light']) .content :global(.milkdown-code-block .cm-editor .tok-keyword),
+:global([data-theme='light']) .content :global(.milkdown-code-block .cm-editor .tok-operator) {
+  color: var(--violet);
+  font-weight: 600;
+}
+:global([data-theme='light']) .content :global(.milkdown-code-block .cm-editor .tok-string) {
+  color: var(--accent-dim);
+}
+:global([data-theme='light']) .content :global(.milkdown-code-block .cm-editor .tok-comment) {
+  color: var(--muted);
+}
+:global([data-theme='light']) .content :global(.milkdown-code-block .cm-editor .tok-variableName),
+:global([data-theme='light']) .content :global(.milkdown-code-block .cm-editor .tok-propertyName) {
+  color: var(--text);
+}
+
+/* 语言选择下拉菜单 */
+.content :global(.milkdown-code-block .language-picker) {
+  position: absolute;
+  z-index: 999;
+  left: auto !important;
+  right: 36px !important;
+  top: calc(100% + 4px) !important;
+}
+
+.content :global(.milkdown-code-block .language-picker .list-wrapper) {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--bg) 60%, transparent);
+  overflow: hidden;
+  max-height: 320px;
+  width: 280px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.content :global(.milkdown-code-block .language-picker .search-box) {
+  position: relative;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.content :global(.milkdown-code-block .language-picker .search-input) {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  padding: 5px 26px 5px 8px;
+  font-size: 13px;
+  font-family: var(--sans);
+  outline: none;
+}
+
+.content :global(.milkdown-code-block .language-picker .search-input:focus) {
+  border-color: var(--accent);
+}
+
+.content :global(.milkdown-code-block .language-picker .language-list) {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.content :global(.milkdown-code-block .language-picker .language-list-item) {
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.content :global(.milkdown-code-block .language-picker .language-list-item:hover) {
+  background: var(--accent-07);
+  color: var(--text);
+}
+
+.content :global(.milkdown-code-block .language-picker .language-list-item[aria-selected='true']) {
+  background: var(--accent-15);
+  color: var(--accent);
+}
+
+/* 键盘方向键高亮：与「当前语言」选中态同底色，用文字色区分 */
+.content :global(.milkdown-code-block .language-picker .language-list-item[data-keyboard-highlighted='true']) {
+  background: var(--accent-15);
+  color: var(--text);
+}
+
+.content :global(.milkdown-code-block-placeholder) {
+  margin: 0;
+  padding: 12px 16px;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 13px;
+  border: none;
+}
+
+/* ============================================================
+   只读模式微调：前台禁用语言切换下拉，代码块语言显示为纯 Badge
+   ============================================================ */
+
+.readOnly :global(.milkdown-code-block .language-button) {
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+}
+
+.readOnly :global(.milkdown-code-block .language-button .expand-icon) {
+  display: none !important;
+}
+
+.readOnly :global(.milkdown-code-block .language-picker) {
+  display: none !important;
+}
+
+/* 彻底消除前台只读代码块的闪烁输入光标与聚焦描边，保留划词复制能力 */
+.readOnly :global(.milkdown-code-block .cm-editor),
+.readOnly :global(.milkdown-code-block .cm-content) {
+  caret-color: transparent !important;
+}
+
+.readOnly :global(.milkdown-code-block .cm-cursor),
+.readOnly :global(.milkdown-code-block .cm-dropCursor) {
+  display: none !important;
+}
+
+.readOnly :global(.milkdown-code-block .cm-editor.cm-focused) {
+  outline: none !important;
+}
+
+/* ============================================================
+   代码块行号（Line Numbers / Gutter）样式对齐
+   统一全站语义 Token，透明衬底 + 弱化分隔线与数字
+   ============================================================ */
+
+.content :global(.milkdown-code-block .cm-gutters) {
+  /* 必须不透明：gutter 是 sticky，横向滚动时代码会从它底下穿过 */
+  background-color: var(--code-block-bg) !important;
+  border-right: 1px solid var(--code-block-border);
+  color: var(--code-block-text-dim);
+  user-select: none;
+}
+
+.content :global(.milkdown-code-block .cm-gutterElement) {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 0 10px 0 6px;
+  min-width: 24px;
+  text-align: right;
+  color: var(--code-block-text-dim);
+}
+
+/* ============================================================
+   折叠块（:::details）
+   前台阅读器与后台编辑器共用；折叠状态挂在 data-open 上，
+   收起时只隐藏正文，标题行始终保持可见可编辑
+   ============================================================ */
+
+.content :global(.milkdown-details) {
+  position: relative;
+  margin: 1.2em 0;
+  padding: 8px 16px 8px 36px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent-25);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+}
+
+.content :global(.milkdown-details-summary) {
+  min-height: 1.7em;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.7;
+}
+
+.content :global(.milkdown-details-content) {
+  color: var(--text-dim);
+}
+
+.content :global(.milkdown-details-content > :first-child) {
+  margin-top: 10px;
+}
+
+.content :global(.milkdown-details-content > :last-child) {
+  margin-bottom: 0;
+}
+
+/* 收起：正文整体让位，标题行不动（类名与属性两个钩子都挂，避免任一处被改掉后静默失效） */
+.content :global(.milkdown-details[data-open='false'] .milkdown-details-content),
+.content :global(.milkdown-details[data-open='false'] [data-details-content]) {
+  display: none;
+}
+
+.content :global(.milkdown-details-toggle) {
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition:
+    color 0.12s,
+    background-color 0.12s;
+}
+
+.content :global(.milkdown-details-toggle:hover) {
+  color: var(--accent);
+  background: var(--accent-07);
+}
+
+/* 图标不抢命中：点击目标始终是按钮本身；旋转做过渡，切换时不重建节点 */
+.content :global(.milkdown-details-toggle svg) {
+  pointer-events: none;
+  transition: transform 0.15s ease;
+}
+
+.content :global(.milkdown-details[data-open='true'] .milkdown-details-toggle svg) {
+  transform: rotate(90deg);
+}
+
+/* 嵌套折叠块收紧外边距，避免层层叠叠留白 */
+.content :global(.milkdown-details .milkdown-details) {
+  margin: 0.8em 0;
+}

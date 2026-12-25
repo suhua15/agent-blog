@@ -1,0 +1,13 @@
+# 只放行构建期真的需要的包。puppeteer 会下 Chromium、sharp/ffmpeg/node-mac-permissions
+# 只有 @midscene/cli 拖来的 android·桌面链路才用；UI 回归只走 @midscene/web 的 playwright
+# 入口（Chrome 由 Playwright 的 channel 直连本机安装），所以这些平台包一律 false。
+allowBuilds:
+  '@ffmpeg-installer/darwin-arm64': false
+  '@ffmpeg-installer/linux-x64': false
+  '@prisma/client': true
+  '@prisma/engines': true
+  esbuild: true
+  node-mac-permissions: false
+  prisma: true
+  puppeteer: false
+  sharp: false

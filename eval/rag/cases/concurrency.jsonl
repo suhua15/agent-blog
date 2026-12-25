@@ -1,0 +1,51 @@
+// 问句
+{"course":"concurrency","query":"为什么用 Lua 脚本能实现业务逻辑不重启就更新？","articleSlug":"eval-concurrency-17","heading":"总结"}
+{"course":"concurrency","query":"用户输入的关键词是怎样一步步变成排好序的检索结果的？","articleSlug":"eval-concurrency-12","heading":"Elasticsearch的倒排索引"}
+{"course":"concurrency","query":"JWT靠什么机制防止token里的用户信息被篡改？","articleSlug":"eval-concurrency-03","heading":"JWT登陆和token校验"}
+{"course":"concurrency","query":"域名修改后为什么最长可能要等三天才能在全国大部分地区生效？","articleSlug":"eval-concurrency-19","heading":"DNS域名解析及缓存"}
+{"course":"concurrency","query":"以前实现调用链追踪为什么比现在用ELK难那么多？","articleSlug":"eval-concurrency-11","heading":"思考题"}
+{"course":"concurrency","query":"一台2u服务器托管在较好的机房，一年大概要花多少钱？","articleSlug":"eval-concurrency-22","heading":"根据服务器托管推算维护费用"}
+{"course":"concurrency","query":"TCC 里 Try 阶段预留资源后，为什么后面两个阶段就不用加锁了？","articleSlug":"eval-concurrency-09","heading":"TCC协议"}
+{"course":"concurrency","query":"用位图记录错误发生时间时，为什么每天上千种错误会占用大量内存？","articleSlug":"eval-concurrency-13","heading":"bitmap 实现频率统计"}
+{"course":"concurrency","query":"RocksDB 怎么减少查询时挨个数据块扫描的开销？","articleSlug":"eval-concurrency-10","heading":"稀疏索引LSM Tree与存储"}
+{"course":"concurrency","query":"聊天内容很短时，系统怎么减轻写入压力并处理大量重复刷屏？","articleSlug":"eval-concurrency-18","heading":"聊天：信息合并"}
+{"course":"concurrency","query":"翻译文章时，该用map reduce方式还是切块逐块处理更好？","articleSlug":"eval-concurrency-25","heading":"思考题"}
+{"course":"concurrency","query":"客户端为什么要把用户短时间内连续点的赞合并成一条消息再发？","articleSlug":"eval-concurrency-18","heading":"点赞：客户端互动合并"}
+{"course":"concurrency","query":"把用户信息加密放在客户端、靠验证签名获取，为什么能减轻用户中心压力？","articleSlug":"eval-concurrency-03","heading":"总结"}
+{"course":"concurrency","query":"ClickHouse定期对data part做merge合并，为什么能提高查询效率？","articleSlug":"eval-concurrency-14","heading":"ClickHouse如何提高查询效率"}
+{"course":"concurrency","query":"为什么行业里尽量不让业务服务自己做缓存来扛高并发读写？","articleSlug":"eval-concurrency-16","heading":"总结"}
+{"course":"concurrency","query":"为什么CQRS拆数据接口容易，拆业务接口却很难？","articleSlug":"eval-concurrency-26","heading":"思考题"}
+{"course":"concurrency","query":"底层服务为什么不能频繁修改，抽象不够会带来什么问题？","articleSlug":"eval-concurrency-06","heading":"越是底层服务越要抽象"}
+{"course":"concurrency","query":"用ELK搭建业务监控系统为什么需要大量硬件资源？","articleSlug":"eval-concurrency-11","heading":"总结"}
+{"course":"concurrency","query":"当缓存里的数据过期后大量请求同时没命中，会不会把数据库压垮？","articleSlug":"eval-concurrency-02","heading":"长期热数据缓存"}
+{"course":"concurrency","query":"单接口压测没问题但生产流量没到预估系统就崩了，原因是什么？","articleSlug":"eval-concurrency-24","heading":"全链路压测以及流量回放测试"}
+{"course":"concurrency","query":"SQL里怎样用聚合和分组实现去重？","articleSlug":"eval-concurrency-13","heading":"思考题"}
+{"course":"concurrency","query":"日志不一致时，Raft会一条条倒序往回对比，直到找到内容和任期完全一致的index，然后从这个index开始正序向下覆盖。","articleSlug":"eval-concurrency-05","heading":"服务之间如何同步日志进度？"}
+{"course":"concurrency","query":"Elasticsearch 写数据时为什么先生成大量小 segment 文件，之后还要在后台合并它们？","articleSlug":"eval-concurrency-12","heading":"Elasticsearch的写存储机制"}
+{"course":"concurrency","query":"热点缓存被识别后，系统会根据访问频率高低分别做哪些不同处理？","articleSlug":"eval-concurrency-20","heading":"L1缓存及热点缓存延期"}
+{"course":"concurrency","query":"既然用路径直接取数据这么方便，为什么以前不直接这样做呢？","articleSlug":"eval-concurrency-21","heading":"对象存储如何管理小文件"}
+{"course":"concurrency","query":"同一个请求产生的日志，靠什么标识才能被串成一条完整链路？","articleSlug":"eval-concurrency-11","heading":"TraceID单次请求标识"}
+{"course":"concurrency","query":"外网服务和内网服务之间靠什么机制实现隔离与同步互动？","articleSlug":"eval-concurrency-08","heading":"总结"}
+{"course":"concurrency","query":"缓存里的数据被淘汰后，业务再查同一个ID时系统会怎么处理？","articleSlug":"eval-concurrency-20","heading":"实体数据主动缓存"}
+{"course":"concurrency","query":"用班级ID分片时为什么大量用户会集中到一个分片上？","articleSlug":"eval-concurrency-24","heading":"分片架构"}
+{"course":"concurrency","query":"用 offset 加 length 做缓存时，怎么修改大数组里的数据？","articleSlug":"eval-concurrency-16","heading":"思考题"}
+{"course":"concurrency","query":"核心数据库中心方案为什么只适用于相距不超过50公里的机房？","articleSlug":"eval-concurrency-04","heading":"核心数据中心设计"}
+{"course":"concurrency","query":"点赞请求量特别大时，服务端是怎么用多层缓存逐级汇总来扛住高并发读写的？","articleSlug":"eval-concurrency-18","heading":"点赞：服务端树形多层汇总架构"}
+{"course":"concurrency","query":"把内存数据按15分钟一个时间块分开统计，能避免什么问题？","articleSlug":"eval-concurrency-13","heading":"时间分块统计"}
+{"course":"concurrency","query":"用 Redis 的原子操作扣库存时，为什么扣成负数后还要再补回来？","articleSlug":"eval-concurrency-07","heading":"原子操作"}
+{"course":"concurrency","query":"精简账号表字段为什么能提升性能，又为什么不能过度精简？","articleSlug":"eval-concurrency-01","heading":"精简数据会有更好的性能"}
+{"course":"concurrency","query":"Lua 和 Go 之间怎么互相传递 struct 这类数据？","articleSlug":"eval-concurrency-17","heading":"变量的交互"}
+{"course":"concurrency","query":"为什么早期按需求快速调整、把服务都写成数据接口的业务系统，后期性能优化会很难？","articleSlug":"eval-concurrency-26","heading":"总结"}
+{"course":"concurrency","query":"用物化视图做实时统计时，每次查询结果是怎么算出来的？","articleSlug":"eval-concurrency-14","heading":"实时统计"}
+{"course":"concurrency","query":"几种常见分布式事务方案分别有什么优缺点？","articleSlug":"eval-concurrency-09","heading":"总结"}
+{"course":"concurrency","query":"直播系统要动态调配高并发流量，需要哪些基础建设来支撑？","articleSlug":"eval-concurrency-18","heading":"总结"}
+{"course":"concurrency","query":"业务系统要使用核心业务的基础数据时，需要走什么流程？","articleSlug":"eval-concurrency-20","heading":"多数据引擎平台"}
+{"course":"concurrency","query":"ClickHouse 靠哪些设计实现了大数据量下的高吞吐查询？","articleSlug":"eval-concurrency-14","heading":"总结"}
+{"course":"concurrency","query":"线上压测会产生哪些垃圾数据，为什么清理起来很困难？","articleSlug":"eval-concurrency-24","heading":"线上压测及影子库"}
+{"course":"concurrency","query":"用原子操作拆分库存时，怎样避免库存降到零后接口变慢？","articleSlug":"eval-concurrency-07","heading":"思考题"}
+{"course":"concurrency","query":"实现一个类似Elasticsearch的系统，最该先搞定哪个核心功能？","articleSlug":"eval-concurrency-12","heading":"思考题"}
+{"course":"concurrency","query":"ClickHouse 查数据时是怎么一步步定位到目标数据的？","articleSlug":"eval-concurrency-14","heading":"主键索引"}
+{"course":"concurrency","query":"跳数索引是怎么加快查询速度的？","articleSlug":"eval-concurrency-14","heading":"跳数索引"}
+{"course":"concurrency","query":"用布隆过滤器判断热点 key 时出现误判导致查不到数据，该怎么解决？","articleSlug":"eval-concurrency-02","heading":"思考题"}
+{"course":"concurrency","query":"怎样通过列出数据传输、写入、分片、扩容、查询等关键点来对比不同方案，判断哪种技术更匹配自己的项目？","articleSlug":"eval-concurrency-15","heading":"总结"}
+{"course":"concurrency","query":"网站每天大概会产生多少日志数据，一个月又要存多少？","articleSlug":"eval-concurrency-22","heading":"根据流量推算存储容量及投入成本"}

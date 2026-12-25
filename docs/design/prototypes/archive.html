@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>全部文章 — suhua.site</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg-soft: #0e1116;
+    --surface: #11151c;
+    --line: #1c222c;
+    --line-strong: #2a3240;
+    --text: #cdd6e0;
+    --text-dim: #8b96a5;
+    --muted: #5b6676;
+    --accent: #ffbf00;   /* 鎏金(醇金) · 唯一发光色 */
+    --accent-dim: #cc9a00;
+    --violet: #8b7cf6;
+    --danger: #ff6b6b;
+    --mono: "JetBrains Mono", "Fira Code", "SF Mono", ui-monospace, "Menlo", "Cascadia Code", Consolas, monospace;
+    --sans: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--mono); font-size: 15px; line-height: 1.7;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+
+  ::selection { background: var(--accent); color: #0a0c10; }
+
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -2;
+    background-image:
+      radial-gradient(circle at 50% -10%, rgba(255,191,0,0.07), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(139,124,246,.06), transparent 40%);
+  }
+  .bg-grid::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(205,214,224,0.055) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 5px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+  /* ============ 顶栏 ============ */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(10,12,16,.82); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { display: flex; align-items: center; gap: 16px; height: 52px; }
+  .tlights { display: flex; gap: 7px; }
+  .tlights i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .tlights i:nth-child(1) { background: var(--danger); }
+  .tlights i:nth-child(2) { background: #f5c542; }
+  .tlights i:nth-child(3) { background: var(--accent); }
+  .path { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .path b { color: var(--accent); font-weight: 400; }
+  nav { margin-left: auto; display: flex; gap: 4px; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px;
+    padding: 4px 10px; border-radius: 6px; transition: all .18s ease;
+  }
+  nav a:hover { color: var(--accent); background: rgba(255,191,0,.08); }
+  nav a .n { color: var(--muted); }
+  .clock { color: var(--muted); font-size: 12px; }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  main.wrap { flex: 1 0 auto; width: 100%; }
+
+  /* ============ 页头 ============ */
+  .page-head { padding: 56px 0 28px; }
+  .crumb { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .crumb a { color: var(--text-dim); text-decoration: none; transition: color .15s; }
+  .crumb a:hover { color: var(--accent); }
+  .crumb .sep { color: var(--muted); margin: 0 8px; }
+  .crumb .cur { color: var(--accent); }
+  .page-head h1 { font-size: clamp(28px, 4.6vw, 40px); font-weight: 700; letter-spacing: -1px; margin-bottom: 8px; }
+  .page-head h1 .cnt { color: var(--accent); font-size: 18px; margin-left: 10px; }
+  .page-head .desc { color: var(--muted); font-size: 13.5px; margin-bottom: 24px; }
+
+  /* 搜索框 */
+  .search {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 14px; max-width: 420px;
+    transition: all .18s ease;
+  }
+  .search:focus-within { border-color: var(--accent-dim); box-shadow: 0 0 0 1px rgba(255,191,0,.15); }
+  .search .ic { color: var(--muted); }
+  .search input {
+    background: none; border: none; outline: none; color: var(--text);
+    font-family: var(--mono); font-size: 13.5px; width: 100%;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search .clear { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 2px; display: none; }
+  .search .clear:hover { color: var(--accent); }
+  .search.has-val .clear { display: block; }
+
+  /* ============ 文章列表 ============ */
+  .yr { display: flex; align-items: center; gap: 14px; margin: 30px 0 6px; }
+  .yr .y { font-size: 17px; font-weight: 700; color: var(--accent); text-shadow: 0 0 14px rgba(255,191,0,.35); }
+  .yr .yc { font-size: 12px; color: var(--muted); }
+  .yr::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line-strong), transparent); }
+
+  .prow {
+    display: grid; grid-template-columns: 92px 1fr; gap: 6px 18px;
+    padding: 15px 14px; text-decoration: none; color: inherit;
+    border-bottom: 1px solid var(--line); border-left: 2px solid transparent;
+    transition: all .15s ease;
+  }
+  .prow:hover { border-left-color: var(--accent); background: var(--bg-soft); transform: translateX(4px); }
+  .prow .pdate { color: var(--muted); font-size: 12.5px; grid-row: 1; padding-top: 3px; }
+  .prow .ptitle { font-size: 15px; grid-row: 1; transition: color .15s; }
+  .prow:hover .ptitle { color: var(--accent); }
+  .prow .ptags { grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--text-dim);
+    transition: all .15s;
+  }
+  .tag:hover { color: var(--accent); border-color: var(--accent-dim); }
+
+  .empty { padding: 50px 0; text-align: center; color: var(--muted); font-size: 14px; }
+  .empty b { color: var(--accent); font-weight: 400; }
+
+  /* ============ 分页 ============ */
+  .pager { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 36px; }
+  .pg {
+    background: none; border: 1px solid var(--line-strong); color: var(--text-dim);
+    font-family: var(--mono); font-size: 13px; padding: 7px 14px; border-radius: 7px;
+    cursor: pointer; transition: all .15s ease;
+  }
+  .pg:hover:not(:disabled) { color: var(--accent); border-color: var(--accent-dim); }
+  .pg:disabled { opacity: .4; cursor: default; }
+  .pg.on { background: var(--accent); color: #0a0c10; border-color: var(--accent); font-weight: 600; }
+  .pg-info { color: var(--muted); font-size: 12.5px; margin: 0 10px; }
+
+  .back-home { display: inline-block; margin-top: 34px; color: var(--text-dim); text-decoration: none; font-size: 14px; transition: color .15s; }
+  .back-home:hover { color: var(--accent); }
+  .back-home::before { content: "← "; color: var(--accent); }
+
+  /* ============ Footer ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 0 44px; margin-top: 40px; flex-shrink: 0; }
+  .foot-inner { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+  .foot-inner .fl { color: var(--muted); font-size: 12.5px; }
+  .foot-inner .fl b { color: var(--text-dim); font-weight: 400; }
+  .foot-inner .fr { color: var(--muted); font-size: 12.5px; }
+  .foot-inner .fr a { color: var(--text-dim); text-decoration: none; margin-left: 12px; transition: color .18s; }
+  .foot-inner .fr a:hover { color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .clock { display: none; }
+    .path { display: none; }
+    .prow { grid-template-columns: 1fr; gap: 4px; }
+    .prow .pdate { grid-row: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="tlights"><i></i><i></i><i></i></div>
+    <div class="path"><b>~/</b>suhua/blog/posts</div>
+    <nav>
+      <a href="./index.html">首页</a>
+      <a href="./archive.html" style="color:var(--accent)">文章</a>
+      <a href="./index.html#projects">项目</a>
+      <a href="./index.html#about">关于</a>
+      <a href="./admin.html" class="js-ws" style="display:none" title="进入后台工作台"><span class="n">⚙</span> 工作台</a>
+      <a href="./login.html" class="js-lg"><span class="n">➜</span> 登录</a>
+      <a href="#" class="js-uo" style="display:none" title="退出登录"><span class="n">✕</span> 退出</a>
+    </nav>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 页头 ============ -->
+  <header class="page-head">
+    <div class="crumb">
+      <a href="./index.html">~/blog</a><span class="sep">/</span>
+      <span class="cur">posts</span>
+    </div>
+    <h1>全部文章<span class="cnt">[42]</span></h1>
+    <p class="desc">按年份归档 · 可搜索标题与标签 · 写过的字，都在这里。</p>
+    <div class="search" id="search">
+      <span class="ic">⌕</span>
+      <input id="search-input" type="text" placeholder="搜索标题或标签…（如 rust、缓存）" autocomplete="off" />
+      <button class="clear" id="search-clear" title="清除">✕</button>
+    </div>
+  </header>
+
+  <!-- ============ 文章列表（JS 渲染） ============ -->
+  <div id="list"></div>
+
+  <div class="empty" id="empty" style="display:none">没有匹配「<b id="empty-q"></b>」的文章，换个关键词试试</div>
+
+  <!-- ============ 分页 ============ -->
+  <div class="pager" id="pager">
+    <button class="pg" id="pg-prev">‹ 上一页</button>
+    <span class="pg-info" id="pg-info">1 / 2</span>
+    <button class="pg" id="pg-next">下一页 ›</button>
+  </div>
+
+  <a class="back-home" href="./index.html">返回首页</a>
+
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div class="fl">© 2026 <b>suhua.site</b> — 由终端、咖啡与深夜的 ⌘+S 驱动</div>
+    <div class="fr"><a href="#">GitHub</a><a href="#">RSS</a><a href="#">Atom</a></div>
+  </div>
+</footer>
+
+<script>
+  // 时钟
+  const clockEl = document.getElementById('clock');
+  setInterval(() => {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    clockEl.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }, 1000);
+
+  // ---------- 文章数据 ----------
+  const POSTS = [
+    { d: '2026-08-21', t: '用 Rust 重写我的博客引擎之后，我学到了这些', tags: ['rust', 'wasm', '性能'] },
+    { d: '2026-08-02', t: '从零实现一个 KV 存储：LSM-Tree 入门指南', tags: ['go', '分布式', '存储'] },
+    { d: '2026-07-14', t: '终端美学：为什么我依然痴迷 ASCII 与命令行界面', tags: ['设计', 'terminal', 'UX'] },
+    { d: '2026-06-28', t: 'CSS 网格的隐形秩序：一个排版实验', tags: ['css', '排版'] },
+    { d: '2026-06-09', t: '把 API 设计得恰到好处：命名、一致性与最小惊讶原则', tags: ['api', '架构'] },
+    { d: '2026-05-18', t: '为什么我把博客从 WordPress 迁到了静态生成器', tags: ['工程', '静态站'] },
+    { d: '2026-04-02', t: '手写一个简易的 JSON 解析器', tags: ['compiler', '解析器'] },
+    { d: '2026-03-15', t: 'Neovim 配置的艺术：从零到可用的 72 小时', tags: ['neovim', '工具'] },
+    { d: '2025-11-30', t: '分布式系统的"最终一致"到底是什么意思', tags: ['分布式', '理论'] },
+    { d: '2025-09-21', t: '写给新手的 Git 内部原理：.git 目录解剖', tags: ['git', '工具'] },
+    { d: '2025-06-14', t: '设计一个漂亮的错误信息', tags: ['设计', '工程'] },
+    { d: '2024-12-25', t: '我的第一台服务器：从选购到上线的完整记录', tags: ['运维', '折腾'] }
+  ];
+  const PAGE_SIZE = 8;
+
+  // ---------- 渲染 ----------
+  const listEl = document.getElementById('list');
+  const emptyEl = document.getElementById('empty');
+  const emptyQ = document.getElementById('empty-q');
+  const pgInfo = document.getElementById('pg-info');
+  const pgPrev = document.getElementById('pg-prev');
+  const pgNext = document.getElementById('pg-next');
+  const input = document.getElementById('search-input');
+  const searchBox = document.getElementById('search');
+  const clearBtn = document.getElementById('search-clear');
+
+  let page = 1;
+
+  function filtered() {
+    const q = input.value.trim().toLowerCase();
+    if (!q) return POSTS;
+    return POSTS.filter(p =>
+      p.t.toLowerCase().includes(q) || p.tags.some(t => t.toLowerCase().includes(q))
+    );
+  }
+
+  function render() {
+    const list = filtered();
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    page = Math.min(page, pages);
+    const slice = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+    emptyEl.style.display = list.length ? 'none' : 'block';
+    emptyQ.textContent = input.value.trim() || '…';
+    pgPrev.disabled = page <= 1;
+    pgNext.disabled = page >= pages;
+    pgInfo.textContent = `${page} / ${pages}`;
+
+    if (!slice.length) { listEl.innerHTML = ''; return; }
+
+    let html = '';
+    let lastYr = null;
+    slice.forEach(p => {
+      const yr = p.d.slice(0, 4);
+      if (yr !== lastYr) {
+        const yearCount = list.filter(x => x.d.slice(0, 4) === yr).length;
+        html += `<div class="yr"><span class="y">${yr}</span><span class="yc">${yearCount} 篇</span></div>`;
+        lastYr = yr;
+      }
+      const tags = p.tags.map(t => `<span class="tag">${t}</span>`).join('');
+      html += `<a class="prow" href="./post.html">
+        <span class="pdate">${p.d}</span>
+        <span class="ptitle">${p.t}</span>
+        <span class="ptags">${tags}</span>
+      </a>`;
+    });
+    listEl.innerHTML = html;
+  }
+
+  input.addEventListener('input', () => {
+    searchBox.classList.toggle('has-val', !!input.value.trim());
+    page = 1;
+    render();
+  });
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    searchBox.classList.remove('has-val');
+    page = 1;
+    render();
+    input.focus();
+  });
+  pgPrev.addEventListener('click', () => { if (page > 1) { page--; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+  pgNext.addEventListener('click', () => { page++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  render();
+</script>
+
+
+<script src="./auth.js"></script>
+
+</body>
+</html>

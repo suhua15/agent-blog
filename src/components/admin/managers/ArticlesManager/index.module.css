@@ -1,0 +1,238 @@
+/* 后台文章管理（复刻 design/UI/admin.html 文章管理视图） */
+
+.container {
+  flex-grow: 1;
+}
+/* 末页钉住页码器时补出底部留白：最后一行才能滚到页码器上方，不被盖住 */
+.containerShortPage {
+  padding-bottom: 64px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.filterOn {
+  border-color: var(--accent-dim);
+  color: var(--accent);
+  background: var(--accent-07);
+}
+.batchDelete {
+  margin-left: auto;
+  border-color: var(--danger-40);
+  color: var(--danger);
+  background: var(--danger-08);
+}
+.batchDelete:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-08);
+}
+.primaryButton {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  border-color: var(--accent);
+}
+.primaryButton:hover {
+  box-shadow: 0 0 18px var(--accent-25);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.panel {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.paginationBar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+/* 不足一页时钉在视口右下：右侧与底部偏移对齐内容区 24px 内边距 */
+.paginationBarFixed {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+  margin-top: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table thead th {
+  text-align: left;
+  padding: 11px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.table tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-dim);
+}
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+.table tbody tr:hover {
+  background: var(--surface);
+}
+.table tbody tr:hover td {
+  color: var(--text);
+}
+
+.index {
+  color: var(--muted);
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+.checkbox {
+  width: 14px;
+  height: 14px;
+  margin-right: 10px;
+  vertical-align: -2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.table tbody tr.rowChecked {
+  background: var(--accent-07);
+}
+.title {
+  color: var(--text);
+  font-weight: 500;
+}
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.titleLink:hover {
+  color: var(--accent);
+}
+.draftClickable {
+  cursor: pointer;
+  transition: color 0.12s;
+  display: inline-block;
+}
+.draftClickable:hover {
+  color: var(--accent);
+}
+.date {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.views {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.tagList {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tagPill {
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.statusPill {
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.statusPub {
+  color: var(--accent);
+  border-color: var(--accent-40);
+  background: var(--accent-07);
+}
+.statusDraft {
+  color: var(--text-dim);
+}
+
+.actions {
+  white-space: nowrap;
+}
+.actionLink {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-right: 14px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.actionLink:hover {
+  color: var(--accent);
+}
+.actionDanger:hover {
+  color: var(--danger);
+}
+
+.toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--accent-dim);
+  border-radius: 8px;
+  padding: 11px 22px;
+  font-size: 13px;
+  color: var(--text);
+  box-shadow:
+    0 0 24px var(--accent-25),
+    0 18px 44px rgba(0, 0, 0, 0.55);
+  z-index: 99;
+}
+

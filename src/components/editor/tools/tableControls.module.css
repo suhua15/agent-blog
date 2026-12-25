@@ -1,0 +1,94 @@
+/* 表格行列操作层（语雀式）：贴在表格左侧的行条与上方的列条
+   坐标（left/top/width/height）由 tableControls.ts 内联写入，这里只管外观。
+   整层 pointer-events: none —— 没有悬停 / 选中时不留任何点击热区。 */
+
+.overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.rowGutter,
+.columnGutter {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color 0.12s ease;
+}
+
+.rowGutter:hover,
+.columnGutter:hover {
+  background-color: var(--accent-08);
+}
+
+.actionButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background-color: var(--surface);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition:
+    color 0.12s ease,
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+/* 图标与工具栏同源（lucide 路径），用 mask 上色，跟着 currentColor 走 */
+.actionButton::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background-color: currentColor;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'><path d='M5 12h14M12 5v14'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'><path d='M5 12h14M12 5v14'/></svg>");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.actionButton[data-action='delete']::before {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18'/><path d='M8 6V4h8v2'/><path d='M19 6l-1 14H6L5 6'/><path d='M10 11v5M14 11v5'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18'/><path d='M8 6V4h8v2'/><path d='M19 6l-1 14H6L5 6'/><path d='M10 11v5M14 11v5'/></svg>");
+}
+
+.actionButton:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent-45);
+  background-color: var(--accent-08);
+}
+
+.actionButton[data-action='delete']:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger-40);
+  background-color: var(--danger-08);
+}
+
+.actionButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* 「＋」指向的插入边界：行看底边，列看右边 */
+.insertGuide {
+  position: absolute;
+  border-radius: 1px;
+  background-color: var(--accent);
+  pointer-events: none;
+}

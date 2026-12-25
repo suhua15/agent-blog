@@ -1,0 +1,331 @@
+/* 后台仪表盘（复刻 design/UI/admin.html 仪表盘视图） */
+
+.container {
+  flex-grow: 1;
+}
+.loading {
+  padding: 60px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- 统计卡 ---------- */
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.stat {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 18px 16px;
+  transition: all 0.18s ease;
+}
+.stat:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+.statLabel {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.statNum {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--text);
+}
+.statNum em {
+  font-style: normal;
+  color: var(--accent);
+}
+.statDelta {
+  font-size: 11.5px;
+  margin-top: 6px;
+}
+.statDelta.up {
+  color: var(--accent);
+}
+.statDelta.flat {
+  color: var(--muted);
+}
+
+/* ---------- 双栏 ----------------- */
+.dashRow {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .dashRow {
+    grid-template-columns: 1fr;
+  }
+}
+.rightColumn {
+  display: grid;
+  gap: 18px;
+}
+
+/* ---------- 面板（panel） ---------- */
+.panel {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.panelTitle {
+  color: var(--text);
+}
+.panelTitle::before {
+  content: '# ';
+  color: var(--accent);
+}
+.panelRight {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.panelBody {
+  padding: 16px;
+}
+.empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- 最近文章表 ---------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table thead th {
+  text-align: left;
+  padding: 11px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.table tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-dim);
+}
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+.table tbody tr:hover {
+  background: var(--surface);
+}
+.table tbody tr:hover td {
+  color: var(--text);
+}
+.tableTitle {
+  color: var(--text);
+  font-weight: 500;
+}
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.titleLink:hover {
+  color: var(--accent);
+}
+.date {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.statusPill {
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.statusPub {
+  color: var(--accent);
+  border-color: var(--accent-40);
+  background: var(--accent-07);
+}
+.statusDraft {
+  color: var(--text-dim);
+}
+.actions {
+  white-space: nowrap;
+}
+.actionLink {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-right: 14px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.actionLink:hover {
+  color: var(--accent);
+}
+
+/* ---------- 访问趋势条 ---------- */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 110px;
+  padding: 8px 4px 0;
+}
+.bar {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px 4px 0 0;
+  min-height: 4px; /* 0 值时仍留一段矮柱 */
+  position: relative;
+  transition: all 0.15s;
+}
+.bar:hover {
+  background: var(--accent-07);
+  border-color: var(--accent-dim);
+}
+.barValue {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.bar:hover .barValue {
+  opacity: 1;
+}
+.barLabels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* ---------- 快捷操作 ---------- */
+.quickActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.primaryButton:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px var(--accent-25);
+}
+.ghostButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 13px;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ghostButton:hover {
+  border-color: var(--accent-dim);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* ---------- 最热文章（累计浏览量 TOP5） ---------- */
+.topPanel {
+  margin-top: 18px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.topList {
+  list-style: none;
+  margin: 0;
+  padding: 4px 16px;
+}
+.topItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.topItem:last-child {
+  border-bottom: none;
+}
+.topRank {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  width: 24px;
+}
+.topTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.topTitle:hover {
+  color: var(--accent);
+}
+.topViews {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+

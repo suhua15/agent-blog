@@ -1,0 +1,240 @@
+{
+  "runs": [
+    {
+      "testRun": "1",
+      "runFile": "eval/e2e/results/runs/20261114-183228-e2e.jsonl",
+      "judgedFile": "eval/e2e/results/judged/20261114-183228-e2e-judged.jsonl"
+    },
+    {
+      "testRun": "2",
+      "runFile": "eval/e2e/results/runs/20261114-184036-e2e.jsonl",
+      "judgedFile": "eval/e2e/results/judged/20261114-184036-e2e-judged.jsonl"
+    },
+    {
+      "testRun": "3",
+      "runFile": "eval/e2e/results/runs/20261114-184834-e2e.jsonl",
+      "judgedFile": "eval/e2e/results/judged/20261114-184834-e2e-judged.jsonl"
+    }
+  ],
+  "hashes": {
+    "caseSetHash": "8d8976ed15c42d843504ded1a5193a54b58cd975f017b5c029f17beae53af2b8",
+    "corpusHash": "2b97e2ae1280915e5c55ba95b40fe231070ebfd6aae10d93f2094d20c04ed07f",
+    "promptHash": "289d8c41cf9546ea90c8740c91eb838292aa0c865385f284ce3d4af695ebafcc",
+    "modelId": "deepseek-flash"
+  },
+  "summary": {
+    "A": {
+      "total": 12,
+      "rulePassed": 11,
+      "semanticPassed": 12,
+      "semanticPassAt3": 12,
+      "semanticAllPass": 10
+    },
+    "B": {
+      "total": 12,
+      "rulePassed": 10,
+      "semanticPassed": 12,
+      "semanticPassAt3": 12,
+      "semanticAllPass": 10
+    },
+    "C": {
+      "total": 10,
+      "rulePassed": 10,
+      "semanticPassed": 10,
+      "semanticPassAt3": 10,
+      "semanticAllPass": 9
+    },
+    "D": {
+      "total": 10,
+      "rulePassed": 10,
+      "semanticPassed": 10,
+      "semanticPassAt3": 10,
+      "semanticAllPass": 10
+    },
+    "E": {
+      "total": 8,
+      "rulePassed": 8,
+      "semanticPassed": null,
+      "semanticPassAt3": null,
+      "semanticAllPass": null
+    }
+  },
+  "cost": {
+    "1": {
+      "input": 745788,
+      "output": 71952,
+      "elapsedMs": 483704
+    },
+    "2": {
+      "input": 750735,
+      "output": 70695,
+      "elapsedMs": 473775
+    },
+    "3": {
+      "input": 751193,
+      "output": 71366,
+      "elapsedMs": 486535
+    }
+  },
+  "semanticDisputes": [
+    {
+      "id": "m3-a-009",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "m3-a-012",
+      "bucket": "A",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": false,
+        "3": true
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "m3-b-007",
+      "bucket": "B",
+      "rulePass": false,
+      "semantic": {
+        "1": true,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        0
+      ],
+      "groundedVotes": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "m3-b-008",
+      "bucket": "B",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        1
+      ],
+      "groundedVotes": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "m3-c-007",
+      "bucket": "C",
+      "rulePass": true,
+      "semantic": {
+        "1": true,
+        "2": true,
+        "3": false
+      },
+      "semanticPass": true,
+      "answerPassVotes": [
+        1,
+        1,
+        0
+      ],
+      "groundedVotes": [
+        1,
+        1,
+        0
+      ]
+    }
+  ],
+  "strictComparison": {
+    "judgePromptHashWhole": "133516ef9b9071e3a4e06e05cc26a0f184ec5de16559479537804ced962d43eb",
+    "cells": {
+      "oldPromptOldJudge": {
+        "A": "3/12",
+        "B": "6/12",
+        "C": "2/10",
+        "D": "10/10"
+      },
+      "oldPromptNewJudge": {
+        "A": "3/12",
+        "B": "6/12",
+        "C": "3/10",
+        "D": "9/10"
+      },
+      "newPromptOldJudge": {
+        "A": "1/12",
+        "B": "3/12",
+        "C": "3/10",
+        "D": "10/10"
+      },
+      "newPromptNewJudge": {
+        "A": "12/12",
+        "B": "12/12",
+        "C": "10/10",
+        "D": "10/10"
+      }
+    },
+    "note": "旧 judge 为整篇回答；新 judge 只判原文依据段。新提示词在旧 judge 下没有提升，说明主要变化来自评分口径与推测分段，而不是整篇回答的无据内容减少。"
+  },
+  "evalSpecB": {
+    "version": "2026-11-15",
+    "verdict": "fact-primary-accepted-stale-case-set",
+    "reason": "M5 factGrounded 14/15；M6 factGrounded 多数票全部通过；wholeAnswerGrounded 降级为诊断；caseSetHash 生成于引用修复前，规则层需重跑"
+  },
+  "currentPolicy": {
+    "primary": "factGrounded",
+    "diagnostic": "wholeAnswerGrounded",
+    "m5FactGroundedConsistency": "14/15",
+    "m6FactGroundedMajority": {
+      "A": 12,
+      "B": 12,
+      "C": 10,
+      "D": 10
+    },
+    "wholeDiagnostic": {
+      "A": 1,
+      "B": 3,
+      "C": 3,
+      "D": 10
+    },
+    "baselineStatus": "fact-primary-accepted-stale-case-set",
+    "caseSetNote": "caseSetHash 8d89… 生成于引用修复前；fact 语义不受影响，规则层需重跑当前 M6"
+  }
+}

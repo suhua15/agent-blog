@@ -1,0 +1,255 @@
+.mask {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: transparent;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 20px 20px;
+}
+
+.dialog {
+  pointer-events: auto;
+  width: 760px;
+  /* 600px 只是桌面端的期望下限：容器更窄时（手机竖屏）必须让位，
+     否则 min-width 会压过 max-width，把弹窗顶出屏幕造成横向溢出。 */
+  min-width: min(600px, 100%);
+  max-width: 100%;
+  max-height: 86vh;
+  /* 默认高度：改版前弹窗高度由内容自然撑开，空对话时逐栏按盒模型累加约 347px
+     （控制栏 32 + 标题栏 57 + 模式条 38 + 消息区 36 + 建议条 36 + 输入区 99 + 额度条 47 + 边框 2），
+     这里取 1.5 倍 = 520px 作为高度下限；写成 min(520px, 86vh) 而不是固定 520px，
+     是因为 min-height 会压过 max-height——视口比 520px 矮时必须让位，否则弹窗顶出屏幕。
+     有内容时仍照旧向上长到 86vh，不改变原来的伸展行为。 */
+  min-height: min(600px, 86vh);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(255, 191, 0, 0.08),
+    0 20px 50px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  position: relative;
+  animation: dialogPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dialogFloating {
+  position: fixed !important;
+  margin: 0 !important;
+  animation: none;
+}
+
+/* 第一行：顶层控制栏（拖动把手居中、关闭按钮靠右，独占一行） */
+.topControlBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px 2px 12px;
+  background: var(--surface);
+  user-select: none;
+  position: relative;
+}
+
+.topControlSpacer {
+  width: 28px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* 顶部中间拖拽把手 */
+.dragHandle {
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  cursor: grab;
+  padding: 3px 20px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.dragHandle:hover {
+  color: var(--accent);
+  background: rgba(255, 191, 0, 0.08);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+  color: var(--accent);
+  background: rgba(255, 191, 0, 0.15);
+}
+
+:global([data-theme='light']) .dragHandle:hover {
+  color: #8f6500;
+  background: rgba(201, 146, 0, 0.1);
+}
+
+.closeButton {
+  width: 28px;
+  height: 24px;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 0;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.closeButton:hover {
+  color: var(--danger);
+  background: rgba(255, 107, 107, 0.1);
+}
+
+/* 第二行：标题与 Tab 切换栏（左侧展示标题，右侧展示 Tab 切换按钮） */
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 16px 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titleAccent {
+  color: var(--accent);
+}
+
+.tabGroup {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+/* 视图面板：切 Tab 时只隐藏、不卸载，避免中断对话组件里的在途生成。
+   属性与 .conversation 对齐，保证隐藏容器不破坏原来的 flex 纵向布局。 */
+.tabPanel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.tabPanelHidden {
+  display: none;
+}
+
+.tabButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.tabButton:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tabButtonActive {
+  color: var(--accent);
+  background: var(--surface);
+  border-color: rgba(255, 191, 0, 0.25);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  font-weight: 500;
+}
+
+.tabButtonDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.tabIcon {
+  opacity: 0.85;
+}
+
+/* 右下角调整尺寸把手 */
+.resizeHandle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: nwse-resize;
+  color: var(--muted);
+  z-index: 10;
+  transition: color 0.15s ease;
+  user-select: none;
+}
+
+.resizeHandle:hover {
+  color: var(--accent);
+}
+
+:global([data-theme='light']) .resizeHandle:hover {
+  color: #8f6500;
+}
+
+.resizeIcon {
+  opacity: 0.6;
+}
+
+.resizeHandle:hover .resizeIcon {
+  opacity: 1;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialogPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

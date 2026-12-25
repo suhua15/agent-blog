@@ -1,0 +1,51 @@
+// 问句
+{"course":"browser","query":"两个属于同一站点的标签页在什么情况下才会共用同一个渲染进程？","articleSlug":"eval-browser-37","heading":"总结"}
+{"course":"browser","query":"Promise 里为什么要引入微任务机制？","articleSlug":"eval-browser-19","heading":"思考时间"}
+{"course":"browser","query":"页面里的外部CSS文件还没下载完时，渲染流程为什么会停下来等它？","articleSlug":"eval-browser-23","heading":"渲染流水线视角下的CSS"}
+{"course":"browser","query":"两个网址要满足什么条件才算同源？","articleSlug":"eval-browser-32","heading":"什么是同源策略"}
+{"course":"browser","query":"TCP 为什么能保证数据完整送达，而 UDP 和 IP 各自只负责哪一步？","articleSlug":"eval-browser-02","heading":"总结"}
+{"course":"browser","query":"用let代替var后，为什么if块里声明的变量不会影响到块外面的同名变量？","articleSlug":"eval-browser-09","heading":"ES6是如何解决变量提升带来的缺陷"}
+{"course":"browser","query":"JavaScript引擎是如何在执行上下文中同时支持变量提升和块级作用域的？","articleSlug":"eval-browser-09","heading":"JavaScript是如何支持块级作用域的"}
+{"course":"browser","query":"安全沙箱为什么要求渲染进程把和系统交互的功能交给浏览器内核实现？","articleSlug":"eval-browser-35","heading":"安全沙箱如何影响各个模块功能"}
+{"course":"browser","query":"浏览器渲染页面的前三个阶段分别完成了哪些工作？","articleSlug":"eval-browser-05","heading":"总结"}
+{"course":"browser","query":"HTTP/2靠什么机制把请求和响应拆分成帧并重新组装起来？","articleSlug":"eval-browser-30","heading":"多路复用的实现"}
+{"course":"browser","query":"线程运行中接到新任务时，怎样才能接收并执行它？","articleSlug":"eval-browser-15","heading":"在线程运行过程中处理新任务"}
+{"course":"browser","query":"渲染进程是通过哪个线程接收其他进程发来的消息的？","articleSlug":"eval-browser-15","heading":"处理其他进程发送过来的任务"}
+{"course":"browser","query":"WebComponents和React、Vue之间到底是什么关系？","articleSlug":"eval-browser-28","heading":"思考时间"}
+{"course":"browser","query":"页面加载时哪些关键资源会拖慢首次绘制和首屏显示的时间？","articleSlug":"eval-browser-38","heading":"根据性能报告优化Web性能"}
+{"course":"browser","query":"浏览器怎么判断服务器返回的是网页还是需要下载的文件？","articleSlug":"eval-browser-04","heading":"2. URL请求过程"}
+{"course":"browser","query":"网页还没下载完，浏览器就开始解析并生成DOM了吗？","articleSlug":"eval-browser-22","heading":"DOM树如何生成"}
+{"course":"browser","query":"服务器在收到HTML请求后，能否主动把页面要用的CSS和JS一起发给浏览器？","articleSlug":"eval-browser-30","heading":"2. 服务器推送"}
+{"course":"browser","query":"浏览器是怎样把一个网址变成IP地址和端口号的？","articleSlug":"eval-browser-03","heading":"3. 准备IP地址和端口"}
+{"course":"browser","query":"文章开头提到的那个问题现在有答案了吗？","articleSlug":"eval-browser-03","heading":"问题解答"}
+{"course":"browser","query":"Chrome 的 Performance 和 Audits 两个面板在查看性能数据时有什么主要区别？","articleSlug":"eval-browser-38","heading":"性能检测工具：Performance vs Audits"}
+{"course":"browser","query":"为什么在函数里重新声明同名变量后，打印出来的是undefined而不是全局的那个值？","articleSlug":"eval-browser-09","heading":"1. 变量容易在不被察觉的情况下被覆盖掉"}
+{"course":"browser","query":"HTTP/2 如何避免重要数据因请求顺序靠后而延迟送达？","articleSlug":"eval-browser-30","heading":"1. 可以设置请求的优先级"}
+{"course":"browser","query":"发起CSRF攻击需要同时满足哪三个必要条件？","articleSlug":"eval-browser-34","heading":"如何防止CSRF攻击"}
+{"course":"browser","query":"插件和页面脚本分别为什么会给浏览器带来安全风险？","articleSlug":"eval-browser-01","heading":"问题3：不安全"}
+{"course":"browser","query":"网络面板的详细列表里到底包含哪些有用的信息？","articleSlug":"eval-browser-21","heading":"网络面板中的详细列表"}
+{"course":"browser","query":"浏览器为什么要把渲染进程和操作系统隔离开？","articleSlug":"eval-browser-35","heading":"安全沙箱"}
+{"course":"browser","query":"HTTP/3 在性能上有哪些改进，又面临什么挑战？","articleSlug":"eval-browser-31","heading":"思考时间"}
+{"course":"browser","query":"JavaScript 垃圾回收为什么没有完美方案，工程师该如何取舍？","articleSlug":"eval-browser-13","heading":"总结"}
+{"course":"browser","query":"Promise的回调为什么要等then绑定后才执行，这和微任务有什么关系？","articleSlug":"eval-browser-19","heading":"Promise与微任务"}
+{"course":"browser","query":"哪些资源会阻塞网页首次渲染，通常被称为什么？","articleSlug":"eval-browser-25","heading":"加载阶段"}
+{"course":"browser","query":"为什么短短一段下载代码里出现多次回调会让逻辑变得不连贯？","articleSlug":"eval-browser-19","heading":"异步编程的问题：代码逻辑不连续"}
+{"course":"browser","query":"现代浏览器究竟是怎么解决过去那些问题的？","articleSlug":"eval-browser-01","heading":"多进程浏览器时代"}
+{"course":"browser","query":"使用XMLHttpRequest时遇到的大部分问题是由什么引起的？","articleSlug":"eval-browser-17","heading":"XMLHttpRequest使用过程中的“坑”"}
+{"course":"browser","query":"为什么浏览器不完全隔离不同源，而要牺牲一部分安全性？","articleSlug":"eval-browser-32","heading":"安全和便利性的权衡"}
+{"course":"browser","query":"同一域名下同时发起超过6个请求时，多出来的请求会怎样？","articleSlug":"eval-browser-03","heading":"4. 等待TCP队列"}
+{"course":"browser","query":"在实际开发中具体该怎么查看并利用好调用栈？","articleSlug":"eval-browser-08","heading":"在开发中，如何利用好调用栈"}
+{"course":"browser","query":"HTTP/2 压缩请求头对页面加载速度有什么实际好处？","articleSlug":"eval-browser-30","heading":"3. 头部压缩"}
+{"course":"browser","query":"执行题中那段代码后，控制台按什么顺序打印出哪些内容？","articleSlug":"eval-browser-20","heading":"2. await"}
+{"course":"browser","query":"站点要支持Service Worker，为什么必须先升级到HTTPS？","articleSlug":"eval-browser-27","heading":"3. 安全"}
+{"course":"browser","query":"async/await 底层是靠什么实现的？","articleSlug":"eval-browser-20","heading":"async/await"}
+{"course":"browser","query":"服务器端怎样处理用户输入才能防止脚本在浏览器里被执行？","articleSlug":"eval-browser-33","heading":"1. 服务器对输入脚本进行过滤或转码"}
+{"course":"browser","query":"为什么一个插件崩溃或复杂JavaScript代码出错会导致整个浏览器崩溃？","articleSlug":"eval-browser-01","heading":"问题1：不稳定"}
+{"course":"browser","query":"数据包在网络上传输时，为什么需要同时附上发送方和接收方的IP地址？","articleSlug":"eval-browser-02","heading":"1. IP：把数据包送达目的主机"}
+{"course":"browser","query":"HTTPS 页面里加载 HTTP 资源会有什么后果，浏览器会怎么处理？","articleSlug":"eval-browser-17","heading":"2. HTTPS混合内容的问题"}
+{"course":"browser","query":"HTTP/2用一条TCP连接传多个请求时，为什么一个数据包丢了会让所有请求都卡住？","articleSlug":"eval-browser-31","heading":"TCP的队头阻塞"}
+{"course":"browser","query":"服务器生成的CSRF Token是怎么让第三方站点发来的请求无法通过验证的？","articleSlug":"eval-browser-34","heading":"3. CSRF Token"}
+{"course":"browser","query":"要让页面加载更快，应遵循哪些核心优化原则？","articleSlug":"eval-browser-25","heading":"总结"}
+{"course":"browser","query":"HTTP/2 已经解决了队头阻塞，为什么 TCP 的队头阻塞还会影响它的性能？","articleSlug":"eval-browser-30","heading":"思考时间"}
+{"course":"browser","query":"嵌套函数里的 this 为什么不跟外层函数指向同一个对象，该怎么解决？","articleSlug":"eval-browser-11","heading":"1. 嵌套函数中的this不会从外层函数中继承"}
+{"course":"browser","query":"为什么从阿里云那个页面点链接打开的新标签页没有和原标签页共用同一个渲染进程？","articleSlug":"eval-browser-37","heading":"一个“例外”"}

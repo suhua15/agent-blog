@@ -1,0 +1,299 @@
+.container {
+  position: relative;
+  width: 100%;
+  font-family: var(--sans);
+}
+
+.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 核心输入框与标签展示外框 */
+.inputBox {
+  min-height: 40px;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 36px 6px 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: text;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+}
+
+.inputBox:hover {
+  border-color: var(--line-strong);
+}
+
+.inputBoxFocused {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-15);
+  background: var(--surface);
+}
+
+/* 已选标签 Badges */
+.tagBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--accent);
+  background: var(--accent-07);
+  border: 1px solid var(--accent-25);
+  border-radius: 4px;
+  user-select: none;
+  transition: background-color 0.12s ease;
+}
+
+.tagBadge:hover {
+  background: var(--accent-15);
+}
+
+.tagLabel {
+  font-weight: 500;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.removeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 50%;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.removeButton:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+}
+
+/* 内部输入框 */
+.searchField {
+  flex: 1;
+  min-width: 80px;
+  display: flex;
+  align-items: center;
+}
+
+.textInput {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  padding: 2px 0;
+}
+
+.textInput::placeholder {
+  color: var(--muted);
+}
+
+/* 尾部操作区域（清除与箭头） */
+.actionGroup {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.clearButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.clearButton:hover {
+  color: var(--text);
+  background: var(--line);
+}
+
+.arrowIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+
+.arrowIconRotated {
+  transform: rotate(180deg);
+}
+
+/* 下拉菜单浮层 */
+.dropdownOverlay {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 120;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  box-shadow: 0 10px 28px -4px color-mix(in srgb, var(--bg) 65%, transparent);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  animation: dropdownFadeIn 0.15s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.optionsList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.optionItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+  user-select: none;
+}
+
+.optionItem:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.optionItemSelected {
+  background: var(--accent-07);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.optionItemSelected:hover {
+  background: var(--accent-15);
+  color: var(--accent);
+}
+
+.optionLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.optionCheckbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--line-strong) 30%, transparent);
+  flex-shrink: 0;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.optionItem:hover .optionCheckbox {
+  border-color: var(--accent-dim);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.optionCheckboxChecked {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.optionItem:hover .optionCheckboxChecked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.optionTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionDescription {
+  font-size: 11px;
+  color: var(--muted);
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+/* 创建新选项提示项 */
+.createOption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-07);
+  cursor: pointer;
+  margin-top: 4px;
+  border-top: 1px dashed var(--accent-25);
+  transition: background-color 0.12s ease;
+}
+
+.createOption:hover {
+  background: var(--accent-15);
+}
+
+.createOptionPrompt {
+  color: var(--text-dim);
+}
+
+.createOptionValue {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* 空状态 */
+.emptyState {
+  padding: 16px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}

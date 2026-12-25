@@ -1,0 +1,76 @@
+.term {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.ttl {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.body {
+  padding: 20px 22px;
+  font-size: 14px;
+}
+
+.ln {
+  display: block;
+  margin-bottom: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+
+  /* 片段间距：数据里不写空格，相邻片段自动隔开 1 字符宽 */
+  span + span {
+    margin-left: 1ch;
+  }
+}
+
+/* 列对齐模式：非注释内容包进定宽盒（宽度由行内 style 的 commentCol 决定） */
+.alignBox {
+  display: inline-block;
+}
+
+.comment {
+  color: var(--muted);
+}
+.keyword {
+  color: var(--violet);
+}
+.command {
+  color: var(--text);
+}
+.string {
+  color: var(--accent);
+}
+.highlight {
+  color: var(--accent);
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  background: var(--accent);
+  vertical-align: -2px;
+  margin-left: 2px;
+  box-shadow: 0 0 10px var(--accent-60);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

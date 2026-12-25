@@ -1,0 +1,373 @@
+.shell {
+  position: relative; /* 侧栏边界上的抓握带与折叠箭头挂在它上面 */
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ---------- 侧边栏 ---------- */
+.side {
+  width: var(--sideWidth, 200px);
+  flex-shrink: 0;
+  background: var(--bg-soft);
+  border-right: 1px solid var(--line);
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* 整栏收起：宽度、内边距、描边一起归零，内容不可见（焦点由 aside 的 inert 断掉） */
+.sideCollapsed {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-right: none;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* 边界层：压在主区之上 10px，不挡侧栏自己的滚动条 */
+.sideEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--sideWidth, 200px);
+  width: 10px;
+  z-index: 30;
+}
+
+/* 抓握带：鼠标落在边界任意高度都能拖，光标即提示；只有键盘聚焦才画一条金线 */
+.sideGrip {
+  position: absolute;
+  inset: 0;
+  cursor: col-resize;
+  touch-action: none; /* 拖动时别被浏览器当成滚动手势 */
+  outline: none;
+}
+
+.sideGrip::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 2px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.sideGrip:focus-visible::before {
+  opacity: 1;
+}
+
+/* 折叠箭头：骑在边界线上（中点与边线重合），平常隐形，鼠标落边界或键盘聚焦才出现 */
+.collapseToggle {
+  position: absolute;
+  top: 150px;
+  left: 0;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-dim);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+/* 收起后箭头常驻但压低存在感：2s 无悬浮才淡到 0.5（0.3s 渐隐），边界贴最左故右移半个身位 */
+.sideEdgeCollapsed .collapseToggle {
+  left: 6px;
+  opacity: 0.5;
+  pointer-events: auto;
+  transition:
+    opacity 0.3s ease 2s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+/* 悬停边界 / 键盘聚焦：撤掉 2s 等待，同样 0.3s 渐变回满透明度 */
+.sideEdge:hover .collapseToggle,
+.collapseToggle:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.collapseToggle:hover {
+  color: var(--accent);
+  border-color: var(--accent-40);
+}
+
+/* 实心三角竖向拉伸一点，跟细长药丸的比例对上 */
+.collapseArrow {
+  transform: scaleY(2);
+}
+
+/* 侧栏展开时箭头朝左：转 180°（转完再竖向拉伸，方向仍是竖直） */
+.collapseArrow.arrowFlip {
+  transform: rotate(180deg) scaleY(2);
+}
+
+/* 收起后宽度已被归零，抓握带没有意义，只留箭头 */
+.sideEdgeCollapsed .sideGrip {
+  display: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+}
+.brandName {
+  font-size: 14px;
+  font-weight: 600;
+}
+.brandSub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.group {
+  font-size: 10.5px;
+  color: var(--muted);
+  letter-spacing: 0.14em;
+  padding: 12px 8px 6px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: none;
+  border: none;
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 9px 10px;
+  border-radius: 0 8px 8px 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+}
+.nav .icon {
+  color: var(--muted);
+  width: 18px;
+  text-align: center;
+}
+
+.active {
+  color: var(--accent);
+  background: var(--accent-07);
+  border-left-color: var(--accent);
+
+  .icon {
+    color: var(--accent);
+  }
+}
+
+.sideFooter {
+  margin-top: auto;
+  padding: 14px 8px 4px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+
+  a {
+    color: var(--text-dim);
+    text-decoration: none;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+}
+
+/* ---------- 主区 ---------- */
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.mainTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 52px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-82);
+  backdrop-filter: blur(10px);
+  flex-shrink: 0;
+  z-index: 20;
+}
+.breadcrumb {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.breadcrumb b {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+/* 写文章时空槽撑满中段：操作条（返回/字数/状态/预览/设置/发布）由 ArticleEditor 用 portal 填进来 */
+.editorSlot {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rightArea {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.viewSite {
+  font-size: 13px;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.15s;
+  line-height: 1;
+}
+.viewSite:hover {
+  color: var(--accent);
+}
+
+.contentWrap {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+/* 写文章：操作条已上移到顶栏，这里只留一点点上边距，把省下的高度让给正文；
+   滚动交给编辑区自己（面板撑满窗口，只有正文滚） */
+.editorContentWrap {
+  flex: 1;
+  padding: 12px 24px 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.fullContentWrap {
+  flex: 1;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  min-height: 0;
+  height: 100%;
+}
+
+/* ---------- 占位视图 ---------- */
+.placeholder {
+  flex-grow: 1;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  padding: 60px 24px;
+  text-align: center;
+  color: var(--text-dim);
+}
+.placeholderIcon {
+  font-size: 26px;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+.placeholder h2 {
+  font-size: 18px;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.placeholder p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.placeholderBadge {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--amber);
+  border: 1px solid var(--amber-40);
+  background: var(--amber-07);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+@media (max-width: 800px) {
+  /* 窄屏固定成 56px 图标栏：拖宽与折叠在这里没有意义，边界层整体隐藏 */
+  .side {
+    width: 56px;
+  }
+  .sideCollapsed {
+    width: 56px;
+    padding: 20px 12px;
+    border-right: 1px solid var(--line);
+    opacity: 1;
+    overflow-y: auto;
+  }
+  .sideEdge {
+    display: none;
+  }
+  .side .brand > div:last-child,
+  .side .group,
+  .side .nav .label,
+  .sideFooterer {
+    display: none;
+  }
+  .side .nav {
+    justify-content: center;
+    padding: 9px 0;
+  }
+}

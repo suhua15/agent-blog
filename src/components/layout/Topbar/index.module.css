@@ -1,0 +1,91 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg-82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 52px;
+}
+
+.path {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  b {
+    color: var(--accent);
+    font-weight: 400;
+  }
+}
+
+/* 品牌 mark（logo-mark.svg） */
+.brandMark {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  line-height: 0;
+  border-radius: 7px;
+  transition: transform 0.18s ease;
+
+  img {
+    display: block;
+  }
+
+  &:hover {
+    transform: scale(1.06);
+  }
+}
+
+.nav {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+
+  a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: color 0.18s ease, background 0.18s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    &:hover {
+      color: var(--accent);
+      background: var(--accent-08);
+    }
+  }
+}
+
+.num {
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+}
+
+.clock {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .clock,
+  .path {
+    display: none;
+  }
+  .nav {
+    gap: 0;
+  }
+}

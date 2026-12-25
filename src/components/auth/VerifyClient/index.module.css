@@ -1,0 +1,120 @@
+/* 激活验证页面与卡片容器 */
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 220px);
+  padding: 40px 16px;
+}
+
+.verifyCard {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.iconBox {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.iconBox.loading {
+  color: var(--accent);
+  box-shadow: 0 0 24px var(--accent-25);
+}
+
+.iconBox.success {
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 28px var(--accent-40);
+}
+
+.iconBox.error {
+  color: var(--danger);
+  border-color: var(--danger-40);
+  box-shadow: 0 0 24px var(--danger-08);
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 10px 0;
+}
+
+.message {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-dim);
+  margin: 0 0 24px 0;
+}
+
+.userName {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.actionButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 0 20px var(--accent-25);
+  transition: all 0.2s ease;
+}
+
+.actionButton:hover {
+  box-shadow: 0 0 30px var(--accent-45);
+  transform: translateY(-1px);
+}
+
+.secondaryButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 12px 20px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.secondaryButton:hover {
+  border-color: var(--accent-dim);
+  color: var(--accent);
+}

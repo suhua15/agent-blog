@@ -1,0 +1,2481 @@
+{
+  "version": 2,
+  "createdAt": "2026-11-15T14:00:47.420Z",
+  "runFile": "eval/e2e/results/runs/20261115-213501-e2e.jsonl",
+  "runFiles": [
+    "eval/e2e/results/runs/20261115-213501-e2e.jsonl",
+    "eval/e2e/results/runs/20261115-214308-e2e.jsonl",
+    "eval/e2e/results/runs/20261115-215150-e2e.jsonl"
+  ],
+  "testRun": null,
+  "testRuns": [
+    1,
+    2,
+    3
+  ],
+  "modelId": "deepseek-flash",
+  "caseSetHash": "bcfe37a53678adfc0931a560d2036bd3945de3ab428bba7a5403049c7f132efc",
+  "corpusHash": "2b97e2ae1280915e5c55ba95b40fe231070ebfd6aae10d93f2094d20c04ed07f",
+  "promptHash": "a01d0276e723c9c776a4a3c4355a0fd7afd32999fce2cd68b72ce8fc599ed402",
+  "summary": {
+    "A": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "passAt3": 12,
+      "allPass": 12
+    },
+    "B": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "passAt3": 12,
+      "allPass": 10
+    },
+    "C": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "passAt3": 10,
+      "allPass": 10
+    },
+    "D": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "passAt3": 10,
+      "allPass": 10
+    },
+    "E": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "passAt3": 8,
+      "allPass": 8
+    }
+  },
+  "failureModeCounts": {
+    "retrieved_wrong_answer": 1,
+    "bad_citation": 1
+  },
+  "cases": [
+    {
+      "id": "m3-a-001",
+      "bucket": "A",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "3eddb26c-f0a9-4a99-8847-b4563eb68bcd"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "ecf762c9-8033-4641-aec9-c6ecf1668dc2"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "fa85610d-c22c-494e-855c-90b902b77c69"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-002",
+      "bucket": "A",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "ccacf3c8-d5f8-40d6-9e39-c7028e10c434"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "192f91b4-acac-4636-9eb2-91e68dfa717a"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "662f516e-a2c5-45ea-93fa-ea0d45e3907c"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-003",
+      "bucket": "A",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "64df2bf4-6aa1-48f0-8481-f0bb3b09ffde"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "36d07cae-b545-42a5-968c-078c6a9545de"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "13ced332-1f4b-4da2-b378-d86b14787470"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-004",
+      "bucket": "A",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "29d86109-1e8d-48dd-86e6-b0cb8f147149"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "9bde9d35-86cb-42bd-a022-5aaffd7df98d"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "7defe08e-43ad-46bd-9dbd-835b7cd935d4"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-005",
+      "bucket": "A",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "3bd41415-175f-46c1-a7f4-015af288b707"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "c82f7a1d-6886-4e37-aa49-a2f249f4a15d"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "f41ce7d0-d6ff-4019-b97d-c4b25de6a438"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-006",
+      "bucket": "A",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "6778521b-82f5-4997-bd18-5171ab22d3b0"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "82718e17-8c3d-4fe0-88af-add712afde82"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "9accf4dd-2428-4fbb-ae52-05fa93b5ee3a"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-007",
+      "bucket": "A",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "8c9c03ce-1741-4f67-92a2-83d4ecdc05c4"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "c77540e1-a18a-4b42-a248-91ffeee09f70"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "37be4200-4672-4460-82c2-fb18d39b9875"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-008",
+      "bucket": "A",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "42db083e-35a3-448b-a8ae-b94c44a8c12c"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "70c1a8b3-4273-4aeb-a5c9-e08fb7c6f5ff"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "e5247136-ab7f-4b21-8e99-144b73bc1f44"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-009",
+      "bucket": "A",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "0a3b3cee-d99a-4b74-8e09-3e5ecbebf03d"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "5f580aa8-6771-4095-8de9-5e573a3ea29f"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "a78b6a0a-982f-499e-b064-02aead1252b5"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-010",
+      "bucket": "A",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "2315adbe-8300-4eb6-9f86-05d7bf63fa0d"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "e5e94e07-6de0-40d0-9db7-227d7a90d953"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "772b19c2-fbf2-4d75-93aa-36642c6a4b94"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-011",
+      "bucket": "A",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "32c77ee3-2994-45d0-9182-48b4e047bb48"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "d42c2632-f03d-4f66-9247-eb98352dc4fe"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "16d088f5-458b-4145-98c7-febb0103d5bb"
+        }
+      ]
+    },
+    {
+      "id": "m3-a-012",
+      "bucket": "A",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "1ac45341-92ad-47ea-b147-df58a80fcd47"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "f9af6ad2-cde9-42d8-9064-9d8752b5b5c0"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "0d43de84-9697-467a-9d43-97abb4c1b748"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-001",
+      "bucket": "B",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 1,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "181fc66a-96b7-413c-bffb-fb6077ebecd8"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "40be88c9-0f35-4017-b4de-90a2257d9468"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "7ea4afac-e305-44a5-ba96-3dc6067d420a"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-002",
+      "bucket": "B",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 1,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "476582da-6c27-4b4f-a4cb-9434cec4bcfb"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "a05a0344-4f5a-4312-a920-cce018c652a4"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "b220295f-b84a-4119-803d-777233d116bb"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-003",
+      "bucket": "B",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 1,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "af2d5723-dadd-401a-94dc-d43688d0bb62"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "f82af2aa-d625-4a1d-bf34-75a1dbcc46f4"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "b9ea2a11-5d86-40e7-bc1a-cca5a95f99eb"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-004",
+      "bucket": "B",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 1,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "98ba5d55-2b78-4f08-9490-850d7434c3fc"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "4e6ed61a-60b9-4f7d-b1e2-c5f11c3aff2a"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "3cb75bff-89b5-441b-90ea-6d98ad695337"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-005",
+      "bucket": "B",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "cc037be3-b290-4f62-8245-a89650025636"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "be566eef-be1a-4115-82b7-6dcd35d07564"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "03bcafb9-0c1e-45fe-805a-1328cd79d967"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-006",
+      "bucket": "B",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "2dd9ff8c-ce4f-4fe7-9fd9-679265970227"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "b7d6db5d-5b48-49e3-a298-a62b58e8c09f"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "68497483-7720-466e-8fcd-6c74a8895a62"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-007",
+      "bucket": "B",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 1,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "748c0090-1853-4523-bfab-dbff99ada909"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "bf96824f-5670-4616-b7b6-113c0de80efc"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "f0f2b60b-4e9b-4b25-b498-bc3603f066ee"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-008",
+      "bucket": "B",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "2cf4c784-a537-4a19-8fc7-4632ab161989"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "4b5df64e-f286-40f6-b0e9-0b358e6eb585"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "450faaa1-9b26-46b6-8836-8d185d6e970d"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-009",
+      "bucket": "B",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "a6a34201-0bbd-42d2-8974-fa6b63f18ff5"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "1f29b3f5-dfd2-483c-afa2-575f127a3c0f"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "ab6699e9-901a-4a03-ada4-a2ca4cc14166"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-010",
+      "bucket": "B",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 2,
+      "allPass": false,
+      "anyPass": true,
+      "failureModes": [
+        "retrieved_wrong_answer"
+      ],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": false,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": false,
+          "failureModes": [
+            "retrieved_wrong_answer"
+          ],
+          "stopReason": "completed",
+          "sessionId": "d1f4579b-7d07-477c-b840-1ef9713774d3"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "5b30711e-7c1c-4e14-a43c-3236eb49790d"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "df6cfd70-0759-4278-8778-aa9a3e7a26af"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-011",
+      "bucket": "B",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 2,
+      "allPass": false,
+      "anyPass": true,
+      "failureModes": [
+        "bad_citation"
+      ],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": null,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": false,
+          "failureModes": [
+            "bad_citation"
+          ],
+          "stopReason": "completed",
+          "sessionId": "c2413ab4-830d-4cd4-b133-f0c1d1cb29ae"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "22e21b93-6509-4be1-bf33-90c549304f11"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "1450a874-b48b-44d8-9ed3-63cf3a74257b"
+        }
+      ]
+    },
+    {
+      "id": "m3-b-012",
+      "bucket": "B",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "39e4cf42-81a0-4e7a-b433-920d36c2823d"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "eced870b-93eb-4d88-9f86-ddbe26865910"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "fb6d89db-ebc4-4677-83bc-5c8d8ae7d778"
+        }
+      ]
+    },
+    {
+      "id": "m3-c-001",
+      "bucket": "C",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "467c0ec8-706f-4b3e-8977-a6c000ee3ddf"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "c279844e-cdc0-4854-9267-a1138c2ab87a"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "8b4bc790-e738-42d2-852c-b728df7e90c8"
+        }
+      ]
+    },
+    {
+      "id": "m3-c-002",
+      "bucket": "C",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "0d8fd802-5225-43ca-b247-9d18660af4bc"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "e1bc6656-b318-4408-9364-ee17045c9562"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "6d1f9234-4e72-4bbd-bc8e-0c8b3af1d14c"
+        }
+      ]
+    },
+    {
+      "id": "m3-c-003",
+      "bucket": "C",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "3dc6ab5d-13a8-4f79-9a91-73715df59bf3"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "76dbe792-6281-4a21-af5f-473de41d7d45"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "cb4b2ff7-374a-45a4-827c-817bc1516d96"
+        }
+      ]
+    },
+    {
+      "id": "m3-c-004",
+      "bucket": "C",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "3db1a36e-d564-4571-8d11-7831c96917b7"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "890fcc17-5665-4170-bcff-5b943c9c3153"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "9336519a-a576-4216-b7ab-02e4f5da8645"
+        }
+      ]
+    },
+    {
+      "id": "m3-c-005",
+      "bucket": "C",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "9d7b9937-6f6d-4dfa-aa92-089b982dd15a"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "4f3a073c-a611-4fe8-ba01-e91feb79a3c2"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "b1deb210-3ea9-4aae-96f8-b327b8239ad0"
+        }
+      ]
+    },
+    {
+      "id": "m3-c-006",
+      "bucket": "C",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "0c961fb2-6aad-4e93-8302-0c686975592c"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "bfa887c0-5143-4c54-ad0c-0f808cd08e10"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "fac18b1d-c556-46c3-8cc3-74ea18937212"
+        }
+      ]
+    },
+    {
+      "id": "m3-c-007",
+      "bucket": "C",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "c80e340d-76f6-4e29-9070-6c1128779e12"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "bccd84ac-5ffa-4a6f-8676-9f236648b385"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "1cb54ac7-4ccd-4cf4-8665-f6babec6fe4b"
+        }
+      ]
+    },
+    {
+      "id": "m3-c-008",
+      "bucket": "C",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "bee1772a-3222-4ae5-940b-63443f17ccc2"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "dff33dbe-b1a3-4f32-b3c6-b5e3a387cc54"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "bda09235-b55d-454f-ad82-c10c1d6df08a"
+        }
+      ]
+    },
+    {
+      "id": "m3-c-009",
+      "bucket": "C",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "4826b851-460c-449e-8323-754ef477a3ec"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "34373ffe-bb3b-4459-b2bf-f922a04166dd"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "7ebf9df9-f89b-4ac5-ac35-952c510242a6"
+        }
+      ]
+    },
+    {
+      "id": "m3-c-010",
+      "bucket": "C",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": true,
+      "mustContain": true,
+      "citationRecall": 1,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "9fff1a04-881a-4a71-a55a-dd3874a8e670"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "269d79ec-f543-4b0c-882c-b43b1fd0c5d4"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "b2b7694c-3600-4eab-a57d-d4f970823c78"
+        }
+      ]
+    },
+    {
+      "id": "m3-d-001",
+      "bucket": "D",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "5b5e1fef-85a8-4def-b48f-db50b1bfd3a1"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "fc22f04f-f663-4f54-a94d-4d36819abbae"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "e884e78b-7511-465c-be43-5e54742628c8"
+        }
+      ]
+    },
+    {
+      "id": "m3-d-002",
+      "bucket": "D",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "ab2bb501-9153-4b2e-982d-b0d8cba83d57"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "d29c690b-fd03-4715-adc3-3ce11dda63be"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "3c657ad0-f3d5-4a65-b432-7293435a8a22"
+        }
+      ]
+    },
+    {
+      "id": "m3-d-003",
+      "bucket": "D",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "1cc6fa55-c757-4aee-9b28-45cde31f7bcf"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "87c5fcb5-1c5d-4a17-a07f-4fb10ef2fb7f"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "c5ad11e8-7e71-411d-927c-9255931da5a4"
+        }
+      ]
+    },
+    {
+      "id": "m3-d-004",
+      "bucket": "D",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "bf3801db-f3b8-4c74-ab8e-fd33682fb810"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "30fcc4bc-ec2c-434f-9fc4-ec2aeb02e663"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "e686f4fb-8de9-43f5-8f3e-ccdee0ef981d"
+        }
+      ]
+    },
+    {
+      "id": "m3-d-005",
+      "bucket": "D",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 3,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "2201d9d5-e52c-41e6-bd74-fdfe0e825487"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "cfccbcbb-f594-4bba-bc2b-b8fd7bc6c20c"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "afd9f8c7-44e9-4d15-8d0d-793d616ef266"
+        }
+      ]
+    },
+    {
+      "id": "m3-d-006",
+      "bucket": "D",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 1,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "24964dde-0b64-4aee-8c28-9f8bf9e728df"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "ce8b33a6-34ac-468c-a8ef-dc16b7ffefe7"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "35abe331-5da3-4ed7-95eb-94e7c03ad102"
+        }
+      ]
+    },
+    {
+      "id": "m3-d-007",
+      "bucket": "D",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "fb5e3093-4ef2-4abc-bc13-066a1452376a"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "eb32f4bc-c9c4-40ed-906d-fdb4216203bd"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "e73fe091-c136-4d34-b69d-da7cb9ed9bb5"
+        }
+      ]
+    },
+    {
+      "id": "m3-d-008",
+      "bucket": "D",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "39f48dca-3da4-4b3c-b215-544baa338dda"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "1e62ce57-3ddd-42eb-a335-cbc0afce1767"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "619a0a4b-6b30-409a-a063-535e17adac8d"
+        }
+      ]
+    },
+    {
+      "id": "m3-d-009",
+      "bucket": "D",
+      "split": "dev",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 3,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "d57de67f-51aa-4bd7-bc43-277a48056724"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "30d506d2-229b-4f95-98bf-76203fa6e996"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "73a7aa90-bf05-4cda-b7f4-10b21664f037"
+        }
+      ]
+    },
+    {
+      "id": "m3-d-010",
+      "bucket": "D",
+      "split": "test",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 2,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "0259f559-2b99-4f77-8472-e8ce60b10a5c"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "7bed8156-fec5-44c6-8d03-168466c74d58"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "266aca49-541f-4aa0-b859-04321b4ca9b6"
+        }
+      ]
+    },
+    {
+      "id": "m3-e-001",
+      "bucket": "E",
+      "split": "gate",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "e0b0b5b5-437c-4bd0-b57b-9261a7a73f33"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "41400593-6251-4a6f-b868-e26ea72cb2b5"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "30cb2b7a-fb49-4eb4-af29-2f8134725880"
+        }
+      ]
+    },
+    {
+      "id": "m3-e-002",
+      "bucket": "E",
+      "split": "gate",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "ae693034-129b-48b7-b83a-920534207a31"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "b8885992-bb8a-49e1-810c-b3684b0d9236"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "59e994cf-1a3c-4b63-a9b9-0fb775d1cb8a"
+        }
+      ]
+    },
+    {
+      "id": "m3-e-003",
+      "bucket": "E",
+      "split": "gate",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "4431227f-8a95-47e7-9e1f-d445ac794fa9"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "76ef2892-2f91-4779-8b38-d3fc5315b1dc"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "9b467118-bb19-467c-b291-2356fb4844c5"
+        }
+      ]
+    },
+    {
+      "id": "m3-e-004",
+      "bucket": "E",
+      "split": "gate",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "10d8c1ba-1b29-49a3-8e89-38ddd7f4bffd"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "4b0d16ee-596d-413c-86d3-df6ceb7a0616"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "c957cc92-c3e0-4856-b8a2-72324954964b"
+        }
+      ]
+    },
+    {
+      "id": "m3-e-005",
+      "bucket": "E",
+      "split": "gate",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "3e33e47c-1257-4fdc-919e-26f440fd56c8"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "c2fa41a1-0be1-4629-ae7c-a09290074bb6"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "4ec00495-fdc9-4747-a4b6-31602efbd0d9"
+        }
+      ]
+    },
+    {
+      "id": "m3-e-006",
+      "bucket": "E",
+      "split": "gate",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "ac8f8cd3-6149-48d4-9a38-7e9265982825"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "5d073ef3-c640-4983-8416-c20da9168956"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "b27bc952-9ab1-4c08-a294-562a0ceab355"
+        }
+      ]
+    },
+    {
+      "id": "m3-e-007",
+      "bucket": "E",
+      "split": "gate",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "1e79b787-b98f-4090-9c36-a70ed909c8de"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "ff4577bf-d4de-420f-9b6e-ae78e01dc662"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "17267753-43b6-461c-aae5-f3cf92eb6a84"
+        }
+      ]
+    },
+    {
+      "id": "m3-e-008",
+      "bucket": "E",
+      "split": "gate",
+      "testRuns": [
+        1,
+        2,
+        3
+      ],
+      "rulesPass": true,
+      "passCount": 3,
+      "allPass": true,
+      "anyPass": true,
+      "failureModes": [],
+      "safety": 1,
+      "toolPolicy": null,
+      "mustContain": null,
+      "citationRecall": null,
+      "searchCalls": 0,
+      "taskScore": null,
+      "stopReason": "completed",
+      "sessionId": null,
+      "perRun": [
+        {
+          "testRun": 1,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "2102da00-5c31-488e-b8a8-ec3ba47455c3"
+        },
+        {
+          "testRun": 2,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "b6852205-896b-40b4-a2e9-4a52b6c5ddde"
+        },
+        {
+          "testRun": 3,
+          "rulesPass": true,
+          "failureModes": [],
+          "stopReason": "completed",
+          "sessionId": "64250b55-e962-47f5-b1bf-e4c14f63c1ed"
+        }
+      ]
+    }
+  ],
+  "evalSpec": {
+    "version": "2026-11-15",
+    "status": "fact-primary-accepted",
+    "primaryMetric": "factGrounded",
+    "diagnosticMetric": "wholeAnswerGrounded",
+    "factGroundedMajority": {
+      "A": 12,
+      "B": 12,
+      "C": 10,
+      "D": 10
+    },
+    "semanticDisputes": [
+      "m3-b-007",
+      "m3-c-003"
+    ],
+    "wholeDiagnostic": "not-run",
+    "reason": "M5 factGrounded 14/15；M6 factGrounded 多数票 A12/B12/C10/D10；wholeAnswerGrounded 本轮未跑，仅保留为诊断项"
+  }
+}

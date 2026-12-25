@@ -1,0 +1,521 @@
+/* 主流大模型价格维护面板 —— 全量语义 Token，零硬编码色值（CSS Token 门禁会拦） */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ===== 顶栏 ===== */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.metaBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.metaLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.metaValue {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.metaHint {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.metaLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+  white-space: nowrap;
+}
+
+.primaryButton {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.secondaryButton {
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.iconButton:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.primaryButton:hover,
+.secondaryButton:hover {
+  opacity: 0.82;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ===== 提示条 ===== */
+
+.noticeOk,
+.noticeError {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.noticeOk {
+  color: var(--accent);
+  background: var(--bg-soft);
+  border: 1px solid var(--accent-dim);
+}
+
+.noticeError {
+  color: var(--danger);
+  background: var(--bg-soft);
+  border: 1px solid var(--danger);
+}
+
+/* ===== 刷新失败详情 ===== */
+
+.failureBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--danger);
+  background: var(--bg-soft);
+}
+
+.failureTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.failureHint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.failureProblems {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.failureRaw {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text-dim);
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ===== 厂商卡片 ===== */
+
+.providerCard {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.providerHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--line);
+}
+
+.expandButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.expandButton:hover {
+  color: var(--accent);
+}
+
+.providerName {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.providerKey {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
+
+.originBadge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.modelCount {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.staleInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px dashed var(--accent-dim);
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.providerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.providerBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+/* ===== 展开 / 折叠动画 =====
+   用 `grid-template-rows: 1fr → 0fr` 过渡行高：
+   - 不需要 JS 去量内容高度（也就不会在内容变化后失准）
+   - 不需要猜一个「够大的 max-height」（那会让动画前松后紧、时序对不上）
+
+   代价是**折叠时内容仍挂载**（这恰恰是能做出折叠动画的前提），
+   靠组件上的 `inert` 属性让它不可聚焦、不可点，避免键盘 Tab 跑进看不见的输入框。 */
+.collapsible {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 折叠态：React 在收起时省略 data-expanded，于是这个选择器命中 */
+.collapsible:not([data-expanded]) {
+  grid-template-rows: 0fr;
+}
+
+.collapsibleInner {
+  overflow: hidden;
+  /* ⚠️ grid 子项默认 min-height: auto，会撑破 0fr 行导致收不干净，必须显式归零 */
+  min-height: 0;
+}
+
+.chevron {
+  transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.chevronExpanded {
+  transform: rotate(90deg);
+}
+
+/* 尊重系统的「减少动态效果」设置 */
+@media (prefers-reduced-motion: reduce) {
+  .collapsible,
+  .chevron {
+    transition: none;
+  }
+}
+
+.providerMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 地址框下方的说明：左侧缩进对齐输入框（88px 标签宽 + 10px 间距） */
+.urlHint {
+  padding-left: 98px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.fieldLabel {
+  flex: 0 0 88px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.urlInput {
+  flex: 1;
+  min-width: 300px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dateInput {
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 12.5px;
+  font-family: inherit;
+}
+
+.urlInput:focus,
+.dateInput:focus,
+.modelNameInput:focus,
+.addInput:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.providerNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px dashed var(--line-strong);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.providerNotice strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.emptyModels {
+  padding: 10px 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ===== 价目表 ===== */
+
+.tableWrapper {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.priceTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.priceTable thead th {
+  padding: 8px 10px;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text-dim);
+  font-weight: 600;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.unitHint {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+
+.priceTable tbody td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.priceTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.modelCell {
+  min-width: 180px;
+  vertical-align: top;
+}
+
+.modelKey {
+  display: block;
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.modelNameInput {
+  width: 100%;
+  margin-top: 4px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--bg-soft);
+  color: var(--text-dim);
+  font-size: 11.5px;
+  font-family: inherit;
+}
+
+.periodCell {
+  white-space: nowrap;
+  color: var(--text-dim);
+}
+
+/* 外观由 `ui/NumberInput` 自带；这里只留宽度（含右侧 20px 步进列） */
+.priceInput {
+  width: 112px;
+}
+
+.actionCell {
+  width: 56px;
+  text-align: center;
+}
+
+/* ===== 新增模型 ===== */
+
+.addRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.addInput {
+  flex: 1;
+  max-width: 320px;
+  padding: 5px 9px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ===== 脚注 ===== */
+
+.footnote {
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.8;
+}

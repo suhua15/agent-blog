@@ -1,0 +1,137 @@
+.popoverWrapper {
+  position: fixed;
+  z-index: 70;
+  animation: popoverFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: auto;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 整个浮钮（主体 + 箭头）作为一个刚体整体平滑浮起，绝不脱节 */
+.popoverWrapper:hover {
+  transform: translateY(-2px);
+}
+
+.popoverWrapper:active {
+  transform: translateY(0);
+}
+
+/* ================= 浮钮主体（默认深色模式） ================= */
+.popover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--accent);
+  background: var(--surface); /* 深空黑 #11151c */
+  border: 1px solid rgba(255, 191, 0, 0.6);
+  border-radius: 999px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 191, 0, 0.2);
+  font-family: var(--font-mono, monospace);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  white-space: nowrap;
+}
+
+.popoverWrapper:hover .popover {
+  background: #181d26; /* 悬浮时实色加亮 */
+  border-color: var(--accent);
+  color: #ffd24d;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.75), 0 0 24px rgba(255, 191, 0, 0.45);
+}
+
+.label {
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+/* 底部指示尖角（浮钮在选区上方） */
+.arrowBottom {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border-right: 1px solid rgba(255, 191, 0, 0.6);
+  border-bottom: 1px solid rgba(255, 191, 0, 0.6);
+  pointer-events: none;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.popoverWrapper:hover .arrowBottom {
+  background: #181d26;
+  border-color: var(--accent);
+}
+
+/* 顶部指示尖角（浮钮翻转到选区下方） */
+.arrowTop {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border-left: 1px solid rgba(255, 191, 0, 0.6);
+  border-top: 1px solid rgba(255, 191, 0, 0.6);
+  pointer-events: none;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.popoverWrapper:hover .arrowTop {
+  background: #181d26;
+  border-color: var(--accent);
+}
+
+/* ================= 浅色模式适配 ([data-theme='light']) ================= */
+/* 采用主站复古羊皮纸系统的 surface 暖调色，与背景 #f4f1ea 浑然一体 */
+:global([data-theme='light']) .popover {
+  background: var(--surface); /* #e7e3d8 暖米色卡片/浮层底 */
+  color: #8f6500; /* 高对比度暖金深褐色 */
+  border: 1px solid rgba(201, 146, 0, 0.55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08), 0 0 10px rgba(201, 146, 0, 0.12);
+}
+
+:global([data-theme='light']) .popoverWrapper:hover .popover {
+  background: #ded8cb; /* 悬浮时暖调加深高亮，质感统一 */
+  color: #6d4d00;
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12), 0 0 16px rgba(201, 146, 0, 0.28);
+}
+
+:global([data-theme='light']) .arrowBottom {
+  background: var(--surface);
+  border-right: 1px solid rgba(201, 146, 0, 0.55);
+  border-bottom: 1px solid rgba(201, 146, 0, 0.55);
+}
+
+:global([data-theme='light']) .popoverWrapper:hover .arrowBottom {
+  background: #ded8cb;
+  border-color: var(--accent);
+}
+
+:global([data-theme='light']) .arrowTop {
+  background: var(--surface);
+  border-left: 1px solid rgba(201, 146, 0, 0.55);
+  border-top: 1px solid rgba(201, 146, 0, 0.55);
+}
+
+:global([data-theme='light']) .popoverWrapper:hover .arrowTop {
+  background: #ded8cb;
+  border-color: var(--accent);
+}
+
+@keyframes popoverFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

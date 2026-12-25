@@ -1,0 +1,193 @@
+/* 「准入与发信」卡（P0-25）：配色与圆角一律走 DESIGN.md 的 token，不写裸色值 */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.headActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ghostButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.ghostButton:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.ghostButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.saveButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 25px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 「缺省 N」跟着标签走（`全站发信 · 每分钟（缺省 20）`）—— 它不再是本列右端那一枚独立的注释 */
+.fieldLabelRow {
+  display: flex;
+  align-items: baseline;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* 「（缺省 N）」不折行：折了标签行就变两行，本列的输入框被顶下去（五列不同高） */
+.fieldDefault,
+.fieldDefaultChanged {
+  font-size: 11px;
+  white-space: nowrap;
+  padding-left: 5px;
+}
+
+.fieldDefault {
+  color: var(--muted);
+}
+
+.fieldDefaultChanged {
+  color: var(--accent);
+}
+
+.fieldInputRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 数字框的外观由 `ui/NumberInput` 自带；这里只留布局 —— 不填满栏位，框就只占栏位左边一截，
+   右边空着（窗口越宽空得越多）。与 AskBudgetManager 同一写法 */
+.fieldInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.fieldUnit {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.fieldHint {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.problems {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.problemLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.usageGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.usageItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.usageLabel {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.usageValue {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.usageValueDanger {
+  color: var(--danger);
+}
+
+.usageNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}

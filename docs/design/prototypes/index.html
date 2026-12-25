@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>suhua.site — 一个极简终端风格博客</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg-soft: #0e1116;
+    --surface: #11151c;
+    --line: #1c222c;
+    --line-strong: #2a3240;
+    --text: #cdd6e0;
+    --text-dim: #8b96a5;
+    --muted: #5b6676;
+    --accent: #ffbf00;   /* 鎏金(醇金) · 唯一发光色 */
+    --accent-dim: #cc9a00;
+    --violet: #8b7cf6;
+    --danger: #ff6b6b;
+    --mono: "JetBrains Mono", "Fira Code", "SF Mono", ui-monospace, "Menlo", "Cascadia Code", Consolas, monospace;
+    --sans: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+
+  ::selection { background: var(--accent); color: #0a0c10; }
+
+  /* ---------- 全局背景：点阵网格 + 柔光 ---------- */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -2;
+    background-image:
+      radial-gradient(circle at 50% -10%, rgba(255,191,0,0.07), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(139,124,246,0.06), transparent 40%);
+  }
+  .bg-grid::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(205,214,224,0.055) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  /* 顶部横向扫描线 */
+  .scanline {
+    position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 30;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: .35; filter: blur(.5px);
+    animation: scan 7s linear infinite; pointer-events: none;
+  }
+  @keyframes scan {
+    0%   { top: -2%; opacity: 0; }
+    8%   { opacity: .4; }
+    92%  { opacity: .4; }
+    100% { top: 102%; opacity: 0; }
+  }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 5px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  main.wrap { flex: 1 0 auto; width: 100%; }
+
+  /* ---------- 顶部状态栏 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(10,12,16,.82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    display: flex; align-items: center; gap: 16px;
+    height: 52px;
+  }
+  .tlights { display: flex; gap: 7px; }
+  .tlights i {
+    width: 10px; height: 10px; border-radius: 50%; display: block;
+  }
+  .tlights i:nth-child(1) { background: var(--danger); }
+  .tlights i:nth-child(2) { background: #f5c542; }
+  .tlights i:nth-child(3) { background: var(--accent); }
+
+  .path { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .path b { color: var(--accent); font-weight: 400; }
+
+  nav { margin-left: auto; display: flex; gap: 4px; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px;
+    padding: 4px 10px; border-radius: 6px; transition: all .18s ease;
+  }
+  nav a:hover { color: var(--accent); background: rgba(255,191,0,.08); }
+  nav a .n { color: var(--muted); }
+
+  .clock { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 96px 0 72px; }
+  .prompt { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .prompt .p1 { color: var(--accent); }
+  .prompt .p2 { color: var(--violet); }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(40px, 7vw, 76px);
+    font-weight: 700; letter-spacing: -2px; line-height: 1.05;
+    margin-bottom: 8px;
+  }
+  h1 .cursor {
+    display: inline-block; width: .6em; height: 1em;
+    background: var(--accent); vertical-align: -2px;
+    margin-left: 6px; box-shadow: 0 0 14px rgba(255,191,0,.8);
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .cursor-static {
+    display: inline-block; width: .55em; height: 1.05em;
+    background: var(--accent); vertical-align: -2px; margin-left: 2px;
+    box-shadow: 0 0 10px rgba(255,191,0,.6);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  .sub {
+    font-size: clamp(16px, 2.4vw, 20px);
+    color: var(--text-dim); font-weight: 400; min-height: 1.8em;
+    margin-bottom: 28px;
+  }
+  .sub .tag { color: var(--accent); }
+
+  .hero-stats {
+    display: flex; flex-wrap: wrap; gap: 28px;
+    padding: 18px 0; border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 36px;
+  }
+  .stat .num { font-size: 22px; color: var(--text); }
+  .stat .num em { font-style: normal; color: var(--accent); }
+  .stat .lbl { font-size: 12px; color: var(--muted); }
+
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 14px; text-decoration: none;
+    padding: 11px 20px; border-radius: 8px;
+    border: 1px solid var(--line-strong); color: var(--text);
+    background: transparent; cursor: pointer;
+    transition: all .18s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary {
+    background: var(--accent); color: #0a0c10; font-weight: 600;
+    border-color: var(--accent); box-shadow: 0 0 24px rgba(255,191,0,.25);
+  }
+  .btn.primary:hover { box-shadow: 0 0 36px rgba(255,191,0,.45); }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- 区块 ---------- */
+  section { padding: 64px 0; }
+  .sec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 34px; }
+  .sec-head .hash {
+    font-size: 26px; color: var(--accent); font-weight: 700;
+    text-shadow: 0 0 18px rgba(255,191,0,.5);
+  }
+  .sec-head h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+  .sec-head .path2 { color: var(--muted); font-size: 12px; }
+  .sec-head::after {
+    content: ""; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--line-strong), transparent);
+  }
+
+  /* ---------- 文章列表 ---------- */
+  .post {
+    display: flex; align-items: baseline; gap: 18px;
+    padding: 16px 14px; border-radius: 10px;
+    border: 1px solid transparent;
+    text-decoration: none; color: inherit;
+    transition: all .18s ease;
+  }
+  .post:hover {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    transform: translateX(4px);
+  }
+  .post:hover .post-title { color: var(--accent); }
+  .post-date { color: var(--muted); font-size: 12.5px; flex-shrink: 0; width: 92px; }
+  .post-mid { flex: 1; min-width: 0; }
+  .post-title { font-size: 15.5px; transition: color .18s; }
+  .post-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--text-dim);
+  }
+  .tag:hover { color: var(--accent); border-color: var(--accent-dim); }
+  .post-arrow { color: var(--muted); opacity: 0; transition: all .18s; font-size: 14px; }
+  .post:hover .post-arrow { opacity: 1; color: var(--accent); transform: translateX(3px); }
+
+  .more-link {
+    display: inline-block; margin-top: 22px; color: var(--text-dim);
+    text-decoration: none; font-size: 14px; transition: color .18s;
+  }
+  .more-link:hover { color: var(--accent); }
+  .more-link::after { content: " →"; }
+
+  /* ---------- 项目卡片 ---------- */
+  .proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .proj {
+    border: 1px solid var(--line); border-radius: 12px; padding: 22px 20px;
+    background: linear-gradient(180deg, var(--bg-soft), transparent);
+    text-decoration: none; color: inherit;
+    transition: all .2s ease; position: relative; overflow: hidden;
+  }
+  .proj::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent 70%);
+    opacity: 0; transition: opacity .2s;
+  }
+  .proj:hover { transform: translateY(-4px); border-color: var(--line-strong); }
+  .proj:hover::before { opacity: 1; }
+  .proj-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .proj-name { font-size: 16px; font-weight: 600; }
+  .proj-lang { font-size: 11.5px; color: var(--violet); }
+  .proj-desc { color: var(--text-dim); font-size: 13.5px; margin-bottom: 14px; min-height: 3.4em; }
+  .proj .tag { font-size: 11px; }
+
+  /* ---------- About / 终端自述 ---------- */
+  .term {
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    background: var(--bg-soft);
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .term-bar .ttl { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .term-body { padding: 20px 22px; font-size: 14px; }
+  .term-body .ln { display: block; margin-bottom: 4px; white-space: pre-wrap; word-break: break-word; }
+  .ln .c { color: var(--muted); }
+  .ln .k { color: var(--violet); }
+  .ln .v { color: var(--text); }
+  .ln .s { color: var(--accent); }
+  .ln .hl { color: var(--accent); }
+
+  /* ---------- Contact ---------- */
+  .contact-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px; margin-bottom: 30px;
+  }
+  .c-card {
+    border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+    text-decoration: none; color: inherit; transition: all .18s ease;
+    display: block;
+  }
+  .c-card:hover { border-color: var(--accent-dim); background: var(--surface); transform: translateY(-3px); }
+  .c-card .ic { font-size: 18px; color: var(--accent); margin-bottom: 8px; }
+  .c-card .nm { font-size: 13px; color: var(--text-dim); }
+  .c-card .vl { font-size: 14.5px; margin-top: 2px; }
+
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid var(--line); padding: 34px 0 44px; flex-shrink: 0; }
+  .foot-inner { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+  .foot-inner .fl { color: var(--muted); font-size: 12.5px; }
+  .foot-inner .fl b { color: var(--text-dim); font-weight: 400; }
+  .foot-inner .fr { color: var(--muted); font-size: 12.5px; }
+  .foot-inner .fr a { color: var(--text-dim); text-decoration: none; margin-left: 12px; transition: color .18s; }
+  .foot-inner .fr a:hover { color: var(--accent); }
+
+  /* ---------- 滚动显现动画 ---------- */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .55s ease, transform .55s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 64px 0 48px; }
+    .clock { display: none; }
+    .path { display: none; }
+    nav { gap: 0; }
+    .post { flex-wrap: wrap; gap: 6px; }
+    .post-date { width: auto; }
+    .proj-desc { min-height: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="scanline"></div>
+
+<!-- ============ 顶部状态栏 ============ -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="tlights"><i></i><i></i><i></i></div>
+    <div class="path"><b>~/</b>suhua/blog — 极简终端风个人博客</div>
+    <nav>
+      <a href="#posts"><span class="n">01</span> 文章</a>
+      <a href="#projects"><span class="n">02</span> 项目</a>
+      <a href="#about"><span class="n">03</span> 关于</a>
+      <a href="#contact"><span class="n">04</span> 联系</a>
+      <a href="./admin.html" class="js-ws" style="display:none" title="进入后台工作台"><span class="n">⚙</span> 工作台</a>
+      <a href="./login.html" class="js-lg"><span class="n">➜</span> 登录</a>
+      <a href="#" class="js-uo" style="display:none" title="退出登录"><span class="n">✕</span> 退出</a>
+    </nav>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ Hero ============ -->
+  <section class="hero" id="top">
+    <div class="prompt"><span class="p1">$</span> whoami <span class="c"># 我是谁</span></div>
+    <h1 id="name">suhua.site<span class="cursor"></span></h1>
+    <p class="sub" id="typed"></p>
+
+    <div class="hero-stats">
+      <div class="stat"><div class="num"><em>8</em>+</div><div class="lbl">years_coding</div></div>
+      <div class="stat"><div class="num"><em>42</em></div><div class="lbl">posts_written</div></div>
+      <div class="stat"><div class="num"><em>12</em></div><div class="lbl">open_source_projects</div></div>
+      <div class="stat"><div class="num"><em>∞</em></div><div class="lbl">cups_of_coffee</div></div>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn primary" href="#posts">阅读文章 ↓</a>
+      <a class="btn ghost" href="#projects">查看项目</a>
+      <a class="btn ghost" href="#contact">联系我</a>
+    </div>
+  </section>
+
+  <!-- ============ 文章 ============ -->
+  <section id="posts">
+    <div class="sec-head reveal">
+      <span class="hash">#</span>
+      <h2>recent_posts</h2>
+      <span class="path2">~/posts/latest</span>
+    </div>
+
+    <a class="post reveal" href="./post.html">
+      <span class="post-date">2026-08-21</span>
+      <span class="post-mid">
+        <span class="post-title">用 Rust 重写我的博客引擎之后，我学到了这些</span>
+        <span class="post-tags"><span class="tag">rust</span><span class="tag">wasm</span><span class="tag">性能</span></span>
+      </span>
+      <span class="post-arrow">→</span>
+    </a>
+
+    <a class="post reveal" href="./post.html">
+      <span class="post-date">2026-08-02</span>
+      <span class="post-mid">
+        <span class="post-title">从零实现一个 KV 存储：LSM-Tree 入门指南</span>
+        <span class="post-tags"><span class="tag">go</span><span class="tag">分布式</span><span class="tag">存储</span></span>
+      </span>
+      <span class="post-arrow">→</span>
+    </a>
+
+    <a class="post reveal" href="./post.html">
+      <span class="post-date">2026-07-14</span>
+      <span class="post-mid">
+        <span class="post-title">终端美学：为什么我依然痴迷 ASCII 与命令行界面</span>
+        <span class="post-tags"><span class="tag">设计</span><span class="tag">terminal</span><span class="tag">UX</span></span>
+      </span>
+      <span class="post-arrow">→</span>
+    </a>
+
+    <a class="post reveal" href="./post.html">
+      <span class="post-date">2026-06-28</span>
+      <span class="post-mid">
+        <span class="post-title">CSS 网格的隐形秩序：一个排版实验</span>
+        <span class="post-tags"><span class="tag">css</span><span class="tag">排版</span></span>
+      </span>
+      <span class="post-arrow">→</span>
+    </a>
+
+    <a class="post reveal" href="./post.html">
+      <span class="post-date">2026-06-09</span>
+      <span class="post-mid">
+        <span class="post-title">把 API 设计得恰到好处：命名、一致性与最小惊讶原则</span>
+        <span class="post-tags"><span class="tag">api</span><span class="tag">架构</span></span>
+      </span>
+      <span class="post-arrow">→</span>
+    </a>
+
+    <a class="more-link reveal" href="./archive.html">查看全部文章</a>
+  </section>
+
+  <!-- ============ 项目 ============ -->
+  <section id="projects">
+    <div class="sec-head reveal">
+      <span class="hash">#</span>
+      <h2>projects</h2>
+      <span class="path2">~/projects --recent</span>
+    </div>
+
+    <div class="proj-grid">
+      <a class="proj reveal" href="./project.html">
+        <div class="proj-top"><span class="proj-name">kvstore</span><span class="proj-lang">Go</span></div>
+        <p class="proj-desc">纯 Go 实现的嵌入式键值存储，基于 LSM-Tree，支持批量写入与快照恢复。</p>
+        <span class="tag">database</span> <span class="tag">storage</span> <span class="tag">go</span>
+      </a>
+      <a class="proj reveal" href="./project.html">
+        <div class="proj-top"><span class="proj-name">termfolio</span><span class="proj-lang">TS</span></div>
+        <p class="proj-desc">终端风格个人主页生成器。写一份 JSON，自动生成极简作品集页面。</p>
+        <span class="tag">cli</span> <span class="tag">generator</span> <span class="tag">typescript</span>
+      </a>
+      <a class="proj reveal" href="./project.html">
+        <div class="proj-top"><span class="proj-name">dotfiles</span><span class="proj-lang">sh</span></div>
+        <p class="proj-desc">我的开发环境配置：neovim / tmux / zsh，一键安装，处处可用。</p>
+        <span class="tag">tooling</span> <span class="tag">neovim</span>
+      </a>
+      <a class="proj reveal" href="./project.html">
+        <div class="proj-top"><span class="proj-name">monosnap</span><span class="proj-lang">Swift</span></div>
+        <p class="proj-desc">macOS 极简截屏标注工具，一个窗口，零学习成本。</p>
+        <span class="tag">macos</span> <span class="tag">swift</span> <span class="tag">ui</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ 关于 ============ -->
+  <section id="about">
+    <div class="sec-head reveal">
+      <span class="hash">#</span>
+      <h2>about_me</h2>
+      <span class="path2">~/README.md</span>
+    </div>
+
+    <div class="term reveal">
+      <div class="term-bar">
+        <div class="tlights"><i></i><i></i><i></i></div>
+        <span class="ttl">zsh — 80×24 — README.md</span>
+      </div>
+      <div class="term-body">
+        <span class="ln"><span class="c"># suhua.md — 一个正在编码的人类</span></span>
+        <span class="ln"><span class="k">$</span> <span class="v">cat about.txt</span></span>
+        <span class="ln">你好，我是 <span class="s">suhua</span> —— 全栈开发者 / 开源爱好者。</span>
+        <span class="ln">白天写业务代码，晚上折腾编译器、数据库和一切</span>
+        <span class="ln">跑得慢、看起来酷的东西。</span>
+        <span class="ln">&nbsp;</span>
+        <span class="ln"><span class="k">$</span> <span class="v">stack --status</span></span>
+        <span class="ln">  <span class="hl">✓</span> TypeScript / React       <span class="c"># 前端主力</span></span>
+        <span class="ln">  <span class="hl">✓</span> Go / Rust                <span class="c"># 后端与系统</span></span>
+        <span class="ln">  <span class="hl">✓</span> PostgreSQL / Redis       <span class="c"># 数据</span></span>
+        <span class="ln">  <span class="hl">✓</span> Neovim / tmux / Linux    <span class="c"># 日常</span></span>
+        <span class="ln">&nbsp;</span>
+        <span class="ln"><span class="k">$</span> <span class="v">philosophy --summary</span></span>
+        <span class="ln">  <span class="s">「少即是多，慢即是快，丑即是美。」</span></span>
+        <span class="ln">  极简不是把页面做空，而是把噪音清干净，</span>
+        <span class="ln">  只留下真正重要的东西。</span>
+        <span class="ln">&nbsp;</span>
+        <span class="ln"><span class="k">$</span> <span class="v">exit</span> <span class="c"># 有缘江湖再见</span></span>
+        <span class="ln"><span class="hl">❯</span> <span class="cursor-static"></span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 联系 ============ -->
+  <section id="contact">
+    <div class="sec-head reveal">
+      <span class="hash">#</span>
+      <h2>contact</h2>
+      <span class="path2">~/socials --list</span>
+    </div>
+
+    <div class="contact-grid">
+      <a class="c-card reveal" href="mailto:hello@suhua.site">
+        <div class="ic">✉</div>
+        <div class="nm">email</div>
+        <div class="vl">hello@suhua.site</div>
+      </a>
+      <a class="c-card reveal" href="#">
+        <div class="ic">⌥</div>
+        <div class="nm">github</div>
+        <div class="vl">@suhua-dev</div>
+      </a>
+      <a class="c-card reveal" href="#">
+        <div class="ic">✕</div>
+        <div class="nm">x / twitter</div>
+        <div class="vl">@suhua_dev</div>
+      </a>
+      <a class="c-card reveal" href="#">
+        <div class="ic">RSS</div>
+        <div class="nm">feed</div>
+        <div class="vl">/feed.xml</div>
+      </a>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn primary" href="mailto:hello@suhua.site">$ send_mail --to suhua</a>
+      <a class="btn ghost" href="#top">返回顶部 ↑</a>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ Footer ============ -->
+<footer>
+  <div class="wrap foot-inner">
+    <div class="fl">© 2026 <b>suhua.site</b> — 由终端、咖啡与深夜的 ⌘+S 驱动</div>
+    <div class="fr">
+      <a href="#">GitHub</a><a href="#">RSS</a><a href="#">Atom</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---------- 顶部时钟 ----------
+  const clockEl = document.getElementById('clock');
+  setInterval(() => {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    clockEl.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }, 1000);
+
+  // ---------- 打字机效果 ----------
+  const phrases = [
+    '> 全栈开发者 · 开源爱好者 · 终身学习者',
+    '> building things for the web since 2018',
+    '> 喜欢把复杂的东西变得简单',
+    '> stack: [TS, Go, Rust, SQL, caffeine]'
+  ];
+  const typedEl = document.getElementById('typed');
+  let pi = 0, ci = 0, deleting = false;
+
+  function typeLoop() {
+    const cur = phrases[pi];
+    typedEl.textContent = '> ' + cur.slice(0, ci);
+    if (!deleting) {
+      if (ci < cur.length) { ci++; setTimeout(typeLoop, 46); return; }
+      deleting = true; setTimeout(typeLoop, 2200); return;
+    }
+    if (ci > 0) { ci--; setTimeout(typeLoop, 18); return; }
+    deleting = false; pi = (pi + 1) % phrases.length;
+    setTimeout(typeLoop, 400);
+  }
+  typeLoop();
+
+  // ---------- 滚动显现 ----------
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+
+<script src="./auth.js"></script>
+
+</body>
+</html>

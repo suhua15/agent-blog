@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>后台管理 — suhua.site</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg-soft: #0e1116;
+    --surface: #11151c;
+    --line: #1c222c;
+    --line-strong: #2a3240;
+    --text: #cdd6e0;
+    --text-dim: #8b96a5;
+    --muted: #5b6676;
+    --accent: #ffbf00;   /* 鎏金(醇金) · 唯一发光色 */
+    --accent-dim: #cc9a00;
+    --violet: #8b7cf6;
+    --danger: #ff6b6b;
+    --green: #30d158;
+    --mono: "JetBrains Mono", "Fira Code", "SF Mono", ui-monospace, "Menlo", "Cascadia Code", Consolas, monospace;
+    --sans: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--mono); font-size: 14px; line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--accent); color: #0a0c10; }
+
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -2;
+    background-image:
+      radial-gradient(circle at 80% -10%, rgba(255,191,0,0.05), transparent 45%),
+      radial-gradient(circle at 0% 100%, rgba(139,124,246,.05), transparent 40%);
+  }
+  .bg-grid::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(205,214,224,0.045) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 5px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+  /* ============ 布局骨架 ============ */
+  .shell { display: grid; grid-template-columns: auto 1fr; min-height: 100vh; }
+
+  /* ============ 侧边栏 ============ */
+  .side {
+    width: 220px;
+    background: var(--bg-soft); border-right: 1px solid var(--line);
+    padding: 20px 14px; display: flex; flex-direction: column; gap: 4px;
+    position: sticky; top: 0; height: 100vh;
+    transition: width .25s cubic-bezier(.4,0,.2,1);
+    overflow: hidden;
+  }
+  .side.collapsed { width: 56px; }
+  .side.collapsed .g { display: none; }
+  .side.collapsed a.nav { justify-content: center; }
+  .side.collapsed a.nav .t { display: none; }
+  .side .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 18px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .side.collapsed .brand { justify-content: center; padding: 0 0 14px; }
+  .side.collapsed .brand .bn, .side.collapsed .brand .bs { display: none; }
+  .side .brand .logo {
+    width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #0a0c10;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+  }
+  .side .brand .bn { font-size: 14px; font-weight: 600; }
+  .side .brand .bs { font-size: 11px; color: var(--muted); }
+
+  .side .g { font-size: 10.5px; color: var(--muted); letter-spacing: .14em; padding: 12px 10px 6px; }
+  .side a.nav {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--text-dim); text-decoration: none; font-size: 13.5px;
+    padding: 9px 10px; border-radius: 8px; border-left: 2px solid transparent;
+    transition: all .15s ease; cursor: pointer;
+  }
+  .side a.nav:hover { color: var(--text); background: var(--surface); }
+  .side a.nav.on {
+    color: var(--accent); background: rgba(255,191,0,.07);
+    border-left-color: var(--accent);
+    text-shadow: 0 0 12px rgba(255,191,0,.4);
+  }
+  .side a.nav .ic { color: var(--muted); font-size: 13px; width: 18px; text-align: center; }
+  .side a.nav.on .ic { color: var(--accent); }
+  .side .side-foot { margin-top: auto; padding: 14px 10px 4px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
+  .side .side-foot a { color: var(--text-dim); text-decoration: none; }
+  .side .side-foot a:hover { color: var(--accent); }
+  .side.collapsed .side-foot { display: none; }
+
+  /* 收起/展开按钮 */
+  .side-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; margin-top: 10px;
+    background: none; border: 1px solid var(--line); color: var(--text-dim);
+    font-family: var(--mono); font-size: 12.5px; padding: 8px 0; border-radius: 8px;
+    cursor: pointer; transition: all .15s ease;
+  }
+  .side-toggle:hover { color: var(--accent); border-color: var(--accent-dim); }
+  .side.collapsed .side-toggle { width: 34px; margin: 10px auto 0; }
+  .side.collapsed .side-toggle .t { display: none; }
+
+  /* ============ 主区 ============ */
+  .main { min-width: 0; }
+  .m-top {
+    display: flex; align-items: center; gap: 14px; height: 56px;
+    padding: 0 26px; border-bottom: 1px solid var(--line);
+    background: rgba(10,12,16,.7); backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 30;
+  }
+  .m-top .bc { font-size: 13px; color: var(--muted); }
+  .m-top .bc b { color: var(--accent); font-weight: 400; }
+  .m-top .search {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 12px; width: 240px;
+  }
+  .m-top .search input { background: none; border: none; outline: none; color: var(--text); font-family: var(--mono); font-size: 13px; width: 100%; }
+  .m-top .search input::placeholder { color: var(--muted); }
+  .m-top .search:focus-within { border-color: var(--accent-dim); box-shadow: 0 0 0 1px rgba(255,191,0,.15); }
+  .m-top .user { display: flex; align-items: center; gap: 9px; }
+  .m-top .user .av {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--violet);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;
+  }
+  .m-top .user .un { font-size: 12.5px; color: var(--text-dim); }
+
+  .content { padding: 26px; }
+
+  /* ============ 视图切换 ============ */
+  .view { display: none; }
+  .view.on { display: block; }
+
+  /* ============ 通用组件 ============ */
+  .panel { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .panel-hd {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 16px; background: var(--surface);
+    border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  .panel-hd .t { color: var(--text); }
+  .panel-hd .t::before { content: "# "; color: var(--accent); }
+  .panel-hd .r { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .panel-bd { padding: 16px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--mono); font-size: 13px; text-decoration: none;
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line-strong);
+    color: var(--text); background: transparent; cursor: pointer; transition: all .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); color: #0a0c10; font-weight: 600; border-color: var(--accent); box-shadow: 0 0 18px rgba(255,191,0,.2); }
+  .btn.primary:hover { box-shadow: 0 0 28px rgba(255,191,0,.35); }
+  .btn.ghost:hover { border-color: var(--accent-dim); color: var(--accent); }
+  .btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+  .pill {
+    font-size: 11px; padding: 2px 10px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--text-dim);
+  }
+  .pill.pub { color: var(--accent); border-color: rgba(255,191,0,.4); background: rgba(255,191,0,.07); }
+  .pill.draft { color: var(--text-dim); }
+  .pill.del { color: var(--danger); border-color: rgba(255,107,107,.4); }
+
+  /* ============ 仪表盘 ============ */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .stat {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px 18px 16px; transition: all .18s ease;
+  }
+  .stat:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .stat .num { font-size: 26px; font-weight: 700; letter-spacing: -1px; }
+  .stat .num em { font-style: normal; color: var(--accent); }
+  .stat .delta { font-size: 11.5px; margin-top: 6px; }
+  .stat .delta.up { color: var(--accent); }
+  .stat .delta.flat { color: var(--muted); }
+
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.tbl th {
+    text-align: left; padding: 10px 14px; color: var(--muted);
+    border-bottom: 1px solid var(--line-strong); font-weight: 400; font-size: 12px;
+    white-space: nowrap;
+  }
+  table.tbl td { padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--text-dim); }
+  table.tbl tr:hover td { background: var(--surface); color: var(--text); }
+  table.tbl .ttl { color: var(--text); }
+  table.tbl tr:hover .ttl { color: var(--accent); }
+  table.tbl .act a { color: var(--text-dim); text-decoration: none; margin-right: 12px; font-size: 12.5px; }
+  table.tbl .act a:hover { color: var(--accent); }
+  table.tbl .act a.del:hover { color: var(--danger); }
+
+  .dash-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
+  @media (max-width: 1000px) { .dash-row { grid-template-columns: 1fr; } }
+
+  /* 简版热度条 */
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; padding: 8px 4px 0; }
+  .bar { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 4px 4px 0 0; position: relative; transition: all .15s; }
+  .bar:hover { background: rgba(255,191,0,.12); border-color: var(--accent-dim); }
+  .bar .v { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--accent); opacity: 0; transition: opacity .15s; }
+  .bar:hover .v { opacity: 1; }
+  .bar-lbl { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10.5px; color: var(--muted); }
+
+  /* ============ 文章管理 ============ */
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar .f {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 12px; font-family: var(--mono); font-size: 12.5px;
+    color: var(--text-dim); cursor: pointer; transition: all .15s;
+  }
+  .toolbar .f:hover { border-color: var(--line-strong); color: var(--text); }
+  .toolbar .f.on { border-color: var(--accent-dim); color: var(--accent); background: rgba(255,191,0,.06); }
+
+  /* ============ 写文章 ============ */
+  .editor-grid { display: grid; grid-template-columns: 1fr 280px; gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .editor-grid { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 16px; }
+  .field .lb { display: block; font-size: 12px; color: var(--muted); margin-bottom: 7px; letter-spacing: .06em; }
+  .field input[type="text"], .field textarea {
+    width: 100%; background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 8px; color: var(--text); font-family: var(--mono);
+    font-size: 13.5px; padding: 10px 14px; outline: none; transition: all .15s;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--accent-dim); box-shadow: 0 0 0 1px rgba(255,191,0,.15); }
+  .field input::placeholder, .field textarea::placeholder { color: var(--muted); }
+  .field .title-input { font-size: 19px; font-weight: 600; padding: 13px 16px; }
+
+  .md-toolbar {
+    display: flex; gap: 2px; padding: 7px 10px; background: var(--surface);
+    border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  }
+  .md-toolbar button {
+    background: none; border: none; color: var(--text-dim); font-family: var(--mono);
+    font-size: 12.5px; padding: 5px 9px; border-radius: 6px; cursor: pointer; transition: all .12s;
+  }
+  .md-toolbar button:hover { color: var(--accent); background: rgba(255,191,0,.07); }
+  .md-toolbar .sep { width: 1px; background: var(--line); margin: 4px 6px; }
+
+  .editor-body { position: relative; }
+  .editor-body textarea { min-height: 340px; resize: vertical; border-radius: 0 0 10px 10px; border-top: none; line-height: 1.8; }
+  .editor-body .word-count { position: absolute; right: 14px; bottom: 12px; font-size: 11.5px; color: var(--muted); }
+
+  .side-panel .row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  .side-panel .row:last-child { border-bottom: none; }
+  .side-panel .row .k { color: var(--muted); }
+  .side-panel .row .v { color: var(--text-dim); }
+  .side-panel .row .v.gold { color: var(--accent); }
+  .seg { display: flex; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 3px; }
+  .seg button {
+    flex: 1; background: none; border: none; color: var(--text-dim);
+    font-family: var(--mono); font-size: 12.5px; padding: 6px 0; border-radius: 6px; cursor: pointer; transition: all .12s;
+  }
+  .seg button.on { background: var(--accent); color: #0a0c10; font-weight: 600; }
+  .btn-block { width: 100%; justify-content: center; margin-top: 14px; }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+  .hint code { color: var(--accent-dim); }
+
+  /* 提示条 */
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--surface); border: 1px solid var(--accent-dim); border-radius: 8px;
+    padding: 11px 22px; font-size: 13px; color: var(--text);
+    box-shadow: 0 0 24px rgba(255,191,0,.15); opacity: 0; transition: all .25s ease; z-index: 99;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast b { color: var(--accent); }
+
+  /* ============ 评论管理 ============ */
+  .pill.pending { color: #f5c542; border-color: rgba(245,197,66,.4); background: rgba(245,197,66,.07); }
+  .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; margin-top: 9px; }
+  .comment-row { display: flex; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--line); transition: all .22s ease; }
+  .comment-row:last-child { border-bottom: none; }
+  .comment-row:hover { background: var(--surface); }
+  .comment-row.removing { opacity: 0; transform: translateX(26px); }
+  .comment-row .av {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+    background: var(--line-strong); color: var(--text);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;
+  }
+  .comment-mid { flex: 1; min-width: 0; }
+  .comment-mid .who { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .comment-mid .who b { color: var(--text); font-weight: 600; }
+  .comment-mid .txt { margin: 8px 0; font-size: 14px; color: var(--text); line-height: 1.7; }
+  .comment-mid .post-ref { font-size: 12px; color: var(--muted); }
+  .comment-mid .post-ref a { color: var(--text-dim); text-decoration: none; }
+  .comment-mid .post-ref a:hover { color: var(--accent); }
+  .comment-ops { display: flex; flex-direction: column; gap: 7px; align-items: stretch; flex-shrink: 0; }
+  .cop {
+    font-family: var(--mono); font-size: 12px; padding: 5px 14px; border-radius: 6px;
+    border: 1px solid var(--line-strong); background: none; color: var(--text-dim);
+    cursor: pointer; transition: all .12s ease;
+  }
+  .cop:hover { color: var(--accent); border-color: var(--accent-dim); }
+  .cop.ok:hover { color: #0a0c10; background: var(--accent); border-color: var(--accent); }
+  .cop.del:hover { color: var(--danger); border-color: var(--danger); }
+
+  /* ============ 用户管理 ============ */
+  .user-av {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .u1 { background: #1d2440; color: #8b7cf6; }
+  .u2 { background: #13263a; color: #64d2ff; }
+  .u3 { background: #33250f; color: #f5c542; }
+  .u4 { background: #331320; color: #ff7f8a; }
+  .u5 { background: #20242b; color: #8b96a5; }
+  .pill.admin { color: var(--accent); border-color: rgba(255,191,0,.4); background: rgba(255,191,0,.07); }
+  table.tbl td .u-cell { display: flex; align-items: center; gap: 10px; }
+  .u-cell .un { color: var(--text); }
+  .u-cell .ue { font-size: 11.5px; color: var(--muted); }
+
+  /* ============ 我的评论 ============ */
+  .comment-row .av.me {
+    background: rgba(255,191,0,.15); color: var(--accent);
+    border: 1px solid rgba(255,191,0,.3);
+  }
+  .reply-ref {
+    font-size: 12.5px; color: var(--muted); background: var(--surface);
+    border-left: 2px solid var(--line-strong); padding: 6px 12px; margin-bottom: 8px;
+    border-radius: 0 6px 6px 0;
+  }
+  .reply-ref b { color: var(--text-dim); font-weight: 400; }
+  .reply-ref .q { color: var(--text-dim); }
+  #cmt-tip { padding: 9px 18px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--text-dim); display: none; }
+  #cmt-tip b { color: var(--accent); }
+
+  /* ============ 标签管理 ============ */
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 18px; }
+  .tc {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; color: var(--text-dim);
+    transition: all .15s ease; cursor: pointer;
+  }
+  .tc:hover { border-color: var(--accent-dim); color: var(--accent); transform: translateY(-2px); }
+  .tc .n { color: var(--accent); font-weight: 600; font-size: 12px; }
+  .tc.big { font-size: 15px; padding: 8px 18px; }
+  .tc.small { font-size: 11.5px; padding: 4px 10px; }
+  .tag-name { color: var(--accent); }
+  .tag-name::before { content: "# "; color: var(--muted); }
+
+  /* ============ 弹窗 ============ */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(5,6,10,.72); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-mask.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 400px;
+    background: var(--bg-soft); border: 1px solid var(--line-strong); border-radius: 12px;
+    overflow: hidden; box-shadow: 0 0 40px rgba(255,191,0,.12), 0 24px 60px rgba(0,0,0,.6);
+    animation: modal-in .2s ease;
+  }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+  .modal-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .modal-bar .modal-ttl { color: var(--muted); font-size: 12px; margin-left: 6px; flex: 1; }
+  .modal-x { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 14px; padding: 2px 8px; border-radius: 6px; transition: all .15s; }
+  .modal-x:hover { color: var(--danger); }
+  .modal-body { padding: 20px 20px 18px; }
+  .modal-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; letter-spacing: .06em; }
+  .modal-body input {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    color: var(--text); font-family: var(--mono); font-size: 14px; padding: 10px 14px;
+    outline: none; transition: all .15s;
+  }
+  .modal-body input:focus { border-color: var(--accent-dim); box-shadow: 0 0 0 1px rgba(255,191,0,.15); }
+  .modal-body input::placeholder { color: var(--muted); }
+  .modal-hint { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.7; }
+  .modal-err {
+    display: none; font-size: 12.5px; color: var(--danger);
+    background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.35);
+    border-radius: 8px; padding: 8px 12px; margin-top: 10px;
+  }
+  .modal-err.show { display: block; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+  /* ============ 设置 ============ */
+  .st-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 13px 18px; border-bottom: 1px solid var(--line); }
+  .st-row:last-child { border-bottom: none; }
+  .st-row .k { font-size: 14px; color: var(--text); }
+  .st-row .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .st-row .c { display: flex; align-items: center; gap: 10px; }
+  .st-row input[type="text"], .st-row select {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 6px;
+    color: var(--text); font-family: var(--mono); font-size: 13px; padding: 7px 12px; outline: none; width: 240px;
+  }
+  .st-row input:focus, .st-row select:focus { border-color: var(--accent-dim); }
+  .st-row select option { background: var(--surface); }
+  .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+  .switch input { display: none; }
+  .switch .tr { position: absolute; inset: 0; background: var(--line-strong); border-radius: 999px; transition: background .2s; cursor: pointer; }
+  .switch input:checked + .tr { background: var(--accent); box-shadow: 0 0 10px rgba(255,191,0,.35); }
+  .switch .tr::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+    border-radius: 50%; background: #e8ecf2; transition: left .2s;
+  }
+  .switch input:checked + .tr::after { left: 20px; background: #0a0c10; }
+  .st-sec-ttl { font-size: 12px; color: var(--muted); letter-spacing: .12em; margin: 24px 0 10px; padding-left: 2px; }
+  .color-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cs { width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(255,255,255,.14); }
+
+  @media (max-width: 800px) {
+    .shell { grid-template-columns: 64px 1fr; }
+    .side .brand .bn, .side .brand .bs, .side a.nav span.t, .side .g, .side-foot { display: none; }
+    .side a.nav { justify-content: center; }
+    .side a.nav .ic { margin: 0; }
+    .side-toggle .t { display: none; }
+    .side-toggle { width: 34px; margin: 10px auto 0; }
+    .m-top .search { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="shell">
+
+  <!-- ============ 侧边栏 ============ -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div><div class="bn">suhua.site</div><div class="bs">admin v1.0</div></div>
+    </div>
+    <div class="g">// 管理</div>
+    <a class="nav on" data-view="dash" title="仪表盘"><span class="ic">▤</span><span class="t">仪表盘</span></a>
+    <a class="nav" data-view="posts" title="文章管理"><span class="ic">☰</span><span class="t">文章管理</span></a>
+    <a class="nav" data-view="editor" title="写文章"><span class="ic">+</span><span class="t">写文章</span></a>
+    <div class="g">// 我的</div>
+    <a class="nav" data-view="mycomments" title="我的评论"><span class="ic">❝</span><span class="t">我的评论</span></a>
+    <div class="g">// 系统</div>
+    <a class="nav" data-view="tags" title="标签管理"><span class="ic">#</span><span class="t">标签管理</span></a>
+    <a class="nav" data-view="comments" title="评论管理"><span class="ic">✎</span><span class="t">评论管理</span></a>
+    <a class="nav" data-view="users" title="用户管理"><span class="ic">☺</span><span class="t">用户管理</span></a>
+    <a class="nav" data-view="settings" title="设置"><span class="ic">⚙</span><span class="t">设置</span></a>
+    <button class="side-toggle" id="side-toggle" title="收起侧栏"><span class="t">« 收起</span></button>
+    <div class="side-foot">v1.0.3 · <a href="./index.html">查看站点 →</a> · <a href="#" id="side-logout" style="color:var(--danger)">退出</a></div>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <div class="main">
+
+    <div class="m-top">
+      <span class="bc">admin <b>~/dashboard</b></span>
+      <div class="search"><span style="color:var(--muted)">⌕</span><input placeholder="搜索文章、标签…" /></div>
+      <div class="user"><div class="av">SU</div><span class="un">suhua</span></div>
+    </div>
+
+    <div class="content">
+
+      <!-- ============ 视图 1：仪表盘 ============ -->
+      <section class="view on" id="view-dash">
+        <div class="stat-grid">
+          <div class="stat"><div class="lbl">已发布文章</div><div class="num"><em>42</em></div><div class="delta up">▲ 本月 +3</div></div>
+          <div class="stat"><div class="lbl">草稿箱</div><div class="num">6</div><div class="delta flat">— 等待打磨</div></div>
+          <div class="stat"><div class="lbl">评论总数</div><div class="num">128</div><div class="delta flat">— 暂未开放</div></div>
+          <div class="stat"><div class="lbl">近 30 日访问</div><div class="num"><em>12.4</em>k</div><div class="delta up">▲ 8.2%</div></div>
+        </div>
+
+        <div class="dash-row">
+          <div class="panel">
+            <div class="panel-hd"><span class="t">最近文章</span><span class="r">最新 5 条</span></div>
+            <table class="tbl">
+              <thead><tr><th>标题</th><th>状态</th><th>日期</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td class="ttl">用 Rust 重写我的博客引擎之后，我学到了这些</td><td><span class="pill pub">已发布</span></td><td>2026-08-21</td><td class="act"><a href="#">编辑</a><a href="./post.html">查看</a></td></tr>
+                <tr><td class="ttl">从零实现一个 KV 存储：LSM-Tree 入门指南</td><td><span class="pill pub">已发布</span></td><td>2026-08-02</td><td class="act"><a href="#">编辑</a><a href="#">查看</a></td></tr>
+                <tr><td class="ttl">终端美学：为什么我依然痴迷 ASCII 与命令行界面</td><td><span class="pill pub">已发布</span></td><td>2026-07-14</td><td class="act"><a href="#">编辑</a><a href="#">查看</a></td></tr>
+                <tr><td class="ttl">CSS 网格的隐形秩序：一个排版实验</td><td><span class="pill draft">草稿</span></td><td>2026-07-02</td><td class="act"><a href="#">编辑</a></td></tr>
+                <tr><td class="ttl">把 API 设计得恰到好处：命名、一致性与最小惊讶原则</td><td><span class="pill pub">已发布</span></td><td>2026-06-09</td><td class="act"><a href="#">编辑</a><a href="#">查看</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-hd"><span class="t">访问趋势</span><span class="r">近 7 日 PV</span></div>
+              <div class="panel-bd">
+                <div class="bars" id="bars"></div>
+                <div class="bar-lbl"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+              </div>
+            </div>
+            <div class="panel" style="margin-top:18px">
+              <div class="panel-hd"><span class="t">快捷操作</span></div>
+              <div class="panel-bd" style="display:flex;gap:10px;flex-wrap:wrap">
+                <a class="btn primary" href="#" onclick="switchView('editor');return false;">+ 写文章</a>
+                <a class="btn ghost" href="#" onclick="switchView('posts');return false;">管理文章</a>
+                <a class="btn ghost" href="./index.html" target="_blank">预览站点</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 2：文章管理 ============ -->
+      <section class="view" id="view-posts">
+        <div class="toolbar">
+          <span class="f on" data-pf="all">全部 48</span>
+          <span class="f" data-pf="pub">已发布 42</span>
+          <span class="f" data-pf="draft">草稿 6</span>
+          <a class="btn primary" style="margin-left:auto" href="#" onclick="switchView('editor');return false;">+ 新建文章</a>
+        </div>
+
+        <div class="panel">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>标题</th><th>标签</th><th>状态</th><th>发布日期</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr data-pst="pub"><td>01</td><td class="ttl">用 Rust 重写我的博客引擎之后，我学到了这些</td><td><span class="pill">rust</span> <span class="pill">wasm</span></td><td><span class="pill pub">已发布</span></td><td>2026-08-21</td><td class="act"><a href="#">编辑</a><a href="#">查看</a><a class="del" href="#">删除</a></td></tr>
+              <tr data-pst="pub"><td>02</td><td class="ttl">从零实现一个 KV 存储：LSM-Tree 入门指南</td><td><span class="pill">go</span> <span class="pill">存储</span></td><td><span class="pill pub">已发布</span></td><td>2026-08-02</td><td class="act"><a href="#">编辑</a><a href="#">查看</a><a class="del" href="#">删除</a></td></tr>
+              <tr data-pst="pub"><td>03</td><td class="ttl">终端美学：为什么我依然痴迷 ASCII 与命令行界面</td><td><span class="pill">设计</span> <span class="pill">terminal</span></td><td><span class="pill pub">已发布</span></td><td>2026-07-14</td><td class="act"><a href="#">编辑</a><a href="#">查看</a><a class="del" href="#">删除</a></td></tr>
+              <tr data-pst="draft"><td>04</td><td class="ttl">CSS 网格的隐形秩序：一个排版实验</td><td><span class="pill">css</span></td><td><span class="pill draft">草稿</span></td><td>—</td><td class="act"><a href="#">编辑</a><a class="del" href="#">删除</a></td></tr>
+              <tr data-pst="pub"><td>05</td><td class="ttl">把 API 设计得恰到好处</td><td><span class="pill">api</span> <span class="pill">架构</span></td><td><span class="pill pub">已发布</span></td><td>2026-06-09</td><td class="act"><a href="#">编辑</a><a href="#">查看</a><a class="del" href="#">删除</a></td></tr>
+              <tr data-pst="draft"><td>06</td><td class="ttl">从零实现一个 KV 存储：LSM-Tree 入门指南</td><td><span class="pill">go</span></td><td><span class="pill draft">草稿</span></td><td>—</td><td class="act"><a href="#">编辑</a><a class="del" href="#">删除</a></td></tr>
+            </tbody>
+          </table>
+          <div style="padding:14px 16px;display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)">
+            <span style="color:var(--accent)">‹</span><span class="pill pub">1</span><span class="pill">2</span><span class="pill">3</span><span style="color:var(--muted)">…</span><span class="pill">8</span><span style="color:var(--accent)">›</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 3：写文章 ============ -->
+      <section class="view" id="view-editor">
+        <div class="editor-grid">
+          <div>
+            <div class="panel">
+              <div class="panel-hd"><span class="t">正文 Markdown</span><span class="r">自动保存 · 2 分钟前</span></div>
+              <div class="md-toolbar">
+                <button>B</button><button><i>I</i></button><button>CODE</button><button>QUOTE</button><button>LINK</button><button>IMG</button>
+                <span class="sep"></span>
+                <button>H1</button><button>H2</button><button>H3</button>
+                <span class="sep"></span>
+                <button>UL</button><button>OL</button><button>TABLE</button>
+              </div>
+              <div class="editor-body">
+                <textarea id="md-editor">## 为什么要重写
+
+旧引擎是四年前随手搭的……这次重写，我学到的第一件事是：
+
+> **快，只是顺带的结果。**
+
+### 关键收益
+
+- 单二进制部署
+- 构建更快
+- 内存可控
+
+```rust
+fn render(post: &Post) -> String { ... }
+```</textarea>
+                <span class="word-count">共 <span id="wc">0</span> 字</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-panel">
+            <div class="panel" style="margin-bottom:16px">
+              <div class="panel-hd"><span class="t">发布设置</span></div>
+              <div class="panel-bd">
+                <div class="field">
+                  <label class="lb">文章标题</label>
+                  <input class="title-input" type="text" value="用 Rust 重写我的博客引擎之后，我学到了这些" />
+                </div>
+                <div class="field">
+                  <label class="lb">URL 别名 slug</label>
+                  <input type="text" value="rust-rewrite-blog-engine" />
+                </div>
+                <div class="field">
+                  <label class="lb">标签（逗号分隔）</label>
+                  <input type="text" value="rust, wasm, 性能" />
+                </div>
+                <div class="row"><span class="k">状态</span>
+                  <div class="seg" style="width:130px">
+                    <button class="on">发布</button><button>草稿</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-hd"><span class="t">发布信息</span></div>
+              <div class="panel-bd">
+                <div class="row"><span class="k">创建时间</span><span class="v">2026-08-21 10:32</span></div>
+                <div class="row"><span class="k">上次编辑</span><span class="v">刚刚</span></div>
+                <div class="row"><span class="k">预计阅读</span><span class="v gold">≈ 12 min</span></div>
+                <button class="btn primary btn-block" id="btn-publish">发布文章</button>
+                <div class="hint">提示：发布即对外可见。<code>slug</code> 建议使用英文小写 + 连字符。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 4：评论管理 ============ -->
+      <section class="view" id="view-comments">
+        <div class="toolbar">
+          <span class="f on" data-cf="all">全部 128</span>
+          <span class="f" data-cf="pending">待审核 12</span>
+          <span class="f" data-cf="pub">已通过 98</span>
+          <span class="f" data-cf="denied">已拒绝 18</span>
+          <div style="margin-left:auto;display:flex;gap:10px">
+            <button class="btn ghost" id="batch-ok">批量通过</button>
+            <button class="btn danger" id="batch-del">批量删除</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hd"><span class="t">全部评论</span><span class="r">按时间倒序 · 数据实时读写</span></div>
+          <div id="cmt-tip"></div>
+          <div id="comment-list"></div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 5：用户管理 ============ -->
+      <section class="view" id="view-users">
+        <div class="toolbar">
+          <span class="f on" data-uf="all">全部用户 128</span>
+          <span class="f" data-uf="active">活跃 67</span>
+          <span class="f" data-uf="banned">封禁 3</span>
+          <span class="f" data-uf="admin">管理员 1</span>
+          <div style="margin-left:auto"><button class="btn primary">+ 邀请用户</button></div>
+        </div>
+
+        <div class="panel">
+          <table class="tbl">
+            <thead><tr><th>用户</th><th>角色</th><th>评论数</th><th>注册时间</th><th>最近活跃</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr data-uf="admin">
+                <td><div class="u-cell"><div class="user-av u1">SU</div><div><div class="un">suhua</div><div class="ue">suhua@admin.dev</div></div></div></td>
+                <td><span class="pill admin">管理员</span></td>
+                <td>42</td>
+                <td>2022-01-15</td>
+                <td>刚刚</td>
+                <td><span class="pill pub st">正常</span></td>
+                <td class="act"><span style="font-size:12px;color:var(--muted)">本人</span></td>
+              </tr>
+              <tr data-uf="active">
+                <td><div class="u-cell"><div class="user-av u2">张</div><div><div class="un">张三疯</div><div class="ue">zhangsanfeng@example.com</div></div></div></td>
+                <td><span class="pill st">普通用户</span></td>
+                <td>128</td>
+                <td>2024-03-12</td>
+                <td>2 小时前</td>
+                <td><span class="pill pub st">正常</span></td>
+                <td class="act"><a href="#" class="view-comments" data-user="张三疯">评论</a><a href="#" class="to-admin">设管理员</a><a href="#" class="to-ban">封禁</a></td>
+              </tr>
+              <tr data-uf="active">
+                <td><div class="u-cell"><div class="user-av u3">L</div><div><div class="un">luna-dev</div><div class="ue">luna@example.com</div></div></div></td>
+                <td><span class="pill st">普通用户</span></td>
+                <td>64</td>
+                <td>2025-06-01</td>
+                <td>昨天</td>
+                <td><span class="pill pub st">正常</span></td>
+                <td class="act"><a href="#" class="view-comments" data-user="luna-dev">评论</a><a href="#" class="to-admin">设管理员</a><a href="#" class="to-ban">封禁</a></td>
+              </tr>
+              <tr data-uf="active">
+                <td><div class="u-cell"><div class="user-av u4">P</div><div><div class="un">peach</div><div class="ue">peach@example.com</div></div></div></td>
+                <td><span class="pill st">普通用户</span></td>
+                <td>12</td>
+                <td>2026-02-18</td>
+                <td>3 天前</td>
+                <td><span class="pill pub st">正常</span></td>
+                <td class="act"><a href="#" class="view-comments" data-user="peach">评论</a><a href="#" class="to-admin">设管理员</a><a href="#" class="to-ban">封禁</a></td>
+              </tr>
+              <tr data-uf="active">
+                <td><div class="u-cell"><div class="user-av u5">老</div><div><div class="un">老白</div><div class="ue">laobai@example.com</div></div></div></td>
+                <td><span class="pill st">普通用户</span></td>
+                <td>9</td>
+                <td>2025-11-30</td>
+                <td>5 天前</td>
+                <td><span class="pill pub st">正常</span></td>
+                <td class="act"><a href="#" class="view-comments" data-user="老白">评论</a><a href="#" class="to-admin">设管理员</a><a href="#" class="to-ban">封禁</a></td>
+              </tr>
+              <tr data-uf="banned">
+                <td><div class="u-cell"><div class="user-av u5">B</div><div><div class="un">spam_bot_88</div><div class="ue">spam@example.com</div></div></div></td>
+                <td><span class="pill st">普通用户</span></td>
+                <td>0</td>
+                <td>2026-08-19</td>
+                <td>—</td>
+                <td><span class="pill del st">封禁</span></td>
+                <td class="act"><a href="#" class="view-comments" data-user="spam_bot_88">评论</a><a href="#" class="to-ban">解除封禁</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 视图 6：我的评论 ============ -->
+      <section class="view" id="view-mycomments">
+        <div class="toolbar">
+          <span class="f on" data-mf="all">全部 36</span>
+          <span class="f" data-mf="pub">已发布 28</span>
+          <span class="f" data-mf="draft">草稿 8</span>
+          <div style="margin-left:auto;font-size:12.5px;color:var(--muted)">我是博主，这里是我发出的全部评论与回复</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hd"><span class="t">我的评论</span><span class="r">按时间倒序</span></div>
+          <div id="mycomment-list">
+
+            <div class="comment-row" data-mst="pub">
+              <div class="av me">SU</div>
+              <div class="comment-mid">
+                <div class="who"><b>suhua（博主）</b><span>·</span><span>2026-08-23 10:30</span><span class="pill pub st">已发布</span></div>
+                <div class="reply-ref"><b>回复 @peach：</b><span class="q">"能不能单独写一篇讲讲构建缓存的设计？"</span></div>
+                <div class="txt">缓存设计已经排进写作队列了，标题暂定《构建缓存从零到一》，请期待。</div>
+                <div class="post-ref">评论于 <a href="./post.html">用 Rust 重写我的博客引擎之后，我学到了这些</a></div>
+              </div>
+              <div class="comment-ops"><button class="cop mc-edit">编辑</button><button class="cop del mc-del">删除</button></div>
+            </div>
+
+            <div class="comment-row" data-mst="pub">
+              <div class="av me">SU</div>
+              <div class="comment-mid">
+                <div class="who"><b>suhua（博主）</b><span>·</span><span>2026-08-22 15:02</span><span class="pill pub st">已发布</span></div>
+                <div class="reply-ref"><b>回复 @张三疯：</b><span class="q">"『快是结果，不是目的』，受教。"</span></div>
+                <div class="txt">确实如此。删掉不需要的代码，比优化现有的代码更有效。</div>
+                <div class="post-ref">评论于 <a href="./post.html">用 Rust 重写我的博客引擎之后，我学到了这些</a></div>
+              </div>
+              <div class="comment-ops"><button class="cop mc-edit">编辑</button><button class="cop del mc-del">删除</button></div>
+            </div>
+
+            <div class="comment-row" data-mst="pub">
+              <div class="av me">SU</div>
+              <div class="comment-mid">
+                <div class="who"><b>suhua（博主）</b><span>·</span><span>2026-08-22 10:05</span><span class="pill pub st">已发布</span></div>
+                <div class="reply-ref"><b>回复 @luna-dev：</b><span class="q">"TLS 证书和自动续期是怎么处理的？"</span></div>
+                <div class="txt">用的是 certbot 自动续期 + 单二进制里挂 ACME 钩子，改天单独写一篇部署篇。</div>
+                <div class="post-ref">评论于 <a href="./post.html">用 Rust 重写我的博客引擎之后，我学到了这些</a></div>
+              </div>
+              <div class="comment-ops"><button class="cop mc-edit">编辑</button><button class="cop del mc-del">删除</button></div>
+            </div>
+
+            <div class="comment-row" data-mst="pub">
+              <div class="av me">SU</div>
+              <div class="comment-mid">
+                <div class="who"><b>suhua（博主）</b><span>·</span><span>2026-08-21 22:10</span><span class="pill pub st">已发布</span></div>
+                <div class="reply-ref"><b>回复 @somedev：</b><span class="q">"已 star，期待更多系统向的文章。"</span></div>
+                <div class="txt">感谢 star！下一篇就写 Compaction 专题，敬请期待。</div>
+                <div class="post-ref">评论于 <a href="#">终端美学：为什么我依然痴迷 ASCII 与命令行界面</a></div>
+              </div>
+              <div class="comment-ops"><button class="cop mc-edit">编辑</button><button class="cop del mc-del">删除</button></div>
+            </div>
+
+            <div class="comment-row" data-mst="draft">
+              <div class="av me">SU</div>
+              <div class="comment-mid">
+                <div class="who"><b>suhua（博主）</b><span>·</span><span>2026-08-24 09:12</span><span class="pill draft st">草稿</span></div>
+                <div class="reply-ref"><b>回复 @老白：</b><span class="q">"期待后续的 Compaction 专题。"</span></div>
+                <div class="txt">（未完成）关于 Compaction 专题的结构：Level 0 flush → minor/major compaction → 写放大与读放大的权衡…</div>
+                <div class="post-ref">评论于 <a href="#">从零实现一个 KV 存储：LSM-Tree 入门指南</a></div>
+              </div>
+              <div class="comment-ops"><button class="cop mc-edit">编辑</button><button class="cop del mc-del">删除</button></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 7：标签管理 ============ -->
+      <section class="view" id="view-tags">
+        <div class="toolbar">
+          <span class="f on" id="tags-count">全部 10</span>
+          <span class="f">按文章数排序</span>
+          <div style="margin-left:auto"><button class="btn primary" id="add-tag-btn">+ 新建标签</button></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:18px">
+          <div class="panel-hd"><span class="t">标签云</span><span class="r">字号代表文章数 · 点击标签可编辑</span></div>
+          <div class="tag-cloud" id="tag-cloud"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hd"><span class="t">标签列表</span><span class="r" id="tags-meta"></span></div>
+          <table class="tbl" id="tag-tbl">
+            <thead><tr><th>标签</th><th>文章数</th><th>最近使用</th><th>创建时间</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 视图 8：设置 ============ -->
+      <section class="view" id="view-settings">
+        <div class="st-sec-ttl">// 站点信息</div>
+        <div class="panel">
+          <div class="st-row"><div><div class="k">站点名称</div><div class="d">显示在浏览器标签页与页脚</div></div><div class="c"><input type="text" value="suhua.site" /></div></div>
+          <div class="st-row"><div><div class="k">站点描述</div><div class="d">用于 SEO 与社交分享卡片</div></div><div class="c"><input type="text" value="极简终端风个人博客 · 鎏金配色" /></div></div>
+          <div class="st-row"><div><div class="k">站点语言</div><div class="d">影响阅读时长估算与搜索索引</div></div><div class="c"><select><option selected>中文 (zh-CN)</option><option>English</option></select></div></div>
+          <div class="st-row"><div><div class="k">时区</div></div><div class="c"><select><option selected>Asia/Shanghai (UTC+8)</option></select></div></div>
+        </div>
+
+        <div class="st-sec-ttl">// 主题与配色</div>
+        <div class="panel">
+          <div class="st-row">
+            <div><div class="k">配色方案</div><div class="d">鎏金终端 · suhua-molten-gold（已锁定，见配色方案说明）</div></div>
+            <div class="c"><div class="color-swatches">
+              <span class="cs" style="background:#0a0c10" title="--bg"></span>
+              <span class="cs" style="background:#ffbf00" title="--accent 鎏金"></span>
+              <span class="cs" style="background:#cc9a00" title="--accent-dim"></span>
+              <span class="cs" style="background:#8b7cf6" title="--violet"></span>
+              <span class="cs" style="background:#cdd6e0" title="--text"></span>
+              <span class="cs" style="background:#5b6676" title="--muted"></span>
+            </div></div>
+          </div>
+          <div class="st-row"><div><div class="k">主题模式</div><div class="d">深色（方案内置，浅色暂不支持）</div></div><div class="c"><span class="pill pub">深色</span></div></div>
+          <div class="st-row"><div><div class="k">发光元素上限</div><div class="d">按方案规范同一屏 ≤ 3 个</div></div><div class="c"><span class="pill">3 个（固定）</span></div></div>
+        </div>
+
+        <div class="st-sec-ttl">// 评论设置</div>
+        <div class="panel">
+          <div class="st-row"><div><div class="k">开启评论</div><div class="d">允许访客在文章下留言</div></div><div class="c"><label class="switch"><input type="checkbox" checked /><span class="tr"></span></label></div></div>
+          <div class="st-row"><div><div class="k">新评论需审核</div><div class="d">通过前不对外展示</div></div><div class="c"><label class="switch"><input type="checkbox" checked /><span class="tr"></span></label></div></div>
+          <div class="st-row"><div><div class="k">邮箱验证</div><div class="d">评论需验证邮箱，降低垃圾评论</div></div><div class="c"><label class="switch"><input type="checkbox" /><span class="tr"></span></label></div></div>
+        </div>
+
+        <div class="st-sec-ttl">// 通知</div>
+        <div class="panel">
+          <div class="st-row"><div><div class="k">新评论邮件通知</div></div><div class="c"><label class="switch"><input type="checkbox" checked /><span class="tr"></span></label></div></div>
+          <div class="st-row"><div><div class="k">每周数据摘要</div><div class="d">访问量、评论与订阅周报</div></div><div class="c"><label class="switch"><input type="checkbox" checked /><span class="tr"></span></label></div></div>
+        </div>
+
+        <div class="st-sec-ttl">// 数据与备份</div>
+        <div class="panel">
+          <div class="st-row"><div><div class="k">导出全部文章</div><div class="d">Markdown 打包下载</div></div><div class="c"><button class="btn ghost" onclick="showToast('⇣ 已导出 <b>Markdown</b> 包（示意）')">导出 .md</button></div></div>
+          <div class="st-row"><div><div class="k">导出站点数据</div><div class="d">文章 + 评论 + 用户（JSON）</div></div><div class="c"><button class="btn ghost" onclick="showToast('⇣ 已导出 <b>JSON</b> 备份（示意）')">导出 .json</button></div></div>
+          <div class="st-row"><div><div class="k">自动备份到 GitHub</div><div class="d">每次发布文章时触发</div></div><div class="c"><label class="switch"><input type="checkbox" checked /><span class="tr"></span></label></div></div>
+          <div class="st-row"><div><div class="k">上次备份</div></div><div class="c"><span class="pill">2026-08-30 11:42</span></div></div>
+        </div>
+
+        <div class="st-sec-ttl">// 危险区</div>
+        <div class="panel" style="border-color:rgba(255,107,107,.35)">
+          <div class="st-row"><div><div class="k">清空缓存</div><div class="d">重建全站静态缓存</div></div><div class="c"><button class="btn danger" onclick="showToast('⚠ <b>清空缓存</b>：需二次确认（示意）')">清空</button></div></div>
+          <div class="st-row"><div><div class="k">删除全部评论</div><div class="d">不可恢复，请先导出备份</div></div><div class="c"><button class="btn danger" onclick="showToast('⚠ <b>删除全部评论</b>：需二次确认（示意）')">删除</button></div></div>
+          <div class="st-row"><div><div class="k">注销站点</div><div class="d">彻底删除站点与全部数据</div></div><div class="c"><button class="btn danger" onclick="showToast('⚠ <b>注销站点</b>：需二次确认（示意）')">注销</button></div></div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:26px">
+          <button class="btn primary" onclick="showToast('✔ 设置已<b>保存</b>')">保存设置</button>
+          <button class="btn ghost" onclick="showToast('已<b>重置</b>为未保存状态')">放弃修改</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ 标签编辑弹窗 ============ -->
+<div class="modal-mask" id="tag-modal">
+  <div class="modal">
+    <div class="modal-bar">
+      <div class="tlights"><i></i><i></i><i></i></div>
+      <span class="modal-ttl" id="tag-modal-ttl">$ suhua.site/tags/edit</span>
+      <button class="modal-x" id="tag-modal-x" title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="modal-label" for="tag-name-input">标签名称 TAG NAME</label>
+      <input id="tag-name-input" type="text" placeholder="输入标签名" maxlength="20" autocomplete="off" />
+      <div class="modal-hint">重命名后，标签云与文章引用将同步更新（演示环境仅更新标签数据）。</div>
+      <div class="modal-err" id="tag-modal-err"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="tag-modal-cancel">取消</button>
+        <button class="btn primary" id="tag-modal-save">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div class="toast" id="toast">✔ 文章已<b>发布</b>，访问 <a href="./post.html" style="color:var(--accent)">/posts/rust-rewrite</a></div>
+
+<script src="./auth.js"></script>
+<script src="./comments.js"></script>
+<script>
+  // ---------- 工作台鉴权：未登录跳转登录页 ----------
+  if (!auth.isLoggedIn()) {
+    location.replace('./login.html?next=' + encodeURIComponent('./admin.html'));
+  } else {
+    var __s = auth.getSession();
+    var __un = document.querySelector('.m-top .un');
+    var __av = document.querySelector('.m-top .av');
+    if (__un && __s) __un.textContent = __s.name;
+    if (__av && __s) __av.textContent = __s.name.slice(0, 2).toUpperCase();
+    var __lo = document.getElementById('side-logout');
+    if (__lo) __lo.addEventListener('click', function (e) { e.preventDefault(); auth.logout(); });
+  }
+</script>
+
+<script>
+  // ---------- 侧边栏收起/展开 ----------
+  const sideEl = document.getElementById('side');
+  const sideToggle = document.getElementById('side-toggle');
+  function setSide(collapsed) {
+    sideEl.classList.toggle('collapsed', collapsed);
+    sideToggle.innerHTML = collapsed ? '<span class="t">»</span>' : '<span class="t">« 收起</span>';
+    sideToggle.title = collapsed ? '展开侧栏' : '收起侧栏';
+    localStorage.setItem('suhua.side', collapsed ? '1' : '0');
+  }
+  sideToggle.addEventListener('click', () => setSide(!sideEl.classList.contains('collapsed')));
+  setSide(localStorage.getItem('suhua.side') === '1');
+
+  // ---------- 视图切换 ----------
+  function switchView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+    document.querySelectorAll('.side a.nav').forEach(a => a.classList.remove('on'));
+    if (name !== 'none') {
+      document.getElementById('view-' + name).classList.add('on');
+      document.querySelector(`.side a.nav[data-view="${name}"]`).classList.add('on');
+      const labels = { dash: '仪表盘', posts: '文章管理', editor: '写文章', comments: '评论管理', users: '用户管理', mycomments: '我的评论', tags: '标签管理', settings: '设置' };
+      document.querySelector('.m-top .bc').innerHTML = 'admin <b>~/' + labels[name] + '</b>';
+    }
+  }
+  document.querySelectorAll('.side a.nav').forEach(a => {
+    a.addEventListener('click', () => switchView(a.dataset.view));
+  });
+
+  // ---------- 访问趋势条 ----------
+  const data = [320, 480, 390, 610, 540, 780, 950];
+  const max = Math.max(...data);
+  const bars = document.getElementById('bars');
+  data.forEach(v => {
+    const b = document.createElement('div');
+    b.className = 'bar';
+    b.style.height = (v / max * 100) + '%';
+    b.innerHTML = `<span class="v">${v}</span>`;
+    bars.appendChild(b);
+  });
+
+  // ---------- 字数统计 ----------
+  const ta = document.getElementById('md-editor');
+  const wc = document.getElementById('wc');
+  const count = () => wc.textContent = ta.value.replace(/\s/g, '').length;
+  ta.addEventListener('input', count); count();
+
+  // ---------- Toast ----------
+  function showToast(html) {
+    const t = document.getElementById('toast');
+    t.innerHTML = html;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // 发布按钮
+  document.getElementById('btn-publish').addEventListener('click', () => {
+    showToast('✔ 文章已<b>发布</b>，访问 <a href="./post.html" style="color:var(--accent)">/posts/rust-rewrite</a>');
+  });
+
+  // ---------- 评论管理（数据驱动，真实读写 localStorage） ----------
+  function esc(t) { return String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+  function av(name) { return (name || '?').trim().charAt(0).toUpperCase(); }
+  const STATUS_TEXT = { pub: '已通过', pending: '待审核', denied: '已拒绝' };
+  const STATUS_CLASS = { pub: 'pill pub st', pending: 'pill pending st', denied: 'pill del st' };
+  let currentCommentFilter = null; // 'all' | 'pending' | 'pub' | 'denied' | 用户名
+
+  function renderComments(filterUser) {
+    const list = comments.list();
+    const el = document.getElementById('comment-list');
+    // 更新统计
+    const cnt = { all: list.length, pub: 0, pending: 0, denied: 0 };
+    list.forEach(c => cnt[c.status]++);
+    document.querySelector('[data-cf="all"]').textContent = `全部 ${cnt.all}`;
+    document.querySelector('[data-cf="pending"]').textContent = `待审核 ${cnt.pending}`;
+    document.querySelector('[data-cf="pub"]').textContent = `已通过 ${cnt.pub}`;
+    document.querySelector('[data-cf="denied"]').textContent = `已拒绝 ${cnt.denied}`;
+
+    const rows = filterUser ? list.filter(c => c.name === filterUser) : list;
+    if (!rows.length) { el.innerHTML = '<div style="padding:32px;text-align:center;color:var(--muted);font-size:13px">暂无评论</div>'; return; }
+    el.innerHTML = rows.map(c => {
+      const isPost = c.post === 'rust-rewrite';
+      const postLink = isPost ? './post.html' : './project.html';
+      const postName = isPost ? '用 Rust 重写我的博客引擎之后，我学到了这些' : 'kvstore — 纯 Go 嵌入式键值存储';
+      return `<div class="comment-row" data-st="${c.status}" data-user="${esc(c.name)}" data-id="${c.id}">
+        <input type="checkbox" class="chk" />
+        <div class="av">${av(c.name)}</div>
+        <div class="comment-mid">
+          <div class="who"><b>${esc(c.name)}</b><span>${esc(c.email)}</span><span>·</span><span>${c.date}</span><span class="${STATUS_CLASS[c.status]}">${STATUS_TEXT[c.status]}</span></div>
+          <div class="txt">${esc(c.text)}</div>
+          <div class="post-ref">评论于 <a href="${postLink}">${postName}</a></div>
+        </div>
+        <div class="comment-ops">
+          ${c.status !== 'pub' ? `<button class="cop ok" data-id="${c.id}">${c.status === 'denied' ? '恢复' : '通过'}</button>` : ''}
+          <button class="cop" data-id="${c.id}">回复</button>
+          <button class="cop del" data-id="${c.id}">删除</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    el.querySelectorAll('.cop.ok').forEach(b => b.addEventListener('click', () => {
+      comments.setStatus(b.dataset.id, 'pub'); showToast('✔ 评论已<b>通过</b>'); renderComments(currentCommentFilter);
+    }));
+    el.querySelectorAll('.cop.del').forEach(b => b.addEventListener('click', () => {
+      const row = b.closest('.comment-row');
+      row.classList.add('removing');
+      setTimeout(() => { comments.remove(b.dataset.id); showToast('✕ 评论已<b>删除</b>'); renderComments(currentCommentFilter); }, 260);
+    }));
+    el.querySelectorAll('.cop:not(.ok):not(.del)').forEach(b => b.addEventListener('click', () => showToast('✎ 回复功能：<b>开发中</b>（UI 示意）')));
+  }
+
+  // 批量通过 / 批量删除
+  document.getElementById('batch-ok').addEventListener('click', () => {
+    const checked = [...document.querySelectorAll('#comment-list .chk:checked')];
+    if (!checked.length) { showToast('请先勾选评论'); return; }
+    checked.forEach(c => comments.setStatus(c.closest('.comment-row').dataset.id, 'pub'));
+    showToast('✔ 批量<b>通过</b>完成'); renderComments(currentCommentFilter);
+  });
+  document.getElementById('batch-del').addEventListener('click', () => {
+    const checked = [...document.querySelectorAll('#comment-list .chk:checked')];
+    if (!checked.length) { showToast('请先勾选评论'); return; }
+    checked.forEach(c => comments.remove(c.closest('.comment-row').dataset.id));
+    showToast('✕ 已批量<b>删除</b>评论'); renderComments(currentCommentFilter);
+  });
+
+  // 状态筛选
+  function applyCommentFilter() {
+    [...document.querySelectorAll('#comment-list .comment-row')].forEach(r => {
+      const visible = currentCommentFilter === 'all' || r.dataset.st === currentCommentFilter;
+      r.style.display = visible ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('[data-cf]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('[data-cf]').forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+      currentCommentFilter = chip.dataset.cf;
+      document.getElementById('cmt-tip').style.display = 'none';
+      applyCommentFilter();
+    });
+  });
+
+  // 从用户管理联动：查看某用户的全部评论
+  function filterCommentsByUser(user) {
+    document.querySelectorAll('[data-cf]').forEach(c => c.classList.remove('on'));
+    currentCommentFilter = user;
+    renderComments(user);
+    const tip = document.getElementById('cmt-tip');
+    tip.style.display = 'block';
+    tip.innerHTML = `已筛选：用户 <b>@${user}</b> 的全部评论 &nbsp;<a href="#" id="cmt-tip-x" style="color:var(--accent);text-decoration:none">[清除筛选]</a>`;
+    document.getElementById('cmt-tip-x').addEventListener('click', e => {
+      e.preventDefault();
+      tip.style.display = 'none';
+      currentCommentFilter = 'all';
+      renderComments(null);
+      document.querySelector('[data-cf="all"]').classList.add('on');
+    });
+  }
+  document.querySelectorAll('.view-comments').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      switchView('comments');
+      filterCommentsByUser(a.dataset.user);
+    });
+  });
+
+  renderComments(null);
+
+  // ---------- 用户管理 ----------
+  // 封禁 / 解除
+  document.querySelectorAll('.to-ban').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const tr = btn.closest('tr');
+      const st = tr.querySelector('.st');
+      if (st.classList.contains('del')) {
+        st.className = 'pill pub st'; st.textContent = '正常';
+        tr.dataset.uf = 'active'; btn.textContent = '封禁';
+        showToast('✔ 已<b>解除封禁</b>');
+      } else {
+        st.className = 'pill del st'; st.textContent = '封禁';
+        tr.dataset.uf = 'banned'; btn.textContent = '解除封禁';
+        showToast('⚠ 已<b>封禁</b>该用户');
+      }
+    });
+  });
+  // 设管理员 / 取消管理员
+  document.querySelectorAll('.to-admin').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const tr = btn.closest('tr');
+      const role = tr.querySelector('td:nth-child(2) .pill');
+      if (role.classList.contains('admin')) {
+        role.className = 'pill st'; role.textContent = '普通用户';
+        btn.textContent = '设管理员'; tr.dataset.uf = 'active';
+        showToast('已<b>取消</b>管理员');
+      } else {
+        role.className = 'pill admin st'; role.textContent = '管理员';
+        btn.textContent = '取消管理员'; tr.dataset.uf = 'admin';
+        showToast('✔ 已设为<b>管理员</b>');
+      }
+    });
+  });
+  // 用户筛选
+  document.querySelectorAll('[data-uf]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('[data-uf]').forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+      const f = chip.dataset.uf;
+      document.querySelectorAll('#view-users tbody tr').forEach(r => {
+        r.style.display = (f === 'all' || r.dataset.uf === f) ? '' : 'none';
+      });
+    });
+  });
+
+  // ---------- 我的评论 ----------
+  document.querySelectorAll('.mc-edit').forEach(btn => {
+    btn.addEventListener('click', () => showToast('✎ 编辑评论：<b>开发中</b>（UI 示意）'));
+  });
+  document.querySelectorAll('.mc-del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const row = btn.closest('.comment-row');
+      row.classList.add('removing');
+      setTimeout(() => { row.remove(); showToast('✕ 评论已<b>删除</b>'); }, 260);
+    });
+  });
+  // 我的评论筛选
+  document.querySelectorAll('[data-mf]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('[data-mf]').forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+      const f = chip.dataset.mf;
+      document.querySelectorAll('#mycomment-list .comment-row').forEach(r => {
+        r.style.display = (f === 'all' || r.dataset.mst === f) ? '' : 'none';
+      });
+    });
+  });
+
+  // ---------- 文章管理：状态筛选 ----------
+  document.querySelectorAll('[data-pf]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('[data-pf]').forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+      const f = chip.dataset.pf;
+      document.querySelectorAll('#view-posts tbody tr').forEach(r => {
+        r.style.display = (f === 'all' || r.dataset.pst === f) ? '' : 'none';
+      });
+    });
+  });
+
+  // ---------- 标签管理（数据驱动 + 编辑弹窗） ----------
+  const TAGS_KEY = 'suhua.tags';
+  function loadTags() { try { return JSON.parse(localStorage.getItem(TAGS_KEY) || 'null'); } catch (e) { return null; } }
+  function seedTags() {
+    const seed = [
+      { name: 'rust', count: 5, recent: '2026-08-21', created: '2022-03-01' },
+      { name: '存储', count: 4, recent: '2026-08-02', created: '2022-05-14' },
+      { name: 'terminal', count: 4, recent: '2026-07-14', created: '2022-03-20' },
+      { name: 'go', count: 3, recent: '2026-08-02', created: '2023-01-08' },
+      { name: '设计', count: 3, recent: '2026-07-14', created: '2023-06-22' },
+      { name: 'wasm', count: 2, recent: '2026-08-21', created: '2024-02-11' },
+      { name: 'css', count: 2, recent: '2026-06-28', created: '2024-09-30' },
+      { name: 'api', count: 2, recent: '2026-06-09', created: '2025-04-17' },
+      { name: '架构', count: 1, recent: '2026-06-09', created: '2025-08-03' },
+      { name: '性能', count: 1, recent: '2026-08-21', created: '2026-01-25' }
+    ];
+    localStorage.setItem(TAGS_KEY, JSON.stringify(seed));
+    return seed;
+  }
+  let tags = loadTags() || seedTags();
+  function saveTags() { localStorage.setItem(TAGS_KEY, JSON.stringify(tags)); }
+
+  function renderTags() {
+    const tbody = document.querySelector('#tag-tbl tbody');
+    const cloud = document.getElementById('tag-cloud');
+    const max = Math.max(...tags.map(t => t.count));
+    document.getElementById('tags-count').textContent = `全部 ${tags.length}`;
+    document.getElementById('tags-meta').textContent = `${tags.length} 个标签 · 覆盖 42 篇文章`;
+
+    cloud.innerHTML = tags.map(t => {
+      const cls = t.count === max ? 'tc big' : (t.count <= 1 ? 'tc small' : 'tc');
+      return `<span class="tc ${cls}" data-name="${esc(t.name)}" title="编辑 ${esc(t.name)}">${esc(t.name)} <span class="n">${t.count}</span></span>`;
+    }).join('');
+
+    tbody.innerHTML = tags.map(t => `
+      <tr data-tag="${esc(t.name)}">
+        <td class="tag-name">${esc(t.name)}</td>
+        <td>${t.count}</td>
+        <td>${t.recent}</td>
+        <td>${t.created}</td>
+        <td class="act"><a href="#" class="edit-tag">编辑</a><a class="del" href="#">删除</a></td>
+      </tr>`).join('');
+
+    // 绑定：表格编辑/删除 + 标签云点击编辑
+    tbody.querySelectorAll('.edit-tag').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openTagModal(tags.find(t => t.name === a.closest('tr').dataset.tag)); }));
+    tbody.querySelectorAll('.del').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      const tag = a.closest('tr').dataset.tag;
+      tags = tags.filter(t => t.name !== tag);
+      saveTags(); renderTags();
+      showToast(`✕ 标签 <b>#${tag}</b> 已删除`);
+    }));
+    cloud.querySelectorAll('.tc').forEach(c => c.addEventListener('click', () => openTagModal(tags.find(t => t.name === c.dataset.name))));
+  }
+
+  // ---------- 编辑弹窗 ----------
+  let editingTag = null; // null = 新建
+  const tagModal = document.getElementById('tag-modal');
+  const tagInput = document.getElementById('tag-name-input');
+  const tagErr = document.getElementById('tag-modal-err');
+
+  function openTagModal(tag) {
+    editingTag = tag || null;
+    document.getElementById('tag-modal-ttl').textContent = editingTag ? `$ edit tag: #${editingTag.name}` : '$ new tag';
+    tagInput.value = editingTag ? editingTag.name : '';
+    tagErr.classList.remove('show');
+    tagModal.classList.add('open');
+    setTimeout(() => tagInput.focus(), 60);
+  }
+  function closeTagModal() { tagModal.classList.remove('open'); }
+  function saveTagModal() {
+    const name = tagInput.value.trim();
+    if (!name) { tagErr.textContent = '标签名不能为空'; tagErr.classList.add('show'); return; }
+    if (tags.some(t => t.name === name && t !== editingTag)) { tagErr.textContent = `标签 #${name} 已存在`; tagErr.classList.add('show'); return; }
+    if (editingTag) {
+      editingTag.name = name;
+      saveTags(); renderTags(); closeTagModal();
+      showToast(`✔ 标签已保存为 <b>#${name}</b>`);
+    } else {
+      tags.push({ name: name, count: 0, recent: '—', created: new Date().toISOString().slice(0, 10) });
+      saveTags(); renderTags(); closeTagModal();
+      showToast(`✔ 标签 <b>#${name}</b> 已创建`);
+    }
+  }
+
+  document.getElementById('tag-modal-save').addEventListener('click', saveTagModal);
+  document.getElementById('tag-modal-cancel').addEventListener('click', closeTagModal);
+  document.getElementById('tag-modal-x').addEventListener('click', closeTagModal);
+  tagModal.addEventListener('click', e => { if (e.target === tagModal) closeTagModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tagModal.classList.contains('open')) closeTagModal(); });
+  tagInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveTagModal(); });
+
+  document.getElementById('add-tag-btn').addEventListener('click', () => openTagModal(null));
+
+  renderTags();
+</script>
+
+</body>
+</html>

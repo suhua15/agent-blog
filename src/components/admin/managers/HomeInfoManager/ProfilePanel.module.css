@@ -1,0 +1,335 @@
+/* 个人信息面板：版式对齐「设置」页（分区标题 + 终端面板卡片 + 右对齐控件） */
+
+.container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fadeIn 0.18s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.loading {
+  padding: 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 分区标题（伪终端代码注释风格） */
+.sectionTitle {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  margin-top: 12px;
+  margin-bottom: -10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel {
+  background: var(--bg-82);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 20px;
+  backdrop-filter: blur(8px);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 24px;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.key {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 200px;
+}
+
+/* 日期输入：原生拾取器由浏览器画，只对齐容器外观 */
+.dateInput {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 8px 12px;
+  outline: none;
+  color-scheme: dark;
+  transition: border-color 0.15s ease;
+}
+
+.dateInput:focus {
+  border-color: var(--accent-dim);
+  box-shadow: 0 0 0 2px var(--accent-15);
+}
+
+:global([data-theme='light']) .dateInput {
+  color-scheme: light;
+}
+
+/* 首页统计条实时预览：数字与 Hero 同色 */
+.statStrip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.statItem b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* 整行宽的字段块（多行文本用） */
+.fieldBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.textarea:focus {
+  border-color: var(--accent-dim);
+  box-shadow: 0 0 0 2px var(--accent-15);
+}
+
+/* 联系方式行 */
+.contactRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.contactIcon {
+  display: inline-flex;
+  justify-content: center;
+  width: 20px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.iconSelect {
+  width: 118px;
+  flex-shrink: 0;
+}
+
+.textInput,
+.linkInput {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.textInput {
+  width: 150px;
+  flex-shrink: 0;
+}
+
+.linkInput {
+  flex: 1;
+  min-width: 160px;
+  font-family: var(--mono);
+}
+
+.textInput:focus,
+.linkInput:focus {
+  border-color: var(--accent-dim);
+  box-shadow: 0 0 0 2px var(--accent-15);
+}
+
+.rowOps {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.rowOps button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rowOps button:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.rowOps button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.rowOps .danger:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.addButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 8px 14px;
+  background: none;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.addButton:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+
+.addButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.empty {
+  padding: 16px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 底部操作栏 */
+.actionsBar {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  margin-bottom: 40px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btnPrimary {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: var(--accent-dim);
+  box-shadow: 0 0 12px var(--accent-40);
+}
+
+.btnGhost {
+  background: var(--text-06);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.btnGhost:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
+.dirtyHint {
+  font-size: 12px;
+  color: var(--accent);
+  font-family: var(--mono);
+  margin-left: 8px;
+}

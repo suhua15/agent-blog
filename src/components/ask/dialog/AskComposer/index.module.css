@@ -1,0 +1,133 @@
+/* ============================================================
+   AskComposer.module.css
+   可复用问答输入区：上行输入框 + 下行工具栏（左字数计数 / 右上下文圆环 + 发送·停止）
+   100% 语义 Token，严格遵守 Zero-Hex 规范（新模块不允许任何硬编码色值）
+
+   深浅色全部靠 Token 自动翻转，**不写 :global([data-theme='light']) 打补丁**：
+   - --accent 在浅色色板里本身就是深一档的鎏金（见 globals.css），无需另给底色
+   - 悬浮光晕用 --accent-45，跟着主题色走，不再各写一份 rgba
+   ============================================================ */
+
+/* 组件自带外边距（与弹窗外沿留白对齐）；复用方想改间距就用外层容器包一层 */
+.inputArea {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 18px 10px;
+  /* 内边距比常见值各大 1px：这层原来有 1px 边框，去边框后补回来，内部排版位置不变 */
+  padding: 9px 9px 7px 13px;
+  background: var(--surface);
+  border-radius: 14px;
+}
+
+/* 「待发选区」行（在输入框**上方**）：分隔线朝下 —— 与气泡内那处（上边线）刚好相反，
+   所以分隔线归复用方、不进共享组件 `AskQuoteLine` */
+.pendingQuote {
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* justify-content: flex-end 保证「没有字数计数时」发送按钮依然贴最右侧 */
+.inputToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 36px;
+}
+
+/* 高度区间对应「默认 1 行、最多 5 行」：13.5px 字号 × 1.5 行高 = 20.25px，
+   加 3+3px 内边距 → 1 行 27px、5 行 108px；第 6 行起由 max-height 截断并出现滚动条。
+   实际高度由 AskComposer.tsx 按内容撑开（JS 不写死上限，只由这里的 max-height 收口） */
+.textarea {
+  width: 100%;
+  resize: none;
+  overflow-y: auto;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 3px 6px 3px 0;
+  font-family: var(--sans, -apple-system, sans-serif);
+  font-size: 13.5px;
+  line-height: 1.5;
+  min-height: 27px;
+  max-height: 108px;
+  outline: none;
+}
+
+/* 发送：圆形鎏金按钮（仅图标，语义由 aria-label 承担） */
+.sendButton {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  color: var(--on-accent);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  /* 纸飞机图标重心偏左，右移 2px 才是视觉居中 */
+  padding-right: 2px;
+  justify-content: center;
+}
+
+.sendButton:hover:not(:disabled) {
+  box-shadow: 0 0 24px var(--accent-45);
+}
+
+.sendButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* 停止：描边圆形按钮，生成中替换发送按钮 */
+.stopButton {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  border: 1px solid var(--accent-dim);
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.stopButton:hover {
+  /* 原为 10% 手写鎏金，最接近的派生 Token 是 8%（不用 15%，那是另一个可用档位） */
+  background: var(--accent-08);
+}
+
+/* 浅色底下 --accent 偏亮，小图标改用更深的暗金保证可读性（仍是语义 Token，不是硬编码色） */
+:global([data-theme='light']) .stopButton {
+  color: var(--accent-dim);
+}
+
+/* 输入字数计数：与 budget.ts 的 maxUserPromptChars 同源，超限时发送按钮一并禁用 */
+/* margin-right: auto 把计数留在工具栏左端，发送按钮由 justify-content: flex-end 固定在右端 */
+.charCounter {
+  margin-right: auto;
+  font-size: 11.5px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.charCounterNear {
+  color: var(--accent-dim);
+}
+
+.charCounterOver {
+  color: var(--danger);
+  font-weight: 600;
+}

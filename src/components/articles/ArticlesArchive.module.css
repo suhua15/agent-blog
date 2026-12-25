@@ -1,0 +1,188 @@
+/* /articles 文章归档页样式（复刻 design/UI/archive.html，用 globals 派生 token） */
+
+/* ============ 页头 ============ */
+.pageHead {
+  padding: 56px 0 28px;
+}
+
+.crumb {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.crumb a {
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color .15s;
+}
+.crumb a:hover { color: var(--accent); }
+.sep { color: var(--muted); margin: 0 8px; }
+.current { color: var(--accent); }
+
+.headTitle {
+  font-size: clamp(28px, 4.6vw, 40px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+.count {
+  color: var(--accent);
+  font-size: 18px;
+  margin-left: 10px;
+}
+.desc {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin-bottom: 24px;
+}
+
+/* ============ 搜索框 ============ */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 14px;
+  max-width: 420px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.search:focus-within {
+  border-color: var(--accent-dim);
+  box-shadow: 0 0 0 1px var(--accent-25);
+}
+.searchIcon { color: var(--muted); }
+.searchInput {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  width: 100%;
+}
+.searchInput::placeholder { color: var(--muted); }
+.clear {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 2px;
+  display: none;
+}
+.clear:hover { color: var(--accent); }
+.hasVal .clear { display: block; }
+
+/* ============ 文章列表 ============ */
+.year {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 30px 0 6px;
+}
+.yearNum {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 0 14px var(--accent-40);
+}
+.yearCount { font-size: 12px; color: var(--muted); }
+.year::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+
+.article {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 6px 18px;
+  padding: 15px 14px;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid var(--line);
+  border-left: 2px solid transparent;
+  transition: all .15s ease;
+}
+.article:hover {
+  border-left-color: var(--accent);
+  background: var(--bg-soft);
+  transform: translateX(4px);
+}
+.articleDate {
+  color: var(--muted);
+  font-size: 12.5px;
+  grid-row: 1;
+  padding-top: 3px;
+}
+.articleTitle {
+  font-size: 15px;
+  grid-row: 1;
+  transition: color .15s;
+}
+.article:hover .articleTitle { color: var(--accent); }
+.articleTags {
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.empty {
+  padding: 50px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.emptyQuery { color: var(--accent); }
+
+/* ============ 分页 ============ */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 36px;
+}
+.pageButton {
+  background: none;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color .15s ease, border-color .15s ease;
+}
+.pageButton:hover { color: var(--accent); border-color: var(--accent-dim); }
+.pageButtonDisabled {
+  opacity: .4;
+  cursor: default;
+}
+.pageButtonDisabled:hover { color: var(--text-dim); border-color: var(--line-strong); }
+.pageInfo {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 0 10px;
+}
+
+.backHome {
+  display: inline-block;
+  margin-top: 34px;
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color .15s;
+}
+.backHome:hover { color: var(--accent); }
+.backHome::before { content: "← "; color: var(--accent); }
+
+@media (max-width: 640px) {
+  .article { grid-template-columns: 1fr; gap: 4px; }
+  .articleDate { grid-row: auto; }
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
+  <defs>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- mark：终端窗 -->
+  <rect x="34" y="84" width="130" height="130" rx="26" fill="#0e1116" stroke="#2a3240" stroke-width="2"/>
+  <circle cx="48" cy="102" r="4.6" fill="#ff6b6b"/>
+  <circle cx="61" cy="102" r="4.6" fill="#f5c542"/>
+  <circle cx="74" cy="102" r="4.6" fill="#ffbf00"/>
+  
+  <rect x="42" y="122" width="114" height="1.5" rx="0.75" fill="#1c222c"/>
+  <g filter="url(#glow)">
+<path d="M 92.0 145.0 L 103.0 156.0 L 92.0 167.0" fill="none" stroke="#ffbf00" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="114.0" y="144" width="7.5" height="24" rx="3.5" fill="#ffbf00">
+    <animate attributeName="opacity" values="1;0;1" dur="1.1s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- 字标 -->
+  <text x="198" y="150" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="104" font-weight="700" fill="#cdd6e0" letter-spacing="-2">
+    suhua<tspan fill="#ffbf00">.site</tspan>
+  </text>
+  <text x="198" y="216" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="26" fill="#5b6676">
+    ~/terminal · molten-gold blog
+  </text>
+</svg>

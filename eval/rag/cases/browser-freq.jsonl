@@ -1,0 +1,18 @@
+// 高频词混合：2个关键词 + 2个噪音高频词
+{"course":"browser","query":"思考 时间 通过 如果","articleSlug":"eval-browser-19","heading":"思考时间"}
+{"course":"browser","query":"渲染 流水 如果 需要","articleSlug":"eval-browser-23","heading":"渲染流水线视角下的CSS"}
+{"course":"browser","query":"同源 策略 如果 通过","articleSlug":"eval-browser-32","heading":"什么是同源策略"}
+{"course":"browser","query":"es6 解决 通过 使用","articleSlug":"eval-browser-09","heading":"ES6是如何解决变量提升带来的缺陷"}
+{"course":"browser","query":"javascript 支持 通过 使用","articleSlug":"eval-browser-09","heading":"JavaScript是如何支持块级作用域的"}
+{"course":"browser","query":"安全 全沙 如果 通过","articleSlug":"eval-browser-35","heading":"安全沙箱如何影响各个模块功能"}
+{"course":"browser","query":"多路 路复 如果 通过","articleSlug":"eval-browser-30","heading":"多路复用的实现"}
+{"course":"browser","query":"线程 运行 通过 需要","articleSlug":"eval-browser-15","heading":"在线程运行过程中处理新任务"}
+{"course":"browser","query":"处理 其他 通过 使用","articleSlug":"eval-browser-15","heading":"处理其他进程发送过来的任务"}
+{"course":"browser","query":"思考 时间 如果 过程","articleSlug":"eval-browser-28","heading":"思考时间"}
+{"course":"browser","query":"根据 性能 使用 需要","articleSlug":"eval-browser-38","heading":"根据性能报告优化Web性能"}
+{"course":"browser","query":"url 请求 通过 如果","articleSlug":"eval-browser-04","heading":"2. URL请求过程"}
+{"course":"browser","query":"dom 生成 通过 需要","articleSlug":"eval-browser-22","heading":"DOM树如何生成"}
+{"course":"browser","query":"服务 务器 使用 需要","articleSlug":"eval-browser-30","heading":"2. 服务器推送"}
+{"course":"browser","query":"准备 ip 通过 如果","articleSlug":"eval-browser-03","heading":"3. 准备IP地址和端口"}
+{"course":"browser","query":"问题 解答 问题 请求","articleSlug":"eval-browser-03","heading":"问题解答"}
+{"course":"browser","query":"性能 检测 如果 使用","articleSlug":"eval-browser-38","heading":"性能检测工具：Performance vs Audits"}

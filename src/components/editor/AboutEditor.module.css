@@ -1,0 +1,273 @@
+.page {
+  width: 100%;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 左右平分：左侧输入内容短，无需宽列 */
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 1200px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- 编辑区 ---------- */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lineCard {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.lineHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.lineNo {
+  font-size: 12px;
+  color: var(--muted);
+}
+.lineOps {
+  display: flex;
+  gap: 6px;
+}
+.lineOps button {
+  background: none;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.lineOps button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+.lineOps button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.lineOps button.danger:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.lineProps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+/* 外观由 `ui/NumberInput` 自带；这里只留行内布局（含右侧 20px 步进列） */
+.lineProps .numberInput {
+  width: 86px;
+  margin-left: 6px;
+}
+.lineProps .check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.lineProps input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+
+.segments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.segmentRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.segmentText {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 6px 10px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.segmentText:focus {
+  border-color: var(--accent-dim);
+}
+/* 片段类型下拉：外观由 `ui/Select` 自带，这里只留宽度 */
+.segmentRow .segmentType {
+  width: 96px;
+}
+/* ⚠️ 必须按类名限定：`.segmentRow button` 会把子组件（`ui/Select` 的触发器）一起压成 26×26 */
+.segmentRow .danger {
+  background: none;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+  font-size: 11px;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.segmentRow .danger:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.addSegmentButton {
+  align-self: flex-start;
+  background: none;
+  border: 1px dashed var(--line-strong);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.addSegmentButton:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+
+.addLine {
+  width: 100%;
+  background: none;
+  border: 1px dashed var(--accent-dim);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 10px 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.addLine:hover {
+  background: var(--accent-08);
+}
+
+/* ---------- 预览 ---------- */
+.preview {
+  position: sticky;
+  top: 76px;
+}
+/* 嵌入工作台：吸顶位置让开 admin 顶栏（站点顶栏 52 + admin 顶栏 52） */
+.page .preview {
+  top: 112px;
+}
+.colTitle {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text-dim);
+}
+.colTitle::before {
+  content: '# ';
+  color: var(--accent);
+}
+
+/* ---------- 导出 ---------- */
+.output {
+  margin-top: 24px;
+}
+.outputHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.outputHead h2 {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+.outputActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.saveState {
+  font-size: 12px;
+  color: var(--muted);
+}
+.saveState.ok {
+  color: var(--accent);
+}
+.saveState.err {
+  color: var(--danger);
+}
+.saveButton {
+  background: var(--accent);
+  color: #0a0c10;
+  border: none;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 16px var(--accent-25);
+  transition: all 0.18s;
+}
+.saveButton:hover:not(:disabled) {
+  box-shadow: 0 0 26px var(--accent-45);
+}
+.saveButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.copyButton {
+  background: var(--accent);
+  color: #0a0c10;
+  border: none;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 16px var(--accent-25);
+  transition: all 0.18s;
+}
+.copyButton:hover {
+  box-shadow: 0 0 26px var(--accent-45);
+}
+
+.json {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-dim);
+  overflow-x: auto;
+  max-height: 320px;
+  overflow-y: auto;
+}
