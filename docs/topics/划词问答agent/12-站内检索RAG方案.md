@@ -1,6 +1,6 @@
 # 12 · 站内检索 RAG 化方案（`search_article_snippets` v2）
 
-> **状态**：✅ **方案已定（2026-10-20）；1.1~2.4 已实现（2026-10-28）；3.1~3.3 已验收/文档收口**。关键词通道走 A 方案（FTS5 候选 + `bm25()` + 2-token 下界），向量通道走 1024 维余弦 + 融合 + MMR；旧 `LIKE` / `rankSections` 已删除。
+> **状态**：✅ **方案已定（2026-10-20）；1.1~2.4 已实现（2026-10-28）；3.1~3.3 已验收/文档收口**。关键词通道走 A 方案（FTS5 候选 + `bm25()` + 2-token 下界），向量通道走 1024 维余弦 + 融合 + MMR。
 > **2026-10-21 调整**：原方案是 JS 遍历全部块算 BM25；生产不能接受全量扫描，改为 FTS5 候选 + `bm25()` + 回表 2-token 下界。取舍与已知边界见 §6.2。
 > **实施方案**：[`13-站内检索RAG实施方案.md`](13-站内检索RAG实施方案.md) —— 三阶段、11 个可 review 里程碑；按文件 / 接口 / 验收展开。本文回答「为什么」，13 回答「按什么顺序做」。
 > **取代对象**：早期检索算法（SQL `LIKE` 粗筛 + JS 字面量计数）。
@@ -1200,7 +1200,7 @@ const MMR_DIVERSITY_WEIGHT = 0.3;
 ```
 
 - **三行抬头，不压成一行**：单行的「标题 · 小节（id: …）」会让模型分不清哪一段是小节名、`id` 是什么；拆行后每个字段自带标签，跨文章读正文时不会传错。
-- **必须带文章 id**：`read_other_article_section` 的入参就是它；旧实现没印标识，模型只能猜，`search_article_snippets → read_other_article_section` 这条链本来就是断的。
+- **必须带文章 id**：`read_other_article_section` 的入参就是它；模型要靠它衔接 `search_article_snippets → read_other_article_section`。
 - **只展示叶子 `heading`，不展示 `headingPath`**：`resolveSectionTarget` 有「查询串包含某个标题」的兜底，模型若把整条面包屑传给 `read_other_article_section`，会先命中文档顺序在前的 H2，读错小节。
 - **不展示分数、来源（向量/关键词）、`ordinal`、`sectionIndex`**：模型不需要，原始分数还会误导它；顺序已经表达了相关度。
 - 标题 / 小节名 / 文章 id / 片段都是文章数据，进 `content`，由 `wrapToolResultPayload` 统一加不可信信封。
@@ -1401,7 +1401,7 @@ export const searchArticleSnippetsDeclaration: AgentToolDeclaration = {
 ```
 
 - `apiKeyEnc` 复用 `src/agent/models/apiKey.ts` 的 `sealModelKey` / `openModelKey` / `maskModelKey`（AES-256-GCM，主密钥 `ASK_MODEL_SECRET`）。
-- **不新增环境变量**：本仓的高压线是「模型 Key 只走 `apiKeyEnc`」，`apiKeyEnv` 那种双通道 2026-10-11 已删，不能借 RAG 复活。
+- **不新增环境变量**：本仓的高压线是「模型 Key 只走 `apiKeyEnc`」，不能借 RAG 复活。
 - `baseUrl` 可选，默认北京地域的兼容端点；新加坡 / 专属 Workspace 的 Key 必须填对应 host，否则 401/404。`rag.ts check` 会显式区分「Key 错」与「host 错」。
 - `provider` 目前只认 `dashscope`；未知值直接拒绝保存，避免「配置看起来成功、实际没有实现」。
 - **必须同步改 `scripts/model-keys.ts`**：现有轮换 / 体检脚本只扫描 `AskFreeModel.apiKeyEnc`（`scripts/model-keys.ts:132`）。RAG 的密文放在 `Setting` 里，轮换脚本若不认识它，删掉 `ASK_MODEL_SECRET_PREV` 后就会解不开。改法：在 check / prepare / reseal / finish 四处把 `ask_rag_embedding` 与模型池一起处理。
@@ -1699,7 +1699,7 @@ model 变了 || dimensions 变了 || (之前没有 Key，这次第一次配上 K
 |---|---|
 | 文件 | 本文、`index.md`、`AGENTS.md`、seed 说明、临时验证脚本清理 |
 | 交付 | 首次部署/换模型/改规则/轮换/恢复/回滚都有可执行步骤 |
-| 验收 | 无 Key 新环境 → 纯关键词；配 Key → `reindex --all`；关 `enabled` → 回纯关键词；回滚到 RAG 前代码后新表残留无害；回阶段 1 仍读 `chunk_fts`；旧 `rankSections` / 临时验证脚本已删除；文档无过时陈述 |
+| 验收 | 无 Key 新环境 → 纯关键词；配 Key → `reindex --all`；关 `enabled` → 回纯关键词；回滚到 RAG 前代码后新表残留无害；回阶段 1 仍读 `chunk_fts`；文档无过时陈述 |
 | Review 重点 | 文档与代码一致、清理彻底、回滚路径真实可走 |
 
 ---

@@ -2,9 +2,9 @@
 
 > 返回 [Agent 化专题根索引](index.md) · 前置方案：[`06-会话-surface层与缓存一致性.md`](06-会话-surface层与缓存一致性.md)（surface 层）· 上下文与成本见 [`05-上下文与成本策略.md`](05-上下文与成本策略.md)
 >
-> **状态**：**✅ 已于 2026-09-21 落地**（施工单 §7.1 的 1~10 步完成，三张旧表已 DROP）· 只剩 §7.1 第 11 步「清浏览器残留」需人工执行 · 本文由 `scripts/check-surface-doc.mjs` 机械门禁（挂在 `pnpm lint`）
-> **范围**：存储层与读写路径重写，**自费与免费两路同批**；循环逻辑与 UI 组件尽量不动。
-> **与 06 的关系**：本文**已取代** 06 的「三角色分工（surface / `AskMessage` / `AskStep`）」这一条设计（权威归本文 §3.1，原 06 的该条结论已随之退场）；06 的其余结论（write-ahead、`seq` 服务端分配、surface 折叠、工具配对校验）**继续有效**，本文只在它们之上换存储形状。
+> **状态**：**✅ 已落地**（事件日志与投影全量上线）· 本文由 `scripts/check-surface-doc.mjs` 机械门禁（挂在 `pnpm lint`）
+> **范围**：存储层与读写路径；循环逻辑与 UI 组件尽量不动。
+> **与 06 的关系**：06 的结论（write-ahead、`seq` 服务端分配、surface 折叠、工具配对校验）**继续有效**，本文在其之上定事件日志的存储形状。
 > **三句话**：① 一个会话一份**只追加的事件日志**是唯一真源，消息历史 / 轨迹 / 气泡 / 用量**全部是它的投影**；② 事件类型**按 dsh 全登记 58 个**，只写「现在有写入方」的 20 个（16 + 上下文压缩 4，2026-11-01），**另外我们自己的扩展类型 2 个**（`app/notice` / `app/turn-blocked` —— `app/notice` 自 2026-11-01 起**有了一处写入方**（`/compact` 被中断时告知已计费），`app/turn-blocked` 仍无，见 §3.2）；③ 将来要加的类型靠**机制**接住（`ignorable` + 注册表 + surface 白名单 + 版本 + 摘要），**不靠预先猜形状**。
 
 ---
@@ -24,7 +24,7 @@
 | 扩展机制五条（`ignorable` / 注册表 / 白名单 / 版本 / 摘要） | **§4** | §3.2、§5、§7、§9 |
 | 写入路径（唯一端点、`seq` 分配、幂等、水位、write-ahead） | **§5** | §6、§7、§9 |
 | 读取路径（`projectSession` 的输出形状、端点形状不变） | **§6** | §5、§7、§9 |
-| 迁移分期与每期验收 | **§7** | §5、§6、§8 |
+| 落地状态与回滚前提 | **§7** | §5、§6、§8 |
 
 新增内容前先问一句：**它属于索引里的哪一条？** 属于已有的 → 改定义处；是新的一条 → 先加进本表，再写。
 
@@ -34,37 +34,23 @@
 
 ## 一、要解决的问题
 
-### 1.1 现状：三张表各记一份，四份内容重复
+### 1.1 问题：同一份事实多套形状
 
-| 表 | 记了什么 | 谁在读 |
-|---|---|---|
-| `AskSurfaceEvent` | 发给模型的字节（`payload` = 线上消息 JSON）+ 归轮 / 归步 / 诊断标签 | 装配（`src/agent/session/readModels.ts`）、用量环估算（`src/components/ask/conversation/hooks/useContextUsage.ts`） |
-| `AskStep` | 每步：状态、工具名与入参、工具结果、思考、每步正文、耗时、错误码、token | 轨迹界面（`/api/ask/sessions/[id]/steps`） |
-| `AskMessage` | 每轮：提问、回答、选区三列、模型 / 协议、用量、费用、中断与错误码 | 气泡、引用行、用量徽标、历史列表、后台审计 |
-
-同一份内容被存两遍的地方（**这是漂移的来源**）：
-
-| 内容 | 一处 | 另一处 | 现状口径 |
-|---|---|---|---|
-| 思考 | `AskStep.reasoningContent` | surface 的 `payload` 里那条 assistant 的 `reasoning_content` | 前者按 16,000 字符截断，后者全量 —— ⚠️ **该截断已于 2026-10-09 删除**（两条内容上限一并移除），两张表也都随事件日志重做消失（本表只作历史对照） |
-| 每步正文 | `AskStep.modelContent` | surface 里那条 assistant 的 `content` | 同一句话两处存 |
-| 工具入参 | `AskStep.toolArguments`（解析后、截断） | `message.tool_calls[].arguments`（原始串） | 两份，可能不一致 |
-| 工具结果 | `AskStep.toolResult` | tool 事件的 `payload.content` | 同文本，截断口径另定 |
-| 选区 | surface 的 user 行 `payload.content` 前缀 | `AskMessage.selectionQuote / selectionHeading` | 已定「不得互相推导」，本文沿用 |
+同一份内容若在多处各存一份，就会漂移：思考、每步正文、工具入参、工具结果、选区——每一类都曾被拆成两套形状分别读取。**同一件事只许一个名字、一份事实**（选区「不得互相推导」等规则沿用到事件日志）。
 
 ### 1.2 五个缺口：不是重复，是**根本没有落点**
 
-| # | 缺口 | 现状证据 | 影响 |
+| # | 缺口 | 证据 | 影响 |
 |---|---|---|---|
 | A | **重试无痕** | 有同模型重试与 failover，但重试事实不落任何表 | 「这一步为什么慢 / 为什么花了三次」永远查不出来 |
 | B | **渲染后的系统提示词不入库** | `buildAskSystemPrompt`（`src/agent/prompt/prompt.ts`）由代码现拼 | 提示词改版后无法回答「当时发的是哪一份」；审计与复现断链 |
 | C | **请求不可重建** | 库里没有 tools schema / 思考模式 / 输出上限的快照 | 只能靠重跑猜；「当初为什么这么贵」不可复盘 |
-| D | **进行中状态无处表达** | `AskStep.status = 'running'` 靠**原地更新**同一行 | 与「只追加」冲突；日志一旦只追加，就得另找表达 |
+| D | **进行中状态无处表达** | 状态靠**原地更新**同一行 | 与「只追加」冲突；日志一旦只追加，就得另找表达 |
 | E | **消息来源不可辨** | 人打的提问与循环注入的收尾指令都进 user 行，只靠一个诊断标签区分 | 注入种类一多（额度提示、文章元信息…）就表达不出来 |
 
 ### 1.3 结论
 
-三张表并存的**根因**是：我们把「发给模型的字节」这一层（06 引入）只当成一层，而把「界面要的一切」留在另外两张表里 —— 于是每个事实都有两套形状。dsh 的做法是**一份日志装下"当时发生过什么"的完整事实**，界面与装配各自投影。本方案对齐它。事实依据见 §2，形状见 §3，扩展机制见 §4。
+根因是：「发给模型的字节」与「界面要的一切」各有一套形状，于是每个事实都有两套表示。dsh 的做法是**一份日志装下"当时发生过什么"的完整事实**，界面与装配各自投影。本方案对齐它。事实依据见 §2，形状见 §3，扩展机制见 §4。
 
 ---
 
@@ -266,11 +252,9 @@ model AskSessionEvent {
 **四条存储层规则**（上面那张表里看不出来，写入端点与迁移都必须照办）：
 
 1. **`surfaceOp` / `sourceEventSeqs` 可空、无默认值**：只有 §2.2 那 4 类 surface 行有值；其余 log-only 行（12 类 dsh 类型 + `app/notice`，共 13 类）**必须写 null**。原先的 `@default("append")` 会让**每一行**都自动带上 surface 元数据，等于把 §2.2 的不变式（非 surface 事件不得携带 surface 元数据）直接废掉 —— 那条不变式在 dsh 是编译期 + 运行期双重强制，在我们这里对应的就是「**可空无默认** + 写入端点按 §4 白名单强制」。
-2. **列名统一 `sourceEventSeqs`**（对齐 dsh）。06 已实现的 `AskSurfaceEvent` 里它叫 `shadowedSeqs`：**同一件事只许一个名字** —— 改形态时同步改名，不允许留别名，也不允许两列并存。
+2. **列名统一 `sourceEventSeqs`**（对齐 dsh）：**同一件事只许一个名字**，不允许留别名，也不允许两列并存。
 3. **`turn` / `step` 是派生列**（见映射表那行）：服务端在分配 `seq` 的同一个事务里从 `data` 解析填入；两者不一致的行**整条丢弃**（与写入端点「任何不合法即整条丢弃」同口径），不静默采信其中一个。`data` 本身不带坐标的 4 类会话级事件（`request/header`、`request/context`、`model/selection`、`session/title`；`app/notice` 同理）两列一律 null —— 于是「列 = 从 `data` 派生」对**全部有写入方的类型**没有例外。
-4. **位置 ≠ `seq` 数值**：文档说 `system/message` 是「surface 第 0 号节点」，用的是**位置**语言（dsh 的 `seq` 从 0 起、我们的 `seq` 从 1 起，同一件事两种数法）。`replace` 的端点**一律按 `sourceEventSeqs` 列表解析，不许拿位置去比 `seq`** —— 06 已实现的 `shadowSpanStart/End` 只作诊断、装配不读，正是这条的落地。
-
-相对 06 的 `AskSurfaceEvent` **去掉**的列：`role`（进 `data.message.role`）、`sourceKind`（换成 `type` + 非模型字段）、`userMessageId`（分组由 `turn` 取代）、`shadowSpanStart` / `shadowSpanEnd`（区间只作诊断，需要时从 `sourceEventSeqs` 现算）。
+4. **位置 ≠ `seq` 数值**：文档说 `system/message` 是「surface 第 0 号节点」，用的是**位置**语言（dsh 的 `seq` 从 0 起、我们的 `seq` 从 1 起，同一件事两种数法）。`replace` 的端点**一律按 `sourceEventSeqs` 列表解析，不许拿位置去比 `seq`**。
 
 ### 3.2 我们的登记决策（写哪 20 个 + 2 个自己的、其余怎么留）
 
@@ -280,7 +264,7 @@ model AskSessionEvent {
 
 > ⚠️ **其中 13～16 至今没有写入方**（`request/header`、`request/context`、`model/selection`、`session/title`
 > 全仓**零写点**，只有类型声明与读侧；`session/title` 甚至只在投影里被读）。别在别处声称它们已经在写 ——
-> 「声明了类型」不等于「有机制」。10～12 于 **2026-09-27 落地**（见下表行内标注），此前同样只有声明。
+> 「声明了类型」不等于「有机制」。10～12 于 **2026-09-27 落地**（见下表行内标注）。
 
 | # | type | 是否 surface | 对应我们已有的什么 |
 |---|---|---|---|
@@ -292,8 +276,8 @@ model AskSessionEvent {
 | 6 | `user/message` | **是** | 提问 + 运行上下文注入（靠 `source.kind` 区分） |
 | 7 | `assistant/message` | **是** | 模型产出（思考 / 正文 / 工具调用块 + 用量） |
 | 8 | `tool/call` | 否 | **执行前的派发记录**（`callId` + 原始参数串）；与 assistant 消息里的 `tool-call` 块互补，也是崩溃后判定「这次调用跑没跑」的依据。坐标 = **发起它的那次模型调用**（工具不占步号），因此它排在所属步的 `assistant/message` 之后、该步的 `step/end` 之前 |
-| 9 | `tool/result` | **是** | 工具结果（模型可见内容 + 失败身份 + 展示元数据）。⚠️ 失败分类码（`section_not_found` / `tool_unknown`…）落在 `error.code` 上 —— 工具执行不再有自己的 `step/end`，那是它此前的唯一去处 |
-| 10 | `assistant/call-failed` | 否 | 一次**没能正常结算**的上游调用（失败 / 被重试 / 被取消；上游吐过正文才断的 `partial` 也记，那半截正文照常归档成 `assistant/message`）。✅ **已落地（2026-09-27；原名 `assistant/attempt`，2026-10-17 改名**：主语放到「调用」上）；⚠️ 载荷比 dsh 窄，只有 `{reason, retried?}`（**不内嵌 stream**）：`reason` 是摊平后的真实原因（`UPSTREAM_ERROR_CLASSES` + `user_cancelled`），`retried: true` 表示紧接还有一次尝试 —— 2026-10-17 把原 `{outcome, errorCode, errorName}` 拆成这两维（旧 `outcome` 混了「原因」与「后续」） |
+| 9 | `tool/result` | **是** | 工具结果（模型可见内容 + 失败身份 + 展示元数据）。⚠️ 失败分类码（`section_not_found` / `tool_unknown`…）落在 `error.code` 上 |
+| 10 | `assistant/call-failed` | 否 | 一次**没能正常结算**的上游调用（失败 / 被重试 / 被取消；上游吐过正文才断的 `partial` 也记，那半截正文照常归档成 `assistant/message`）。✅ **已落地（2026-09-27；2026-10-17 改名**：主语放到「调用」上）；⚠️ 载荷比 dsh 窄，只有 `{reason, retried?}`（**不内嵌 stream**）：`reason` 是摊平后的真实原因（`UPSTREAM_ERROR_CLASSES` + `user_cancelled`），`retried: true` 表示紧接还有一次尝试 |
 | 11 | `llm/retry` | 否 | 一次重试的记账（次数、原因）。✅ **已落地（2026-09-27）**：驱动 `onRetry` 里写，`reason` 带失败类别与退避毫秒 |
 | 12 | `llm/retry-started` | 否 | 开始一次尝试（与上一条配对，便于算退避与总耗时）。✅ **已落地（2026-09-27）**：驱动在**整次 `callModel` 里第 2 次及以后**的尝试真正开始时写 —— 判据是「这次调用是不是第一次尝试」，**不是** `attempt` 字段（它按通道从 1 数，换通道后回到 1，那条也要记；2026-10-17 修正） |
 | 13 | `request/header` | 否 | 请求信封：模型 / 模式 / tools schema 快照（见 §1.2 缺口 C）。⚠️ **至今没有写入方**（只登记了类型） |
@@ -326,7 +310,7 @@ model AskSessionEvent {
 | 1 | `app/notice` | 否 | 界面上的 system 提示行（「⚠️ 提示：免费额度已用完」这类）。`ignorable: true` —— 它只影响展示，丢了不会让重建出错。**2026-11-01 起第一处写入方**：`/compact` 被用户中断时写一句「已中断压缩，本次调用已计入额度（N tokens）」（`LoopDriver.recordNotice`） |
 | 2 | `app/turn-blocked` | 否 | **一轮在开轮批次就没开起来**（没有 `turn/start`、没有提问）：开轮批次的三个非确认出口（瞬时失败 → fail-closed / 体积类确定性拒绝 / 用户已停止）各写一条，`reason` 三档与出口一一对应、`errorCode` 带体积类细码。**2026-09-30 增**。`ignorable: true`（纯记账行：读侧按 `reason` 拼措辞，见 §3.3） |
 
-> **计数口径**：dsh 的 58 = **20 有写入方 + 38 登记**；**另有我们自己的 2 个**（`app/notice` / `app/turn-blocked`）—— ⚠️ **2026-11-01 核**：`app/notice` 已有写入方（压缩中断，见上表），`app/turn-blocked` 仍零调用方（写作方留给第二期，P0-7 已撤项）。⚠️ 我们自己的类型一律用 **`app/` 命名空间**（dsh 的 58 里没有这个域），免得将来 dsh 新增同名类型时撞车 —— 规矩写在 §4 第 6 条。
+> **计数口径**：dsh 的 58 = **20 有写入方 + 38 登记**；**另有我们自己的 2 个**（`app/notice` / `app/turn-blocked`）—— ⚠️ **2026-11-01 核**：`app/notice` 已有写入方（压缩中断，见上表），`app/turn-blocked` 仍零调用方（写作方留给第二期）。⚠️ 我们自己的类型一律用 **`app/` 命名空间**（dsh 的 58 里没有这个域），免得将来 dsh 新增同名类型时撞车 —— 规矩写在 §4 第 6 条。
 
 ### 3.3 各事件 `data` 的形状
 
@@ -422,11 +406,10 @@ model AskSessionEvent {
       "cacheReadTokens": 0,
       "reasoningTokens": 0,
       // estimated 仅在「用量是估算值」时出现（上游没给权威 usage）—— 缺省即省略。
-      // 少了它，详情页与后台会把估算值当权威价展示（既有 AskMessage.estimated 就是为此存在）
+      // 少了它，详情页与后台会把估算值当权威价展示
       "estimated": true
     },
-    // usage 字段名对齐 dsh（cacheReadTokens，不是既有代码里的 cachedTokens）；
-    // 界面读的 AskMessage.cachedTokens 由投影层改名，前端不改。
+    // usage 字段名对齐 dsh（cacheReadTokens）；投影层改名为界面使用的字段名，前端不改。
     // interrupted 仅在「本轮被中断」时出现（值 true）—— 缺省即省略，不写 false。
   }
 }
@@ -632,11 +615,7 @@ model AskSessionEvent {
 }
 ```
 
-> ⚠️ **2026-10-12（M3 / P0-14）**：样例里的 `surface_payload_too_large` 属**写入侧体积拒绝码**，
-> 随批量归档端点一并删除（`SURFACE_REJECT_CODE` 已不在代码里）。`app/turn-blocked` 的类型、
-> `reason` 三档与 `errorCode` 的形状**不变**，只是今天不会再产出那两个体积码。
-> ⚠️ **2026-10-15 续**：这三个出口**今天一个都不写**了 —— 自费路径删掉之后 `buildTurnBlockedEvent`
-> 零调用方（免费侧「这一轮没开起来」现在表达为客户端气泡的失败态）。写作方与 P0-7 一起留给第二期。
+> ⚠️ `app/turn-blocked` 的类型、`reason` 三档与 `errorCode` 的形状不变；目前三个出口暂无写入方（「这一轮没开起来」现在表达为客户端气泡的失败态），写作方留给后续。
 
 **两条硬约定**（与 06 的纪律同源）：① `data` 里 **`message` 那份绝不截断**（它是**重建请求**的输入 —— 字节由适配器在请求时生成，见 §3.5「只保证语义等价，不保证字节等价」）；② 展示用的截断只发生在渲染时，不发生在存储时。
 
@@ -695,13 +674,9 @@ dsh 的 header 里我们没有对应概念的：`cwd`、`parentSession`（fork �
 
 > **唯一定义处**：本节是写入端点、`seq` 分配、幂等、水位与 write-ahead 的唯一权威。
 >
-> ⚠️ **2026-10-12（额度模型 M3 / P0-14）：图中的「自费（浏览器）」那条通道与它的端点
-> `POST /api/ask/sessions/[id]/events` 已整体删除**（自费路径 2026-10-11 先删、端点在 M3 删）。
-> 事件现在**只由服务端写**：`src/agent/events/writer.ts` 的 `writeSessionEvents()`。
-> 下面的图与 write-ahead 语义保留为**当时的契约记录**；`seq` 分配、幂等与注册表校验三条仍然有效
-> （它们是写入器的实现契约，只是入口没了）。
+> 事件**只由服务端写**：`src/agent/events/writer.ts` 的 `writeSessionEvents()`。`seq` 分配、幂等与注册表校验是写入器的实现契约。
 >
-> ⚠️ **2026-10-12（P0-5）：免费路径也补上了这条纪律** —— 开轮批（`turn/start` + 选区块 + 提问）
+> **2026-10-12（P0-5）：免费路径也补上了这条纪律** —— 开轮批（`turn/start` + 选区块 + 提问）
 > 现在由开轮事务（`openTurn`，`src/agent/turns/turnOpening.ts:113`）在**发上游之前**落库，
 > 理由与本节第 1 条同源（提问没落库就发请求，日志里会出现「模型答了一个没人问的问题」），
 > 另加一条：请求幂等键的认领必须发生在花钱之前（见 [`一次提问的生命周期.md`](../../../docs-v2/划词问答/一次提问的生命周期.md)）。
@@ -719,17 +694,14 @@ dsh 的 header 里我们没有对应概念的：`cwd`、`parentSession`（fork �
    并入调用方事务（`tx`）时**不重试** —— 那个事务的重试策略由调用方决定，越俎代庖会重复它的副作用。
 
 ```
-自费（浏览器）                         免费（服务端）· 后台
-  loopTrajectory / surfaceRecorder 产生事件
-    → 本地 outbox（离线兜底；现有归档队列就是雏形）
-    → POST /api/ask/sessions/[id]/events   （批量、幂等 id）   ← 🗑 已删（2026-10-12）
-         ↓ 服务端事务：按注册表校验 data → 分配 seq → 落库 → 返回 { seq, throughSeq }
-    → 确认后才发模型请求（沿用 write-ahead 语义：首问失败 fail-closed —— 本节就是这条语义的权威处）
+服务端
+  开轮事务 → 事件生产（turn/start + 选区块 + 提问）
+    → 服务端事务：按注册表校验 data → 分配 seq → 落库 → 返回 { seq, throughSeq }
+  → 调上游 → 回答 / tool/result / step/* / turn/end 落库
 ```
 
-- 三个写端点（`/surface`、`/steps`、`/messages/log`）**收敛成一个** `events`。
-- **免费路径必须同批切换**（服务端写 `user/message` → 调上游 → 写 `assistant/message`），否则又变成第二套真相。
-- 客户端保存**确认水位**（已落库到哪个 `seq`），断线重投只补后缀；幂等靠 `id` 撞主键即成功（现有机制，不用新增）。
+- 服务端写 `user/message` → 调上游 → 写 `assistant/message`，与展示共用同一份事件日志。
+- 幂等靠 `id` 撞主键即成功。
 - 服务端按注册表（§4）校验：`type` 白名单、`data` schema、surface 白名单、表面积与批量字节上限。
 
 **一轮内的事件顺序 = 因果顺序**（2026-09-24 落地，**2026-09-27 收敛写通道**）。`seq` 由**到达顺序**分配，
@@ -737,9 +709,7 @@ dsh 的 header 里我们没有对应概念的：`cwd`、`parentSession`（fork �
 
 - **直写（等确认）**只有两处：**开轮批次**（`turn/start` + 选区块 + 提问）与**收尾批次**（`turn/end` + 护栏提示行）；
 - **其余全部走归档队列**（回答、`tool/result`、`step/*`、`tool/call`），且在**产出那一刻**入队
-  （`agentLoop.ts` 的 `record…` 系列），不再等「下一次 `callModel` 入口」。
-  旧写法把回答与 `tool/result` 也放在那次直写里，于是轮内是一批「迟到」的行：终局那一步后面没有下一次
-  调用，才需要 `archiveFinalAnswer` 这个**补投**去堵缺口 —— 现在那条路与那个概念一起删掉了。
+  （`agentLoop.ts` 的 `record…` 系列），不等下一次 `callModel` 入口。
 
 保证顺序的是下面几条，缺一条顺序就不再是因果的：
 
@@ -805,85 +775,41 @@ dsh 的 header 里我们没有对应概念的：`cwd`、`parentSession`（fork �
 | `steps` | 每步：类型、工具名、状态、耗时、错误、思考 | 轨迹 |
 | `usage` | 累计 token 与费用（费用按价格表现算） | 用量环 / 后台 |
 
-- **端点对外形状全部保持不变**（`/steps`、消息接口、事件读端点内部改成「读日志 → 投影 → 输出原形状」）⇒ **前端组件一行都不用改** —— 这是迁移的安全阀，也是「界面也切成投影」可行的关键。
-  ⚠️ **2026-09-26 更新**：这条安全阀在**面向用户的详情端点**上已被主动撤掉 —— 它现在直接交投影（轮 / 提示 / 步 + 每轮花费），`GET /api/ask/sessions/[id]/steps` **已删除**，客户端映射收敛成 `@/components/ask/utils/sessionTimeline` 的一份。后台审计端点仍用行形状（`buildSessionMessageRows`）。本文其余处出现 `/steps` 时按当时的现状读。
+- 面向用户的详情端点直接下发投影（轮 / 提示 / 步 + 每轮花费），客户端映射收敛成 `@/components/ask/utils/sessionTimeline` 的一份；后台审计端点仍用行形状（`buildSessionMessageRows`）。
 - 装配 = 折叠 surface（含 `surfaceOp:'replace'` 与配对校验）→ 中立内容块 → **`serialize()` 翻成厂商线格式**。`serialize` / `parse` 必须是**一对纯函数**（无时间戳、无随机数），这样「发给模型的字节」从「存的」变成「可重算的」而逐字节稳定 —— 这是 05 §三 前缀冻结的前提。
 - 投影是纯函数 ⇒ 客户端、服务端、后台审计、导出**共用同一份**规则。
 
-**投影必须覆盖界面的全部读点**（下表逐行来自今天读 `AskMessage` / `AskStep` 的代码；**漏一行就是那个界面空白或 500**，所以它同时是 P1 的施工清单与验收清单）：
+**投影覆盖界面的全部读点**（漏一行 = 那个界面空白或 500）：
 
-| 界面要的东西 | 今天从哪读 | 事件流里的来源 |
-|---|---|---|
-| 提问正文 + 引用行 | `AskMessage.content` / `selectionQuote` / `selectionHeading` / `selectionExcerpt` | `user/message` 的 `data.message.content` + `data.selection` |
-| 回答正文（可解释到步） | `AskMessage.content`（各步首尾相接）+ `AskStep.modelContent` + 字符偏移互推 | 逐 step 的 `assistant/message.content` 里的 `text` 块 —— **不再需要字符偏移** |
-| 思考过程 | `AskStep.reasoningContent` | 同一个 `assistant/message.content` 里的 `reasoning` 块 |
-| 工具块（名 / 参数 / 结果 / 状态） | `AskStep.toolName` / `toolArguments` / `toolResult` / `status` | `tool/call` + `tool/result`（+ `step/end` 的 `status`） |
-| 每步耗时 / 起止 | `AskStep.latencyMs` / `startedAt` / `finishedAt` | **两行的 `time` 列**：开始 = `step/start`，结束 = `step/end`（`step/end` 的 data 只留 `status` / `errorCode`；缺 `step/end` ⇒ 没有结束时刻） |
-| 中断 / 错误 / 「回答被截断」 | `AskMessage.aborted` / `errorCode` | `turn/end.reason`（`aborted` / `error` / `max_steps`）+ **`assistant/message.errorCode`**（轮级结论码：六态分类器的码，或护栏停止原因本身）+ `step/end.errorCode`（某一步的码）。⚠️ 前两者分工固定：`reason` 是**粗档**（日志枚举只有四值），精确原因看 `errorCode` |
-| 「未完成轮」（有开轮、无 `turn/end`） | 旧形状里**没有对应物** —— 这类轮一条消息都不产生，界面上**整轮静默消失**（只剩提问） | ⚠️ **不是 `running`**：投影是冷读产物，日志只认「开过 / 关过」，没有结束行就是**终止态** ⇒ 判 `interrupted`；渲染侧**不设「该不该画」的判据** —— `turns` 由构造只装开过的轮（找不到 `turn/start` 的组整组丢弃），所以**每一轮都画**，状态交给徽标（未完成 / 已中断 / 截断三档分开；「未完成」= 页面离开时内容没保存，与用户主动中断不是一回事） |
-| 模型 / provider / 协议 | `AskMessage.model` / `provider` / `protocol` | `request/context` + `model/selection` |
-| 用量徽标 / 成本面板 | `AskMessage.inputTokens` / `outputTokens` / `cachedTokens` / `costCnyMicro` | `assistant/message.data.usage`（注意字段名是 `cacheReadTokens`）。⚠️ **费用不在投影里算**：投影是纯函数、不读价目表；`costCnyMicro` 与 `estimated` 由**读端点**（或界面）按价格表现算 —— 与既有 `/messages/log` 的口径同源 |
-| 历史列表（最后一条 / 累计 token / 标题） | `AskMessage` 聚合 + `AskSession.title` | `turns` 投影 + `session/title` |
-| 后台审计 / 6 天趋势 | `AskMessage` 聚合 | `turns` / `usage` 投影 |
-| 轨迹按轮分组 | `AskStep.userMessageId` 锚到 `AskMessage.id` | `turn` 坐标（§3.1 已把 `userMessageId` 删掉、分组由 `turn` 取代） |
-| **界面的 system 提示行**（「⚠️ 提示：免费额度已用完」这类） | `AskMessage`（`role='system'`、`provider='system'`） | **我们自己的 log-only 扩展类型 `app/notice`**（`ignorable: true`，不在 dsh 的 58 里；§3.2 · §4 第 6 条）—— 它只喂展示，**不进模型上下文** |
+| 界面要的东西 | 事件流里的来源 |
+|---|---|
+| 提问正文 + 引用行 | `user/message` 的 `data.message.content` + `data.selection` |
+| 回答正文（可解释到步） | 逐 step 的 `assistant/message.content` 里的 `text` 块 |
+| 思考过程 | 同一个 `assistant/message.content` 里的 `reasoning` 块 |
+| 工具块（名 / 参数 / 结果 / 状态） | `tool/call` + `tool/result`（+ `step/end` 的 `status`） |
+| 每步耗时 / 起止 | **两行的 `time` 列**：开始 = `step/start`，结束 = `step/end`（`step/end` 的 data 只留 `status` / `errorCode`；缺 `step/end` ⇒ 没有结束时刻） |
+| 中断 / 错误 / 「回答被截断」 | `turn/end.reason`（`aborted` / `error` / `max_steps`）+ **`assistant/message.errorCode`**（轮级结论码：六态分类器的码，或护栏停止原因本身）+ `step/end.errorCode`（某一步的码）。⚠️ 前两者分工固定：`reason` 是**粗档**（日志枚举只有四值），精确原因看 `errorCode` |
+| 「未完成轮」（有开轮、无 `turn/end`） | ⚠️ **不是 `running`**：投影是冷读产物，日志只认「开过 / 关过」，没有结束行就是**终止态** ⇒ 判 `interrupted`；渲染侧**不设「该不该画」的判据** —— `turns` 由构造只装开过的轮（找不到 `turn/start` 的组整组丢弃），所以**每一轮都画**，状态交给徽标（未完成 / 已中断 / 截断三档分开；「未完成」= 页面离开时内容没保存，与用户主动中断不是一回事） |
+| 模型 / provider / 协议 | `request/context` + `model/selection` |
+| 用量徽标 / 成本面板 | `assistant/message.data.usage`（注意字段名是 `cacheReadTokens`）。⚠️ **费用不在投影里算**：投影是纯函数、不读价目表；`costCnyMicro` 与 `estimated` 由**读端点**（或界面）按价格表现算 |
+| 历史列表（最后一条 / 累计 token / 标题） | `turns` 投影 + `session/title` |
+| 后台审计 / 6 天趋势 | `turns` / `usage` 投影 |
+| 轨迹按轮分组 | `turn` 坐标 |
+| **界面的 system 提示行**（「⚠️ 提示：免费额度已用完」这类） | **我们自己的 log-only 扩展类型 `app/notice`**（`ignorable: true`，不在 dsh 的 58 里；§3.2 · §4 第 6 条）—— 它只喂展示，**不进模型上下文** |
 
 ---
 
-## 七、迁移分期
+## 七、落地状态
 
-> **施工单**：本节是分期、每期验收与回滚的唯一权威。
->
-> **前提（2026-09-21 定）**：库里只有**本地开发 / 测试数据，尚未上线** ⇒ **不做数据迁移**：直接**建新表 → 换代码 → 删旧表**。⚠️ 这条前提一旦不成立（上线后），P1 必须改回「手写迁移 + 双写对账」那套。
+> **施工单**：本节记录落地状态与回滚前提。
 
-| 阶段 | 内容 | 验收 | 回滚 |
-|---|---|---|---|
-| **P0 定形状** | 事件信封、类型词汇、`data` 形状、扩展机制、字段可见性边界写进本文 | 评审通过；边界无歧义 | 文档改动 |
-| **P1 全量切换**（一次做完，**不留中间态**） | 建新表 → 换写入（自费 + 免费两路）→ 换装配 → **换界面的全部读路径** → 删 `AskMessage` / `AskStep`；见 §7.1 | §7.2 的三条收尾检查全绿 | `git revert` + 重建库 |
-| **P2 加能力**（可选） | 遮蔽 / 剪裁（05 §五 P1-1）、全文外置、`request/header` 完整化、会话列表汇总缓存 | 按 05 §五 的验收 | 各自独立 |
+事件日志全量落地（2026-09-21）：`AskSessionEvent` 是唯一存储，消息历史 / 轨迹 / 气泡 / 用量全部由投影提供；不做数据迁移、不保留老行 / 老会话兼容读分支。动 Prisma schema 后必须重起进程（加列 / 加表在旧进程上表现为 `undefined` 或 `Unknown field`）。
 
-### 7.1 P1 施工单（一次做完）
-
-> ✅ **执行完毕（2026-09-21）**：下面各步里 **1~10 已完成**，`AskMessage` / `AskStep` / `AskSurfaceEvent` 三张表已随迁移 `20260921172530_drop_legacy_ask_tables` 删除（SQL 是纯 `DROP`），旧写通道（归档队列的 `message` / `step` 两个 target、`archiveMessage.ts`）与旧端点（`/messages/log`、`steps` 的 POST、`/surface`）全部删除，读侧六条路径（装配 / 轨迹 / 列表 / 详情 / 后台审计 / 后台大盘 + 上下文仪表）全切投影，两支探针重做并全绿（写入 7 场景 / 投影 11 项）。
-> **⚠️ 只剩第 11 步（清浏览器残留）没做** —— 它必须由人在**本机浏览器**里执行：localStorage 的归档 outbox 里可能压着旧形状事件，而端点「不合法即整条丢弃」会静默不收（不报错、也不入账）。清法：清掉本机浏览器 localStorage 里的归档 outbox 与旧会话 ID。
-> 本文下面各步保留原文，作为**当时的判据与顺序**留痕（尤其第 8 步那个「先拆环、再停写」的顺序，是实测出来的依赖）。
-
-**为什么不留中间态**：只换装配、界面仍读旧表 ⇒ **两套机制同时运行**：界面一个真源（`AskMessage` / `AskStep`）、装配另一个（事件流），同一次回答的 token / 费用记两份账，而且 `useContextUsage`（读 surface 投影）与 `AskCostDetailPanel`（读 `AskMessage`）已经在**同一屏上各读各的**。这正是本文要根除的东西，没有理由为了「分期」把它造出来。
-
-| # | 步骤 | 动哪里 | 注意 |
-|---|---|---|---|
-| 1 | 改 schema：删 `model AskSurfaceEvent`，按 §3.1 加 `model AskSessionEvent` | `prisma/schema.prisma` | `surfaceOp` / `sourceEventSeqs` 可空无默认；`turn` / `step` 是派生列 |
-| 2 | 生成并应用迁移 | `pnpm prisma migrate dev --name ask-session-event-log` | 生成的就是 `DROP` + `CREATE`。⚠️ **别用 `migrate reset`** —— 会连 `Article` / `Project` / `User` / 免费额度表一起清空。想先看它动什么：`migrate dev --create-only` |
-| 3 | 换写入端点，并改名 `/surface` → `/events`（§5 的名字） | `src/app/api/ask/sessions/[id]/surface/route.ts` 及其目录 | 校验器按 §3.1 四条规则重写；**同时新增 `system/message` 的写入方**（提示词从「现拼不落库」改为落库，§1.2 缺口 B / §十 第 3 条） |
-| 4 | **免费路径写入事件**（**切界面的硬前置**） | 免费侧现状是**单跳流式**（`src/agent/*` 里没有 `runAgentLoop`），但一轮照样能记：`turn/start` + `user/message` + `assistant/message` + `turn/end` 用**同一套** `sessionEventBuilders` 就能产 | ⚠️ **必须先做这一步**：免费那侧的一轮目前只存在于 `AskMessage` / `/messages/log` 里，一旦界面（列表 / 详情 / 后台）改读事件日志，**免费问答的气泡会整片消失**。写入逻辑宜抽成**服务端共享模块**（`/events` 端点与免费路由共用一份「分配 seq + 落库」），不要在免费路由里另写一套 |
-| 5 | 新建投影 `projectSession(events, 元数据)` | 新模块（纯函数：不 import prisma / next / DOM） | 输出 §6 的四个读模型；**§6 的覆盖表逐行对上**，漏一行 = 缺一项功能 |
-| 6 | 换装配读侧 | `src/agent/session/readModels.ts`；`surface.ts` 已于 2026-10-01 并入 `sessionEvents.ts` | 读 `data.message`；**删掉**按 wire 协议字段解析 `tool_call_id` 那套防御（中立块直译） |
-| 7 | 换**界面**读路径（四条）+ `app/notice` 的写入方 | `/api/ask/sessions`、`/api/ask/sessions/[id]`、`/api/ask/sessions/[id]/steps`（✅ 已切；⚠️ **2026-09-26 该端点已删除** —— 轨迹改随详情端点的投影下发）、`/api/admin/ask/*`；`conversation/index.tsx` 里 `archiveMessage({ role: 'system' })` 那条改写成 `app/notice`（§3.2） | ⚠️ **前置：第 4 步必须先完成**（免费路径写事件）—— 否则切完列表 / 详情，免费问答的气泡会消失。端点**对外形状不变**（§6 的安全阀）⇒ 前端组件尽量不改；轨迹的按轮分组改由 `turn` 承担（不再需要 `userMessageId`） |
-| 8 | **删旧表 + 停旧写** | `DROP TABLE AskMessage` / `AskStep`；清掉归档队列里它们的通道 | 判据见 §7.2：**先 grep 清零再删**。⚠️ **顺序不能反**（2026-09-21 实测发现的依赖）：<br>① 先**拆环** —— 免费路径结算里 `tx.askMessage.findFirst({role:'user'})` 是 `user/message` 事件的锚点 id 来源，停写它必须先把这个 id 从 `persistUserMessage` 透传进 `finishTurn` → 结算参数；<br>② 再停两处 `askMessage.create`（免费入口 handler 的 `persistUserMessage`、`turns/settlement.ts` 的结算）—— 注意后者的返回值 `{message}` 有消费方，要一并改成事件侧；<br>③ 停客户端旧写（两条 `enqueueMessageArchive` 与 `enqueueStepArchive`）并删 `archiveMessage.ts`；<br>④ 收窄归档队列（去掉 `message` / `step` 两个 target 与对应端点函数）；<br>⑤ 删三个旧端点（`/messages/log`、`/steps` POST、`messages` 路由旧分支）；<br>⑥ `migrate dev` 删表 + **同步文档行号**（这一步必撞门禁） |
-| 9 | 换探针 | 探针（含它注入的 `/surface` 失败场景） | 它是本期的回归网 |
-| 10 | **重起进程** | 停 `pnpm dev` 再起 | ⚠️ 改 schema 后热重载不刷新客户端打包 ⇒ `prisma.askSessionEvent is undefined`，会被误判成代码 bug |
-| 11 | 清浏览器残留 | localStorage 的归档 outbox + 旧会话 ID | outbox 里可能压着**旧形状**事件；端点「不合法即整条丢弃」会**静默不收**（不报错、也不入账），不清就会以为写进去了 |
-| 12 | **同步文档与门禁** | 06 / 07 的 `文件:行号` 引用 + `scripts/check-surface-doc.mjs` 的 `PLANNED_PATHS` / `REMOVED_PATHS` | `pnpm lint` 挂着该门禁：按行号校验引用、按路径查幽灵引用（端点改名会让旧路径变幽灵）。行号改不动的引用可只留文件名 |
-| 13 | 验 | `pnpm lint`、`pnpm exec tsc --noEmit`、真跑一轮问答 + 逐个界面（对话 / 历史 / 控制台 / 后台 / 轨迹） | `pnpm smoke` 用独立 `smoke.db`，不受本次影响 |
-
-**P1 明确不做**：不做数据迁移 / 双写 / 对账脚本；不写 `surfaceOp:'replace'` 的压缩逻辑（只留形状）；不写那 42 个类型的 `data` 形状（§4）；**不保留任何「老行 / 老会话兼容读」分支**。
-
-### 7.2 收尾判据（删旧表的条件 = P1 的最后一步，不是另一期）
-
-「有没有读者」问的是**代码调用点**，与库里有没有数据无关：空表 `SELECT` 返回空数组，**缺表直接抛错**（Prisma 报表不存在）→ 接口 500。所以「数据可弃」省掉的是**迁移**，省不掉**改读者**。
-
-| 表 | 今天的读者（代码） | 删前必须 |
+| 阶段 | 内容 | 状态 |
 |---|---|---|
-| `AskMessage` | `/api/ask/sessions`、`/api/ask/sessions/[id]`、`/api/ask/sessions/[id]/messages/log`、`/api/admin/ask/dashboard`、`/api/admin/ask/sessions/[id]` | 这些请求全部改读投影 |
-| `AskStep` | `/api/ask/sessions/[id]/steps` + UI 三处拉取（`useAskMessages.ts`、`history/AskHistoryList/index.tsx`、`askConsole/services/sessionMessages.ts`） | 轨迹改读投影，其写入通道停用。⚠️ **2026-09-26**：该读端点已删除，三处拉取改成详情端点投影里的一件（`projectionToMessageItems`） |
-
-**三条同时成立才能删**：
-
-1. `grep -rn "prisma\.askMessage\|prisma\.askStep" src/` **零命中**；
-2. 对话页 / 历史列表 / 控制台 / 后台审计 / 轨迹面板**五处都跑通**（空库也不报错）；
-3. 免费路径也在写事件流（否则删表后免费问答直接断）。
-
-每期的前提：**动 Prisma schema 后必须重起进程**（项目踩坑记录：加列 / 加表在旧进程上表现为 `undefined` 或 `Unknown field`）。
+| P0 定形状 | 事件信封、类型词汇、`data` 形状、扩展机制、字段可见性边界 | ✅ |
+| P1 全量切换 | 建表 → 换写入 → 换装配 → 换界面读路径 → 投影上线 | ✅ |
+| P2 加能力（可选） | 遮蔽 / 剪裁（05 §五 P1-1）、全文外置、`request/header` 完整化、会话列表汇总缓存 | 按需 |
 
 ---
 
@@ -891,35 +817,27 @@ dsh 的 header 里我们没有对应概念的：`cwd`、`parentSession`（fork �
 
 | 风险 | 对策 |
 |---|---|
-| **不做双写 ⇒ 切换是一次性的**（且**包含界面**） | 没有过渡态、也没有对账网：P1 必须**一次跑通端到端**（探针 + 一轮真实问答 + 五个界面），出问题只能整体回退（`git revert` + 重建库）。本地数据可弃，这是可接受的代价 |
-| **投影必须覆盖界面全部读点** | §6 的覆盖表逐行点名（今天读 `AskMessage` / `AskStep` 的每个字段 → 事件流来源）。**漏一行 = 那个界面缺块或 500**，而且 `tsc` / `lint` **抓不到**：组件拿到的仍是"合法但为空"的数据，只有人跑一遍界面才看得见 |
-| **事件模型定型后难改**（它同时喂装配与展示） | P0 必须把「字段给不给模型」定死；这条边界模糊正是当年 `tool_choice` 缓存事故的温床 |
-| **单点写入**（三合一后只剩一个入口） | 保留 outbox + 幂等 id；失败时界面明确提示「本轮未发出」（现有 fail-closed 文案） |
-| **免费路径掉队** | 与 P1 同批切换，不许一边新一边旧 |
-| **列表页变慢**（日志越长，投影越贵） | P3 汇总缓存（可丢弃、可重算） |
-| **体积** | 净减四份重复副本，事件 JSON 变宽；总体大致持平。全文外置留到 P3 |
-| **回归面大** | 端点形状不变 + 探针作为回归网，先把探针改成读事件流 |
+| **投影必须覆盖界面全部读点** | §6 的覆盖表逐行点名。**漏一行 = 那个界面缺块或 500**，而且 `tsc` / `lint` **抓不到**：组件拿到的仍是"合法但为空"的数据，只有人跑一遍界面才看得见 |
+| **事件模型定型后难改**（它同时喂装配与展示） | 必须把「字段给不给模型」定死；这条边界模糊正是 `tool_choice` 缓存事故的温床 |
+| **单点写入** | 保留幂等 `id`；失败时界面明确提示「本轮未发出」（现有 fail-closed 文案） |
+| **列表页变慢**（日志越长，投影越贵） | 汇总缓存（可丢弃、可重算） |
+| **体积** | 事件 JSON 变宽；全文外置留到后续 |
+| **回归面大** | 探针作为回归网 |
 
 ---
 
-## 九、与既有结论的关系（要同步修订的）
+## 九、与既有结论的关系
 
-1. **「三角色分工」已由本文 §3.1 取代**（权威转移已完成）；06 其余结论继续有效。
-2. **write-ahead 的失败三分支**保留（权威在本文 §5），本文只换写入端点为 `events`。
-3. **05 §五 P1-1 的压缩 / 剪裁**在本文拿到落点（§3.1 的 `surfaceOp` / `sourceEventSeqs` + §3.2 的 `compaction/*`）。
-4. **05 §三 的前缀冻结**依赖本文 §6 的 `serialize` 纯函数约束。
-5. **不回传思考块是我们**明确的实现选择**（2026-10-09 登记），不是遗漏**：装配只取 text 块（`blocksToText`），`toWireMessage` 不带 `reasoning_content`。它与 dsh 的做法（§2.3：**在每一个带思考的轮回传**）**不同**，这是刻意的 —— 思考只作展示与审计，不进上下文：不占每轮输入 token，也让「思考块不是回答的一部分」这条界面语义在线上保持一致。
+1. **write-ahead 的失败三分支**保留（权威在本文 §5）。
+2. **05 §五 P1-1 的压缩 / 剪裁**在本文拿到落点（§3.1 的 `surfaceOp` / `sourceEventSeqs` + §3.2 的 `compaction/*`）。
+3. **05 §三 的前缀冻结**依赖本文 §6 的 `serialize` 纯函数约束。
+4. **不回传思考块是我们明确的实现选择（2026-10-09 登记），不是遗漏**：装配只取 text 块（`blocksToText`），`toWireMessage` 不带 `reasoning_content`。它与 dsh 的做法（§2.3：**在每一个带思考的轮回传**）**不同**，这是刻意的 —— 思考只作展示与审计，不进上下文：不占每轮输入 token，也让「思考块不是回答的一部分」这条界面语义在线上保持一致。
    ⚠️ **已知风险**：DeepSeek 现行文档写明「请求带 `tools` 时，历史 `reasoning_content` **必须全量回传**，否则 400」，而我们不带却**实测跑通** —— 待核实的是那条强制对 `deepseek-flash` 是否生效。真被拒时的改点只有一处：`toWireMessage`（装配侧的 `reasoning` 块一直都在）。
-   （历史备注：代码里那批断言「上游要求不带思考」的注释**是编的**，与 §2.3 的 dsh 事实相反 —— 它们已于 2026-09-30 与 2026-10-09 清掉，`prisma/schema.prisma` 里那一处随 `AskStep` 表删除而消失。清掉它们**不是**因为「不回传」错了，而是因为「上游要求不带」这个理由不存在。）
-6. **`AskSurfaceEvent` 的表名与列注释**在 P1 一次性替换：**建新表 `AskSessionEvent` + 删旧表**，不做数据迁移、**也不需手写迁移**（本地测试数据可弃 ⇒ Prisma 生成的 `DROP` + `CREATE` 正是想要的，见 §7.1 第 2 步）、列按 §3.1 增删（含「选区两份」那条，本文沿用其规则）。
-7. **实施入口已加**（✅ 2026-09-21：历史进度表已登记「会话事件日志」一行、指向本文 §〇）。
 
 ---
 
-## 十、待拍板
+## 十、已定决策
 
-1. ~~是否现在就启动 P1（还是只做 P0 定形状、等压缩/剪裁开工时一起做）~~ **已定并执行（2026-09-21）：启动，且 P1 已全量落地**（§7.1）——「三表 + 事件流长期并存」这个最危险的状态随之消除。
-2. ~~表名与列~~ **已定（2026-09-21）**：模型名 = **`AskSessionEvent`**（`AskSurfaceEvent` 弃用），`role` / `sourceKind` 列按 §3.1 删掉。做法是**建新表 + 删旧表，不做数据迁移**（本地数据可弃，§7 前提）⇒ **不需要手写迁移**：Prisma 生成的 `DROP` + `CREATE` 正是想要的（§7.1 第 2 步）。⚠️ 但**有正式数据的场合不适用这条** —— 那时 Prisma 把 model 改名当「删表 + 建表」会清空数据，必须手写 `ALTER TABLE ... RENAME TO`（Post→Article 改名坑见 [`数据模型与事件日志.md`](../../../docs-v2/划词问答/数据模型与事件日志.md)）。
-3. ~~`system/message` 是否从第一版就写~~ **已定（2026-09-21）：写**。对齐 dsh 就该写（否则提示词改版后无法复盘「当时发的是哪一份」）；代价是每轮多一行 + 提示词变化要追加新行。它**当时没有写入方**（`buildAskSystemPrompt` 现拼不落库，§1.2 缺口 B）⇒ P1 已补上这一处**新增写入方**。
-4. ~~老会话~~ **已定（2026-09-21）**：**清库**（本地测试数据，不做导入）。连带后果：`session/end-seed` 从此没有写入方 ⇒ 从「现在就有写入方的 17 个」退到 **16 个**，§3.2 的剩余表变 **42 个**（含该类型，并按 §4 的规矩写明「为什么没有可检查项」）。
-5. ~~界面 system 提示行的落点~~ **已定（2026-09-21）：走 ①**——新增**我们自己的 log-only 扩展类型 `app/notice`**（`ignorable: true`，按 §4 的注册表登记，计在 dsh 的 58 **之外**）。理由：它**不能进模型上下文**，而 dsh 的 `system/message` 是提示词；另一条「由投影派生」只能覆盖一部分 —— **发送前失败**（如额度不足，客户端直接拦）那条路径**没有任何事件可派生**。它也顺带立起「58 不是封闭集合，我们也能加自己的类型」这条规矩（命名空间见 §4 第 6 条）。
+1. **事件日志**：模型名 `AskSessionEvent`；只追加，`seq` 由服务端在写入事务里分配、连号；不做数据迁移。
+2. **`system/message` 写入**：提示词改动时追写新行 —— 否则提示词改版后无法复盘「当时发的是哪一份」；代价是每轮多一行 + 提示词变化要追加新行。
+3. **界面 system 提示行**：新增自己的 log-only 扩展类型 `app/notice`（`ignorable: true`，登记在 dsh 的 58 之外）。理由：它**不能进模型上下文**，而 `system/message` 是提示词；另一条「由投影派生」只能覆盖一部分 —— **发送前失败**（如额度不足，客户端直接拦）那条路径**没有任何事件可派生**。规矩：我们自己的类型一律用 `app/` 命名空间。

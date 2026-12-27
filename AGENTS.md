@@ -23,7 +23,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## 这个项目是什么
 
 - 个人博客站 **suhua.site**：Next.js `16.3.3` + React `19.2.8` + Prisma + SQLite（版本以 `package.json` 为准）。
-- 正文由 Milkdown 渲染；「问一问」划词问答现存**免费路径**一条（自绑 Key 那条 2026-10-11 已整体删除，不是「冻结」）。免费路径**自 2026-10-15 起对所有登录用户开放**（原先那道「只放给管理员」的闸已随 P0-25 删除）；开放前置是注册链路上的三道限流（`src/lib/authLimits/`，见 `docs/topics/用户管理方案.md` §9 第 6 条与 `docs-v2/用户与权限/总览.md`）。`src/data/*` 目前全是 P1 占位，不是真实内容。
+- 正文由 Milkdown 渲染；「问一问」划词问答只有**免费路径**一条（服务端执行）。免费路径**自 2026-10-15 起对所有登录用户开放**；开放前置是注册链路上的三道限流（`src/lib/authLimits/`，见 `docs/topics/用户管理方案.md` §9 第 6 条与 `docs-v2/用户与权限/总览.md`）。`src/data/*` 目前全是 P1 占位，不是真实内容。
 
 > 本文件只放**每次会话都要用得到的判断依据**：这一段与下面两节是**事实**，`# 项目编码规范` 与 `## 工作纪律` 是**做法**，`## 技术高压线` 与末尾索引是**不知道就会做错**的约束。要展开到第三句的细节，一律写进 `docs/topics/`，这里只留一行指针。
 
@@ -92,7 +92,7 @@ pnpm model-keys:rotate               # 一键轮换免费模型池主密钥；�
 
 - **禁止单字母 / 一词代称**（`E`、`H`、`N`、`k`、`T`…）出现在回复、方案、文档、注释、提交信息里：代称会随上下文漂移，读者得回翻好几段才知道它指什么。写完整名称（「章节摘录最大字符数」）或直接写标识符（`sectionExcerptMaxChars`）。
 - 例外只有三类：① 一次性数学推导中，紧邻上一行刚给过完整定义；② 循环下标；③ `$` / `μ` 这类公认符号 —— **且都不许跨段落 / 跨小节沿用**。
-- **「agent 循环」默认指免费路径**：回复 / 方案 / 文档 / 注释里写「agent 循环」而**不标路径**时，一律指**免费路径**那条（服务端执行；循环内核 `src/agent/loop/`，驱动与接线在 `src/agent/stream/`、`src/agent/driver/`、`src/agent/quota/`、`src/agent/turns/`）。要指**自费路径**（浏览器执行的那条，**2026-10-11 已整体删除**，原 `src/lib/agent/ownKey/**`）**必须显式写「自费路径」** —— 否则读者分不清「正在建的那条」与「已经删掉的那条」（`01` / `02` / `03` 等文档里的「agent 循环」讲的是后者）。
+- **「agent 循环」指免费路径（服务端执行）**：回复 / 方案 / 文档 / 注释里写「agent 循环」时，一律指这一条（循环内核 `src/agent/loop/`，驱动与接线在 `src/agent/stream/`、`src/agent/driver/`、`src/agent/quota/`、`src/agent/turns/`）。
 
 ## 注释
 
@@ -176,7 +176,7 @@ pnpm model-keys:rotate               # 一键轮换免费模型池主密钥；�
 | 给消息加第四种角色态 | 先回答：**这条东西会不会被发给模型？** 会 → 按事件登记册走；不会 → 不许喂模型、不许改业务状态 | [`02`](docs/topics/踩坑记录/02-问答落库与数据模型.md) |
 | 改 ask 流式 / 中断 | `abort` 不关流，必须同时接 `cancel()` + 自建 AbortController 切上游 | [`03`](docs/topics/踩坑记录/03-问答流式与模型通道.md) |
 | 改 `finish_reason` 归一化 / 停因词汇 | 两套词（上游值 vs 我们自己的值）**别再归一化一次** —— 归一化必须幂等（`LoopModelCallResult.finishReason` 已是我们自己的值）；步级码不许冒充轮级结论 | [`03`](docs/topics/踩坑记录/03-问答流式与模型通道.md) |
-| 免费模型通道不可用 / 加模型 Key | Key **只**走 `apiKeyEnc`（AES-256-GCM，主密钥 `ASK_MODEL_SECRET`），从后台表单填、接口只回掩码；老的双通道（`apiKeyEnv` 变量名）已删 —— 别再往 `.env` 里配模型 Key。自检 / 轮换：`pnpm exec tsx scripts/model-keys.ts check` · 一键轮换 `pnpm model-keys:rotate`（无停机三阶段：`pnpm exec tsx scripts/model-keys.ts prepare|reseal|finish`） | [`03`](docs/topics/踩坑记录/03-问答流式与模型通道.md) |
+| 免费模型通道不可用 / 加模型 Key | Key **只**走 `apiKeyEnc`（AES-256-GCM，主密钥 `ASK_MODEL_SECRET`），从后台表单填、接口只回掩码。自检 / 轮换：`pnpm exec tsx scripts/model-keys.ts check` · 一键轮换 `pnpm model-keys:rotate`（无停机三阶段：`pnpm exec tsx scripts/model-keys.ts prepare|reseal|finish`） | [`03`](docs/topics/踩坑记录/03-问答流式与模型通道.md) |
 | 给推理模型设 `max_tokens` / 摘要或回答「一个字都没出」 | `max_tokens` 同时限制思考与正文；要限制正文长度必须另加思考 headroom（摘要路径 4,096），`outputTokens` 也含思考 token |[`03`](docs/topics/踩坑记录/03-问答流式与模型通道.md)|
 | 改上下文圆环 / 固定开销估算 | 桶必须与真实请求**逐项同源**（工具条目 / 文章标题 / 会话 id）；写死的「今天恒 0」桶接上工具后会静默少算（2026-11-04：圆环 326 vs 真实 1,662） | [`03`](docs/topics/踩坑记录/03-问答流式与模型通道.md) |
 | `prisma.ts` / 数据库备份 / 跑迁移 | WAL 下备份不能直接拷主文件，先 `wal_checkpoint(TRUNCATE)`；**跑 `prisma migrate` 前先停 dev server**（否则 `database is locked`） | [`部署与运维`](docs/topics/部署与运维/index.md) §3.4 |

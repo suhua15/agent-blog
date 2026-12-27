@@ -1,6 +1,6 @@
 # 13 · 站内检索 RAG 实施方案
 
-> **状态**：✅ **1.1~3.3 已完成（2026-10-28）**；3.3 的文档、清理与无 Key/关闭开关验收已完成，干净环境部署与真实代码回滚仍待演练。关键词通道走 A 方案（FTS5 候选 + `bm25()` + 2-token 下界）；旧 `LIKE` / `rankSections` 与临时探针已删除。
+> **状态**：✅ **1.1~3.3 已完成（2026-10-28）**；3.3 的文档、清理与无 Key/关闭开关验收已完成，干净环境部署与真实代码回滚仍待演练。关键词通道走 A 方案（FTS5 候选 + `bm25()` + 2-token 下界）。
 > **设计依据**：[`12-站内检索RAG方案.md`](12-站内检索RAG方案.md)。12 回答「为什么这么做」，本文回答「按什么顺序、改哪些文件、怎么验收」。
 > **冲突处理**：设计决策以 12 为准；本文只补施工顺序与验收。发现两者不一致，先改 12，再改本文。
 
@@ -165,7 +165,7 @@ export function buildChunks(title: string, content: string): ChunkDraft[];
 3. `mmr.ts`：第一条按 fused 直接录取；后续按 `0.7*fused - 0.3*maxJaccard`；同节上限 2，挡满后放宽。
 4. `candidates.ts`：两路候选按 chunk id 合并；同一 id 的分数相加；**输入必须是已归一化、已乘权重的分数**，不要直接相加原始关键词分与余弦。
 5. `searchResult.ts`：每条三行抬头（`[n] 文章标题：《…》` / `文章小节：…` / `文章id：…`）；片段围绕第一个**确实出现**的 token 开 400 字符；总预算 3,000；脚注按 12 §6.6。
-6. 临时探针已删除；覆盖/fusion/MMR 由 `verify` 与固定查询 `eval` 覆盖。
+6. 覆盖/fusion/MMR 由 `verify` 与固定查询 `eval` 覆盖。
 
 **接口契约**：
 
@@ -636,7 +636,7 @@ pnpm exec tsx scripts/rag.ts verify
 - 配 Key → `reindex --all` → `stats`；
 - 关 `enabled` → 回纯关键词；
 - 回滚到 RAG 前代码：新表残留无害、旧代码不读；回阶段 1 则保留 `chunk_fts`；
-- 文档与代码一致；旧代码/验证脚本已删除。
+- 文档与代码一致。
 
 ---
 
@@ -645,7 +645,7 @@ pnpm exec tsx scripts/rag.ts verify
 | 场景 | 命令 / 操作 | 期望 |
 |---|---|---|
 | 类型与规范 | `pnpm lint` + `pnpm exec tsc --noEmit` | 绿 |
-| 切词/切块规则 | `verify` + `reindex --changed` | 规则变化被发现；固定样本已进签名，临时探针已删除 |
+| 切词/切块规则 | `verify` + `reindex --changed` | 规则变化被发现；固定样本已进签名 |
 | 索引 | `rag.ts reindex --all` + `stats` | 块数 >0、FTS 行数 = 块数、待重建 0 |
 | FTS 建表 | `rag.ts ensure-fts` 跑两次；`MATCH '"部署"'` | 幂等；能命中块 |
 | FTS 同步 | 取消发布 / 删除文章 | `chunk_fts` 对应行删除 |
